@@ -1,0 +1,85 @@
+<script lang="ts">
+  import '../app.css';
+  import favicon from '$lib/assets/favicon.svg';
+  import { onMount } from 'svelte';
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
+  import Lenis from 'lenis';
+
+  let { children } = $props();
+  let navbar: HTMLElement;
+  let mobileMenuOpen = $state(false);
+
+  onMount(() => {
+    if (typeof window !== 'undefined') {
+      gsap.registerPlugin(ScrollTrigger);
+
+      const lenis = new Lenis({
+        duration: 1.2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        orientation: 'vertical',
+        gestureOrientation: 'vertical',
+        smoothWheel: true,
+      });
+
+      lenis.on('scroll', ScrollTrigger.update);
+
+      gsap.ticker.add((time) => {
+        lenis.raf(time * 1000);
+      });
+      gsap.ticker.lagSmoothing(0);
+
+      // Navbar transition
+      ScrollTrigger.create({
+        start: 'top -50',
+        end: 99999,
+        toggleClass: { className: 'navbar-scrolled', targets: navbar }
+      });
+    }
+  });
+</script>
+
+<svelte:head>
+	<link rel="icon" href={favicon} />
+</svelte:head>
+
+<nav class="navbar" bind:this={navbar}>
+  <div class="logo">
+    <img src="/logo.png" alt="DeepPool Digital" class="logo-img logo-default" />
+    <img src="/logo-scrolled.png" alt="DeepPool Digital" class="logo-img logo-scrolled-img" />
+  </div>
+  <div class="nav-links {mobileMenuOpen ? 'open' : ''}">
+    <a href="#packages" onclick={() => mobileMenuOpen = false}>Packages</a>
+    <a href="#services" onclick={() => mobileMenuOpen = false}>Venues</a>
+    <a href="#ai-planner" onclick={() => mobileMenuOpen = false}>AI Planner</a>
+    <a href="#franchise" onclick={() => mobileMenuOpen = false}>Franchise</a>
+    <a href="#portfolio" onclick={() => mobileMenuOpen = false}>Portfolio</a>
+  </div>
+  <div class="nav-actions">
+    <button class="lang-btn">+91 98451 29384</button>
+    <a href="#contact" class="btn-primary" style="display:inline-block;">Inquire</a>
+  </div>
+  <button class="hamburger {mobileMenuOpen ? 'open' : ''}" aria-label="Toggle menu" onclick={() => mobileMenuOpen = !mobileMenuOpen}>
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+</nav>
+
+{@render children()}
+
+<footer class="footer">
+  <div class="footer-left">
+    <span>DeepPool Digital © 2026</span>
+  </div>
+  <div class="footer-links">
+    <a href="/">About</a>
+    <a href="/">Privacy</a>
+    <a href="/">Terms</a>
+    <a href="/">Site Map</a>
+  </div>
+  <div class="footer-right">
+    <span>+91 98765 43210</span>
+  </div>
+</footer>
+
