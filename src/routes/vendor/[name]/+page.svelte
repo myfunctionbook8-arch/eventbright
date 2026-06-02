@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from '$app/stores';
-  import vendorsData from '../../../../vendors.json';
+  import vendorsData from '$lib/vendors.json';
 
   // Find the vendor by name
   let vendorName = $derived($page.params.name);

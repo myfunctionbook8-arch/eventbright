@@ -3,7 +3,7 @@
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
   import ImageMarquee from './ImageMarquee.svelte';
-  import vendorsData from '../../../vendors.json';
+  import vendorsData from '$lib/vendors.json';
 
   let formCard: HTMLElement;
   let isGenerating = $state(false);

@@ -4,15 +4,17 @@
   import { onMount } from 'svelte';
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
-  import Lenis from 'lenis';
 
   let { children } = $props();
   let navbar: HTMLElement;
   let mobileMenuOpen = $state(false);
 
-  onMount(() => {
+  onMount(async () => {
     if (typeof window !== 'undefined') {
       gsap.registerPlugin(ScrollTrigger);
+
+      const lenisModule = await import('lenis');
+      const Lenis = lenisModule.default;
 
       const lenis = new Lenis({
         duration: 1.2,
@@ -20,6 +22,9 @@
         orientation: 'vertical',
         gestureOrientation: 'vertical',
         smoothWheel: true,
+        wheelMultiplier: 1,
+        touchMultiplier: 2,
+        infinite: false,
       });
 
       lenis.on('scroll', ScrollTrigger.update);
