@@ -45,8 +45,8 @@
 
 <nav class="navbar" bind:this={navbar}>
   <div class="logo">
-    <img src="/logo.png" alt="DeepPool Digital" class="logo-img logo-default" />
-    <img src="/logo-scrolled.png" alt="DeepPool Digital" class="logo-img logo-scrolled-img" />
+    <img src="/logo.png" alt="Event Bright" class="logo-img logo-default" />
+    <img src="/logo-scrolled.png" alt="Event Bright" class="logo-img logo-scrolled-img" />
   </div>
   <div class="nav-links {mobileMenuOpen ? 'open' : ''}">
     <a href="#packages" onclick={() => mobileMenuOpen = false}>Packages</a>
@@ -70,7 +70,7 @@
 
 <footer class="footer">
   <div class="footer-left">
-    <span>DeepPool Digital © 2026</span>
+    <span>Event Bright © 2026</span>
   </div>
   <div class="footer-links">
     <a href="/">About</a>

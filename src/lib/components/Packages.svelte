@@ -49,7 +49,7 @@
           <li>ESSENTIAL FLORAL ARTISTRY</li>
           <li>4-HOUR CONCIERGE SUPPORT</li>
         </ul>
-        <button class="btn-outline">BOOK CONSULTATION</button>
+        <button class="btn-outline" on:click={() => document.getElementById('contact')?.scrollIntoView({behavior: 'smooth'})}>BOOK CONSULTATION</button>
       </div>
     </div>
 
@@ -65,7 +65,7 @@
           <li>MULTI-COURSE CULINARY DESIGN</li>
           <li>CUSTOM LIGHTING & SOUNDSCAPES</li>
         </ul>
-        <button class="btn-outline">BOOK CONSULTATION</button>
+        <button class="btn-outline" on:click={() => document.getElementById('contact')?.scrollIntoView({behavior: 'smooth'})}>BOOK CONSULTATION</button>
       </div>
       <div class="package-img-container">
         <div class="package-img" style="background-image: url('https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=2069&auto=format&fit=crop')"></div>
@@ -87,7 +87,7 @@
           <li>EXCLUSIVE VENDOR ECOSYSTEM</li>
           <li>24/7 DEDICATED CONCIERGE TEAM</li>
         </ul>
-        <button class="btn-primary">INQUIRE FOR LEGACY</button>
+        <button class="btn-primary" on:click={() => document.getElementById('contact')?.scrollIntoView({behavior: 'smooth'})}>INQUIRE FOR LEGACY</button>
       </div>
     </div>
   </section>

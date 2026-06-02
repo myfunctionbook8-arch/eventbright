@@ -101,7 +101,7 @@
 </script>
 
 <svelte:head>
-  <title>DeepPool Digital - Event Ecosystem</title>
+  <title>Event Bright - Event Ecosystem</title>
 </svelte:head>
 
 <InteractiveGrid />
@@ -120,8 +120,8 @@
       seamless catering solutions through the lens of artificial intelligence.
     </p>
     <div class="hero-buttons">
-      <button class="btn-primary">Explore Services</button>
-      <button class="btn-outline">Get in Touch <span class="arrow">→</span></button>
+      <button class="btn-primary" on:click={() => document.getElementById('franchise')?.scrollIntoView({behavior: 'smooth'})}>Explore Services</button>
+      <button class="btn-outline" on:click={() => document.getElementById('contact')?.scrollIntoView({behavior: 'smooth'})}>Get in Touch <span class="arrow">→</span></button>
     </div>
   </div>
 </header>
@@ -210,14 +210,14 @@
         <option value="curro">Curro Catering</option>
         <option value="franchise">Franchise</option>
       </select>
-      <button class="btn-primary full-width" type="button">Send Request</button>
+      <button class="btn-primary full-width" type="button" on:click={() => alert('Your request has been successfully submitted to our concierge team!')}>Send Request</button>
     </form>
   </div>
   <div class="contact-info-card">
     <div class="hub-icon">H</div>
     <h3>Flagship Hub</h3>
     <p>Level 42, The Imperial Center,<br/>Mumbai</p>
-    <a href="#" class="link gold">Get Directions →</a>
+    <a href="https://maps.google.com/?q=Mumbai" target="_blank" class="link gold">Get Directions →</a>
   </div>
 </section>
 

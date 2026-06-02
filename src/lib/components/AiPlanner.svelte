@@ -170,7 +170,7 @@
           $115k - <br/>$140k
         </div>
         <p class="price-desc">Inclusive of all identified services and AI-optimized fees.</p>
-        <button class="btn-primary full-width">SECURE PACKAGE PORTFOLIO</button>
+        <button class="btn-primary full-width" on:click={() => document.getElementById('contact')?.scrollIntoView({behavior: 'smooth'})}>SECURE PACKAGE PORTFOLIO</button>
       </div>
     </div>
   </section>
