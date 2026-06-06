@@ -9,23 +9,108 @@
   let isGenerating = $state(false);
   let showResults = $state(false);
 
-  let selectedCategory = $state('');
+  let selectedBudgetTier = $state('');
   let selectedCity = $state('');
+  let selectedTradition = $state('');
   let matchedVendors = $state<any[]>([]);
 
-  const uniqueCategories = [...new Set(vendorsData.map(v => v.Category))].filter(Boolean).sort();
   const allLocations = vendorsData.flatMap(v => v.Location.split(',').map(l => l.trim())).filter(Boolean);
   const uniqueCities = [...new Set(allLocations)].sort();
+
+  let essentialServices = [
+    { name: 'Photography', basePackage: ['budget', 'moderate'], price: 15000 },
+    { name: 'Catering', basePackage: ['budget', 'moderate'], price: 25000 },
+    { name: 'Stage Decoration', basePackage: ['budget', 'moderate'], price: 20000 },
+    { name: 'Makeup', basePackage: ['budget', 'moderate'], price: 10000 },
+    { name: 'Mixology', basePackage: ['moderate'], price: 15000 },
+    { name: 'Aerial Performance', basePackage: [], price: 50000 },
+    { name: 'Floral Sculptures', basePackage: ['moderate'], price: 30000 },
+    { name: 'Private Jet Logistics', basePackage: [], price: 150000 },
+  ];
+
+  let addedServices = $state<string[]>([]);
+  let serviceStatusMessage = $state('');
+
+  function toggleService(serviceName: string) {
+    if (addedServices.includes(serviceName)) {
+      addedServices = addedServices.filter(s => s !== serviceName);
+      serviceStatusMessage = '';
+    } else {
+      const service = essentialServices.find(s => s.name === serviceName);
+      if (!selectedBudgetTier) {
+        serviceStatusMessage = "Please select a budget option first.";
+        return;
+      }
+      if (service && service.basePackage.includes(selectedBudgetTier)) {
+         return; // Already included in package
+      }
+      
+      if (selectedBudgetTier === 'budget' && service && service.price > 25000) {
+        serviceStatusMessage = `⚠️ ${serviceName} cannot be accommodated within the current budget constraints.`;
+      } else {
+        addedServices = [...addedServices, serviceName];
+        serviceStatusMessage = `✅ ${serviceName} has been accommodated successfully!`;
+      }
+    }
+  }
+
+  let basePrice = $derived(selectedBudgetTier === 'moderate' ? 100000 : (selectedBudgetTier === 'budget' ? 50000 : 0));
+  
+  let totalPrice = $derived(basePrice + addedServices.reduce((sum, serviceName) => {
+    const s = essentialServices.find(s => s.name === serviceName);
+    return sum + (s ? s.price : 0);
+  }, 0));
+
+  let packageBreakdown = $derived.by(() => {
+    if (!selectedBudgetTier || !selectedTradition) return null;
+    
+    if (selectedTradition === 'christian') {
+      if (selectedBudgetTier === 'budget') {
+        return {
+          title: "Christian Wedding Package - Budget Friendly",
+          thaleDivasam: ["Madhuram Vaypp Stage", "Stage Platform", "House Entrance", "Welcome Board", "Sound System Normal", "Food Pax :- 150 Delivery"],
+          weddingDay: ["Car Decor", "Church Entrance", "Mantra kodi Basket", "Bridal Chair 2 nos with flower decor", "Stage", "Cake", "Wine", "Candle stand", "Cake stand", "Cooler", "Garland and Bouquet", "Entrance", "Pathway Aisle", "Pathway Carpet", "Photobooth", "Sound System", "Cool fire 4 nos", "Lunch Pax :- 400 including Service and Settings"],
+          dinnerMenu: ["Welcome Drink", "Biriyani Rice", "Chicken Roast", "Raita", "Pickle", "Disposable Plate & Glass", "Service Items", "Delivery"],
+          lunchMenu: ["Welcome Drink :- 2 Type", "Plain Rice", "Mango Curry", "Chicken 65", "Beef Peralan / Chilli Pork", "Fish Vattichathu", "Thoran", "Pickle", "Salad Bar :- Salads and Uppilittathu", "Dessert Bar :- Ice Cream with Choclate Sauce", "Well Uniformed Staff", "Chair Cover", "Table Settings & Service", "Buffet Counter", "All Crockery & Disposable Items"]
+        };
+      } else if (selectedBudgetTier === 'moderate') {
+        return {
+          title: "Christian Wedding Package - Standard",
+          thaleDivasam: ["Madhuram Vaypp Stage", "Stage Platform", "House Entrance", "Welcome Board", "Sound System Normal", "Food Pax :- 200 Delivery"],
+          weddingDay: ["Car Decor", "Church Flower Decor", "Church Entrance", "Mantra kodi Basket", "Bridal Chair 2 nos with flower decor", "Offerings :- 10 nos", "Stage", "Cake", "Wine", "Candle stand", "Cake stand", "Cooler", "Garland and Bouquet", "Entrance", "Pathway Aisle", "Pathway Carpet", "Photobooth", "MC", "Hosting Girls 2 nos", "Fusion :- 2 Instruments", "Sound System", "Cool fire 4 nos", "Lunch Pax :- 400 including Service and Settings"],
+          dinnerMenu: ["Welcome Drink", "Plain Rice", "Pineapple Curry", "Chicken + Kappa", "Beef + Kaya", "Thoran", "Pickle", "Hot Water", "Disposable Plate & Glass", "Service Items", "Delivery"],
+          lunchMenu: ["Welcome Drink :- 2 Type", "Palappam, Rumali Rotti", "Beef Stew", "Plain Rice", "Mango Curry", "Chicken 65", "Chilli Pork", "Fish Vattichathu", "Thoran", "Pickle", "Vegetarian: Veg Stew, Gobi 65", "Salad Bar :- Salads and Uppilittathu", "Dessert Bar :- Ice Cream with Gulab Jamun", "Well Uniformed Staff", "Chair Cover", "Table Settings & Service", "Buffet Counter", "All Crockery & Disposable Items"]
+        };
+      }
+    } else if (selectedTradition === 'hindu' && selectedBudgetTier === 'budget') {
+      return {
+        title: "Hindu Reception Package - Budget Friendly",
+        thaleDivasam: ["Haldi Stage", "Stage Platform", "House Entrance", "Welcome Board", "Sound System Normal", "Food Pax :- 150 Delivery"],
+        weddingDay: ["Car Decor", "Stage", "Cake", "Wine", "Candle stand", "Cake stand", "Cooler", "Garland and Bouquet", "Entrance", "Pathway Aisle", "Pathway Carpet", "Photobooth", "Sound System", "Cool fire 4 nos", "Lunch Pax :- 400 including Service and Settings"],
+        dinnerMenu: [],
+        lunchMenu: []
+      };
+    }
+    return null;
+  });
+
+  let suggestedVendors = [
+    { name: "Lumina Studio", category: "Photography", details: "Premium photo & video coverage. Includes 10-hour coverage, drone shots, and full edited album." },
+    { name: "Royal Feasts", category: "Catering", details: "Multi-course luxury dinner setup with custom menu options and live cooking stations." },
+    { name: "Floral Extravaganza", category: "Stage Decoration", details: "Bespoke stage designs with imported florals, premium lighting, and custom backdrops." },
+    { name: "Glamour Glow", category: "Makeup", details: "Bridal and party makeup by senior artists with trial sessions and touch-ups included." }
+  ];
+
+  let expandedVendor = $state('');
 
   function handleGenerate() {
     isGenerating = true;
     showResults = false;
     
     matchedVendors = vendorsData.filter(v => {
-      const matchCategory = selectedCategory === '' || v.Category === selectedCategory;
       const matchCity = selectedCity === '' || v.Location.split(',').map(l=>l.trim()).includes(selectedCity) || v.Location === 'Anywhere In India';
-      return matchCategory && matchCity;
-    }).map(v => ({ ...v, revealed: false, contacting: false }));
+      return matchCity;
+    }).map(v => ({ ...v, revealed: false, contacting: false })).slice(0, 6);
 
     setTimeout(() => {
       isGenerating = false;
@@ -40,14 +125,12 @@
     if (typeof window !== 'undefined') {
       gsap.registerPlugin(ScrollTrigger);
 
-      // Form card slide up
       gsap.fromTo(formCard,
         { y: 50, opacity: 0 },
         { y: 0, opacity: 1, duration: 1, ease: 'power3.out', scrollTrigger: {
             trigger: '.hero-section', start: 'top 75%', toggleActions: 'play reverse play reverse'
         }}
       );
-
     }
   });
 </script>
@@ -66,12 +149,11 @@
     <div class="form-card" bind:this={formCard}>
       <div class="form-row">
         <div class="input-group">
-          <label>EVENT TYPE / CATEGORY</label>
-          <select bind:value={selectedCategory}>
-            <option value="">All Categories</option>
-            {#each uniqueCategories as category}
-              <option value={category}>{category}</option>
-            {/each}
+          <label>BUDGET OPTIONS</label>
+          <select bind:value={selectedBudgetTier}>
+            <option value="">Select Option</option>
+            <option value="budget">Budget</option>
+            <option value="moderate">Moderate</option>
           </select>
         </div>
         <div class="input-group">
@@ -87,24 +169,109 @@
 
       <div class="form-row">
         <div class="input-group">
+          <label>CULTURAL PREFERENCE</label>
+          <select bind:value={selectedTradition}>
+            <option value="">Any Tradition</option>
+            <option value="hindu">Hindu</option>
+            <option value="islamic">Islamic</option>
+            <option value="sikh">Sikh</option>
+            <option value="christian">Christian</option>
+            <option value="jain">Jain</option>
+            <option value="intercultural">Intercultural / Fusion</option>
+          </select>
+        </div>
+        <div class="input-group">
           <label>GUEST COUNT</label>
           <input type="text" value="150" />
         </div>
         <div class="input-group">
-          <label>TARGET BUDGET</label>
-          <input type="text" value="1,50,000" />
+          <label>APPROX. TOTAL PRICE</label>
+          <div class="computed-price">${totalPrice > 0 ? totalPrice.toLocaleString() : '---'}</div>
         </div>
       </div>
 
       <div class="input-group">
         <label>ESSENTIAL SERVICES</label>
         <div class="tags-container">
-          <button class="service-tag active">Mixology</button>
-          <button class="service-tag">Aerial Performance</button>
-          <button class="service-tag active">Floral Sculptures</button>
-          <button class="service-tag">Private Jet Logistics</button>
+          {#each essentialServices as service}
+            <button 
+              class="service-tag {selectedBudgetTier && service.basePackage.includes(selectedBudgetTier) ? 'active-gold' : addedServices.includes(service.name) ? 'active' : ''}" 
+              on:click={() => toggleService(service.name)}
+              disabled={selectedBudgetTier && service.basePackage.includes(selectedBudgetTier)}
+            >
+              {service.name}
+            </button>
+          {/each}
         </div>
+        {#if serviceStatusMessage}
+          <p class="service-status">{serviceStatusMessage}</p>
+        {/if}
       </div>
+
+      {#if selectedBudgetTier}
+        <div class="suggested-vendors-section">
+          {#if packageBreakdown}
+            <div class="package-breakdown-container">
+              <p class="preliminary-note" style="font-weight: bold; font-size: 1.1rem; color: var(--accent-gold); font-style: normal; letter-spacing: 1px;">{packageBreakdown.title}</p>
+              
+              <div class="breakdown-grid">
+                <div class="breakdown-col">
+                  <h4>Thale Divasam</h4>
+                  <ul>
+                    {#each packageBreakdown.thaleDivasam as item}
+                      <li>{item}</li>
+                    {/each}
+                  </ul>
+                  {#if packageBreakdown.dinnerMenu.length > 0}
+                    <h4>Dinner Food (Menu)</h4>
+                    <ul>
+                      {#each packageBreakdown.dinnerMenu as item}
+                        <li>{item}</li>
+                      {/each}
+                    </ul>
+                  {/if}
+                </div>
+                
+                <div class="breakdown-col">
+                  <h4>Wedding Day</h4>
+                  <ul>
+                    {#each packageBreakdown.weddingDay as item}
+                      <li>{item}</li>
+                    {/each}
+                  </ul>
+                  {#if packageBreakdown.lunchMenu.length > 0}
+                    <h4>Wedding Lunch (Menu)</h4>
+                    <ul>
+                      {#each packageBreakdown.lunchMenu as item}
+                        <li>{item}</li>
+                      {/each}
+                    </ul>
+                  {/if}
+                </div>
+              </div>
+            </div>
+          {/if}
+
+          <label class="section-label" style="margin-top: 2rem;">PRELIMINARY VENDOR SUGGESTIONS</label>
+          <p class="preliminary-note">Please note that these vendor recommendations are only preliminary suggestions. The final and fully optimized vendor selection will be displayed after the AI Optimization process is completed.</p>
+          <div class="vendors-accordion">
+            {#each suggestedVendors as vendor}
+              <div class="accordion-item">
+                <button class="accordion-header" on:click={() => expandedVendor = expandedVendor === vendor.name ? '' : vendor.name}>
+                  {vendor.category}: {vendor.name} 
+                  <span class="icon">{expandedVendor === vendor.name ? '−' : '+'}</span>
+                </button>
+                {#if expandedVendor === vendor.name}
+                  <div class="accordion-content">
+                    <p>{vendor.details}</p>
+                  </div>
+                {/if}
+              </div>
+            {/each}
+          </div>
+        </div>
+      {/if}
+
       <button class="btn-primary full-width generate-btn" on:click={handleGenerate}>✨ GENERATE AI OPTIMIZATION</button>
     </div>
   </section>
@@ -682,5 +849,137 @@
     color: var(--text-secondary);
     font-size: 1.1rem;
     margin-top: 1rem;
+  }
+
+  /* Budget & Vendor UI Additions */
+  .service-tag.active-gold {
+    border-color: var(--accent-gold);
+    color: #000;
+    background-color: var(--accent-gold);
+    font-weight: bold;
+  }
+  .service-tag:disabled {
+    cursor: not-allowed;
+    opacity: 0.9;
+  }
+  .computed-price {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    color: var(--accent-gold);
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .service-status {
+    font-size: 0.85rem;
+    margin-top: 1rem;
+    color: var(--text-secondary);
+    background: rgba(0,0,0,0.02);
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    border-left: 2px solid var(--accent-gold);
+  }
+  .suggested-vendors-section {
+    margin: 2rem 0;
+    padding-top: 2rem;
+    border-top: 1px solid var(--card-border);
+  }
+  .section-label {
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent-gold);
+    margin-bottom: 0.5rem;
+    display: block;
+    font-weight: bold;
+  }
+  .preliminary-note {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+    line-height: 1.4;
+    font-style: italic;
+  }
+  .vendors-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .accordion-item {
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .accordion-header {
+    width: 100%;
+    text-align: left;
+    padding: 1rem;
+    background: rgba(0,0,0,0.02);
+    border: none;
+    color: var(--text-primary);
+    font-weight: bold;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.3s ease;
+  }
+  .accordion-header:hover {
+    background: rgba(0,0,0,0.05);
+  }
+  .accordion-content {
+    padding: 1rem;
+    background: #fff;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    border-top: 1px solid var(--card-border);
+  }
+  .icon {
+    font-size: 1.2rem;
+    color: var(--accent-gold);
+  }
+  .package-breakdown-container {
+    background-color: rgba(212, 175, 55, 0.03);
+    border: 1px solid var(--accent-gold);
+    border-radius: 4px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .breakdown-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 1rem;
+  }
+  .breakdown-col h4 {
+    color: var(--text-primary);
+    font-size: 1rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px dashed var(--card-border);
+    padding-bottom: 0.5rem;
+  }
+  .breakdown-col ul {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 1.5rem;
+  }
+  .breakdown-col li {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+    position: relative;
+    padding-left: 1.2rem;
+  }
+  .breakdown-col li::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+    color: var(--accent-gold);
+  }
+  @media (max-width: 768px) {
+    .breakdown-grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
