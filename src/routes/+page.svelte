@@ -4,6 +4,7 @@
   import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
   import AiPlanner from '$lib/components/AiPlanner.svelte';
   import Packages from '$lib/components/Packages.svelte';
+  import Carbo from '$lib/components/Carbo.svelte';
   import Franchise from '$lib/components/Franchise.svelte';
   import InteractiveGrid from '$lib/components/InteractiveGrid.svelte';
 
@@ -148,6 +149,8 @@
 <div id="packages">
   <Packages />
 </div>
+
+<Carbo />
 
 <div id="franchise">
   <Franchise />

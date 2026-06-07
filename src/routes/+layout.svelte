@@ -56,6 +56,7 @@
   <div class="nav-links {mobileMenuOpen ? 'open' : ''}">
     <a href="/#packages" onclick={() => mobileMenuOpen = false}>Packages</a>
     <a href="/#services" onclick={() => mobileMenuOpen = false}>Venues</a>
+    <a href="/#carbo" onclick={() => mobileMenuOpen = false}>CARBO</a>
     <a href="/#ai-planner" onclick={() => mobileMenuOpen = false}>AI Planner</a>
     <a href="/#intimate" onclick={() => mobileMenuOpen = false} style="color: #d4af37; font-weight: bold; letter-spacing: 1px;">✨ Intimate Weddings</a>
     <a href="/#franchise" onclick={() => mobileMenuOpen = false}>Franchise</a>
