@@ -37,31 +37,7 @@
         { y: 0, opacity: 1, duration: 1, stagger: 0.2, ease: 'power3.out', delay: 0.2 }
       );
 
-      // 3D Hover Tilt Effect
-      if (heroBg.parentElement) {
-        heroBg.parentElement.addEventListener('mousemove', (e) => {
-          const rect = heroBg.parentElement!.getBoundingClientRect();
-          const x = (e.clientX - rect.left) / rect.width - 0.5;
-          const y = (e.clientY - rect.top) / rect.height - 0.5;
-          
-          gsap.to('.hero h1', {
-            rotationY: x * 25,
-            rotationX: -y * 25,
-            ease: 'power2.out',
-            transformPerspective: 1000,
-            transformOrigin: 'center'
-          });
-        });
 
-        heroBg.parentElement.addEventListener('mouseleave', () => {
-          gsap.to('.hero h1', {
-            rotationY: 0,
-            rotationX: 0,
-            duration: 1,
-            ease: 'elastic.out(1, 0.3)'
-          });
-        });
-      }
 
       // Stats Counters
       statNumbers.forEach((stat) => {
@@ -291,26 +267,11 @@
   }
   .hero h1 {
     font-size: clamp(3.5rem, 6vw, 6rem);
-    font-weight: 800;
+    font-weight: 700;
     color: #ffffff;
-    /* 3D Extrusion Effect */
-    text-shadow: 
-      0 1px 0 #cccccc, 
-      0 2px 0 #c9c9c9, 
-      0 3px 0 #bbbbbb, 
-      0 4px 0 #b9b9b9, 
-      0 5px 0 #aaaaaa, 
-      0 6px 1px rgba(0,0,0,.1), 
-      0 0 5px rgba(0,0,0,.1), 
-      0 1px 3px rgba(0,0,0,.3), 
-      0 3px 5px rgba(0,0,0,.2), 
-      0 5px 10px rgba(0,0,0,.25), 
-      0 10px 10px rgba(0,0,0,.2), 
-      0 20px 20px rgba(0,0,0,.15);
+    text-shadow: 0 4px 20px rgba(0,0,0,0.5);
     margin-bottom: 1.5rem;
     line-height: 1.1;
-    will-change: transform;
-    display: inline-block;
   }
   .glow-text {
     color: var(--accent-gold);
@@ -320,26 +281,10 @@
 
   @keyframes subtle-glow {
     0% {
-      text-shadow: 
-        0 1px 0 #a68a2c,
-        0 2px 0 #957a25,
-        0 3px 0 #856a1f,
-        0 4px 0 #735918,
-        0 5px 1px rgba(0,0,0,.1),
-        0 0 4px rgba(212, 175, 55, 0.3),
-        0 5px 10px rgba(0,0,0,.25),
-        0 10px 10px rgba(0,0,0,.2);
+      text-shadow: 0 0 4px rgba(212, 175, 55, 0.2);
     }
     100% {
-      text-shadow: 
-        0 1px 0 #a68a2c,
-        0 2px 0 #957a25,
-        0 3px 0 #856a1f,
-        0 4px 0 #735918,
-        0 5px 1px rgba(0,0,0,.1),
-        0 0 15px rgba(212, 175, 55, 0.8),
-        0 5px 15px rgba(212, 175, 55, 0.4),
-        0 10px 10px rgba(0,0,0,.2);
+      text-shadow: 0 0 12px rgba(212, 175, 55, 0.6);
     }
   }
   .hero p {
