@@ -80,8 +80,8 @@
       // Global Text Reveal In and Out
       const allText = document.querySelectorAll('h2, h3, p');
       allText.forEach((el) => {
-        // Exclude hero text since it has its own timeline
-        if (el.closest('.hero') || el.closest('.stat-item') || el.closest('.testimonial-card')) return;
+        // Exclude hero text, stats, testimonials, and the dynamic AI Planner content
+        if (el.closest('.hero') || el.closest('.stat-item') || el.closest('.testimonial-card') || el.closest('#ai-planner')) return;
         
         gsap.fromTo(el,
           { y: 30, opacity: 0 },

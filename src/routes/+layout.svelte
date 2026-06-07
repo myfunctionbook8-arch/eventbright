@@ -54,11 +54,12 @@
     <img src="/logo-scrolled.png" alt="Event Bright" class="logo-img logo-scrolled-img" />
   </div>
   <div class="nav-links {mobileMenuOpen ? 'open' : ''}">
-    <a href="#packages" onclick={() => mobileMenuOpen = false}>Packages</a>
-    <a href="#services" onclick={() => mobileMenuOpen = false}>Venues</a>
-    <a href="#ai-planner" onclick={() => mobileMenuOpen = false}>AI Planner</a>
-    <a href="#franchise" onclick={() => mobileMenuOpen = false}>Franchise</a>
-    <a href="#portfolio" onclick={() => mobileMenuOpen = false}>Portfolio</a>
+    <a href="/#packages" onclick={() => mobileMenuOpen = false}>Packages</a>
+    <a href="/#services" onclick={() => mobileMenuOpen = false}>Venues</a>
+    <a href="/#ai-planner" onclick={() => mobileMenuOpen = false}>AI Planner</a>
+    <a href="/#intimate" onclick={() => mobileMenuOpen = false} style="color: #d4af37; font-weight: bold; letter-spacing: 1px;">✨ Intimate Weddings</a>
+    <a href="/#franchise" onclick={() => mobileMenuOpen = false}>Franchise</a>
+    <a href="/#portfolio" onclick={() => mobileMenuOpen = false}>Portfolio</a>
   </div>
   <div class="nav-actions">
     <button class="lang-btn">+91 98451 29384</button>

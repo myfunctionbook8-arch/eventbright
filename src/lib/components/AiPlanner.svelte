@@ -3,6 +3,7 @@
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
   import ImageMarquee from './ImageMarquee.svelte';
+  import Intimate from './Intimate.svelte';
   import vendorsData from '$lib/vendors.json';
 
   let formCard: HTMLElement;
@@ -18,14 +19,15 @@
   const uniqueCities = [...new Set(allLocations)].sort();
 
   let essentialServices = [
-    { name: 'Photography', basePackage: ['budget', 'moderate'], price: 15000 },
-    { name: 'Catering', basePackage: ['budget', 'moderate'], price: 25000 },
-    { name: 'Stage Decoration', basePackage: ['budget', 'moderate'], price: 20000 },
-    { name: 'Makeup', basePackage: ['budget', 'moderate'], price: 10000 },
-    { name: 'Mixology', basePackage: ['moderate'], price: 15000 },
-    { name: 'Aerial Performance', basePackage: [], price: 50000 },
-    { name: 'Floral Sculptures', basePackage: ['moderate'], price: 30000 },
-    { name: 'Private Jet Logistics', basePackage: [], price: 150000 },
+    { name: 'Photography', basePackage: ['budget', 'standard', 'semi-premium', 'premium', 'luxury'], price: 15000 },
+    { name: 'Catering', basePackage: ['budget', 'standard', 'semi-premium', 'premium', 'luxury'], price: 25000 },
+    { name: 'Stage Decoration', basePackage: ['budget', 'standard', 'semi-premium', 'premium', 'luxury'], price: 20000 },
+    { name: 'Makeup', basePackage: ['standard', 'semi-premium', 'premium', 'luxury'], price: 10000 },
+    { name: 'Fusion / DJ', basePackage: ['semi-premium', 'premium', 'luxury'], price: 12000 },
+    { name: 'Mixology', basePackage: ['semi-premium', 'premium', 'luxury'], price: 15000 },
+    { name: 'Floral Sculptures', basePackage: ['premium', 'luxury'], price: 30000 },
+    { name: 'Aerial Performance', basePackage: ['premium', 'luxury'], price: 50000 },
+    { name: 'Private Jet Logistics', basePackage: ['luxury'], price: 150000 },
   ];
 
   let addedServices = $state<string[]>([]);
@@ -41,12 +43,20 @@
         serviceStatusMessage = "Please select a budget option first.";
         return;
       }
+      
+      if (selectedBudgetTier === 'intimate') {
+        serviceStatusMessage = `⚠️ Intimate Wedding is an exclusive EventBright full-service package. Individual services cannot be modified.`;
+        return;
+      }
+      
       if (service && service.basePackage.includes(selectedBudgetTier)) {
          return; // Already included in package
       }
       
-      if (selectedBudgetTier === 'budget' && service && service.price > 25000) {
-        serviceStatusMessage = `⚠️ ${serviceName} cannot be accommodated within the current budget constraints.`;
+      if (selectedBudgetTier === 'budget') {
+        serviceStatusMessage = `⚠️ ${serviceName} cannot be accommodated. Budget tier only includes Catering, Photography, and Stage Decoration.`;
+      } else if (selectedBudgetTier === 'standard') {
+        serviceStatusMessage = `⚠️ ${serviceName} cannot be accommodated. Standard tier only includes Budget services + Makeup.`;
       } else {
         addedServices = [...addedServices, serviceName];
         serviceStatusMessage = `✅ ${serviceName} has been accommodated successfully!`;
@@ -54,7 +64,17 @@
     }
   }
 
-  let basePrice = $derived(selectedBudgetTier === 'moderate' ? 100000 : (selectedBudgetTier === 'budget' ? 50000 : 0));
+  let basePrice = $derived.by(() => {
+    switch (selectedBudgetTier) {
+      case 'budget': return 25000;
+      case 'standard': return 100000;
+      case 'semi-premium': return 300000;
+      case 'premium': return 1000000;
+      case 'luxury': return 2000000;
+      case 'intimate': return 150000;
+      default: return 0;
+    }
+  });
   
   let totalPrice = $derived(basePrice + addedServices.reduce((sum, serviceName) => {
     const s = essentialServices.find(s => s.name === serviceName);
@@ -62,29 +82,43 @@
   }, 0));
 
   let packageBreakdown = $derived.by(() => {
-    if (!selectedBudgetTier || !selectedTradition) return null;
+    if (!selectedBudgetTier || !selectedTradition || selectedBudgetTier === 'intimate') return null;
     
+    let tierName = 'Budget Friendly';
+    if (selectedBudgetTier === 'standard') tierName = 'Standard';
+    if (selectedBudgetTier === 'semi-premium') tierName = 'Semi-Premium';
+    if (selectedBudgetTier === 'premium') tierName = 'Premium';
+    if (selectedBudgetTier === 'luxury') tierName = 'Luxury';
+
     if (selectedTradition === 'christian') {
+      let weddingDay = ["Car Decor", "Church Entrance", "Mantra kodi Basket", "Bridal Chair 2 nos with flower decor", "Stage", "Cake", "Wine", "Candle stand", "Cake stand", "Cooler", "Garland and Bouquet", "Entrance", "Pathway Aisle", "Pathway Carpet", "Photobooth", "Sound System", "Cool fire 4 nos", "Lunch Pax :- 400 including Service and Settings"];
+      let lunchMenu = ["Welcome Drink :- 2 Type", "Plain Rice", "Mango Curry", "Chicken 65", "Beef Peralan / Chilli Pork", "Fish Vattichathu", "Thoran", "Pickle", "Salad Bar :- Salads and Uppilittathu", "Dessert Bar :- Ice Cream with Choclate Sauce", "Well Uniformed Staff", "Chair Cover", "Table Settings & Service", "Buffet Counter", "All Crockery & Disposable Items"];
+      
+      if (selectedBudgetTier !== 'budget') {
+         weddingDay = ["Car Decor", "Church Flower Decor", "Church Entrance", "Mantra kodi Basket", "Bridal Chair 2 nos with flower decor", "Offerings :- 10 nos", "Stage", "Cake", "Wine", "Candle stand", "Cake stand", "Cooler", "Garland and Bouquet", "Entrance", "Pathway Aisle", "Pathway Carpet", "Photobooth", "MC", "Hosting Girls 2 nos", "Fusion :- 2 Instruments", "Sound System", "Cool fire 4 nos", "Lunch Pax :- 400 including Service and Settings"];
+         lunchMenu = ["Welcome Drink :- 2 Type", "Palappam, Rumali Rotti", "Beef Stew", "Plain Rice", "Mango Curry", "Chicken 65", "Chilli Pork", "Fish Vattichathu", "Thoran", "Pickle", "Vegetarian: Veg Stew, Gobi 65", "Salad Bar :- Salads and Uppilittathu", "Dessert Bar :- Ice Cream with Gulab Jamun", "Well Uniformed Staff", "Chair Cover", "Table Settings & Service", "Buffet Counter", "All Crockery & Disposable Items"];
+      }
+
       if (selectedBudgetTier === 'budget') {
         return {
-          title: "Christian Wedding Package - Budget Friendly",
+          title: `Christian Wedding Package - ${tierName}`,
           thaleDivasam: ["Madhuram Vaypp Stage", "Stage Platform", "House Entrance", "Welcome Board", "Sound System Normal", "Food Pax :- 150 Delivery"],
-          weddingDay: ["Car Decor", "Church Entrance", "Mantra kodi Basket", "Bridal Chair 2 nos with flower decor", "Stage", "Cake", "Wine", "Candle stand", "Cake stand", "Cooler", "Garland and Bouquet", "Entrance", "Pathway Aisle", "Pathway Carpet", "Photobooth", "Sound System", "Cool fire 4 nos", "Lunch Pax :- 400 including Service and Settings"],
+          weddingDay: weddingDay,
           dinnerMenu: ["Welcome Drink", "Biriyani Rice", "Chicken Roast", "Raita", "Pickle", "Disposable Plate & Glass", "Service Items", "Delivery"],
-          lunchMenu: ["Welcome Drink :- 2 Type", "Plain Rice", "Mango Curry", "Chicken 65", "Beef Peralan / Chilli Pork", "Fish Vattichathu", "Thoran", "Pickle", "Salad Bar :- Salads and Uppilittathu", "Dessert Bar :- Ice Cream with Choclate Sauce", "Well Uniformed Staff", "Chair Cover", "Table Settings & Service", "Buffet Counter", "All Crockery & Disposable Items"]
+          lunchMenu: lunchMenu
         };
-      } else if (selectedBudgetTier === 'moderate') {
+      } else {
         return {
-          title: "Christian Wedding Package - Standard",
+          title: `Christian Wedding Package - ${tierName}`,
           thaleDivasam: ["Madhuram Vaypp Stage", "Stage Platform", "House Entrance", "Welcome Board", "Sound System Normal", "Food Pax :- 200 Delivery"],
-          weddingDay: ["Car Decor", "Church Flower Decor", "Church Entrance", "Mantra kodi Basket", "Bridal Chair 2 nos with flower decor", "Offerings :- 10 nos", "Stage", "Cake", "Wine", "Candle stand", "Cake stand", "Cooler", "Garland and Bouquet", "Entrance", "Pathway Aisle", "Pathway Carpet", "Photobooth", "MC", "Hosting Girls 2 nos", "Fusion :- 2 Instruments", "Sound System", "Cool fire 4 nos", "Lunch Pax :- 400 including Service and Settings"],
+          weddingDay: weddingDay,
           dinnerMenu: ["Welcome Drink", "Plain Rice", "Pineapple Curry", "Chicken + Kappa", "Beef + Kaya", "Thoran", "Pickle", "Hot Water", "Disposable Plate & Glass", "Service Items", "Delivery"],
-          lunchMenu: ["Welcome Drink :- 2 Type", "Palappam, Rumali Rotti", "Beef Stew", "Plain Rice", "Mango Curry", "Chicken 65", "Chilli Pork", "Fish Vattichathu", "Thoran", "Pickle", "Vegetarian: Veg Stew, Gobi 65", "Salad Bar :- Salads and Uppilittathu", "Dessert Bar :- Ice Cream with Gulab Jamun", "Well Uniformed Staff", "Chair Cover", "Table Settings & Service", "Buffet Counter", "All Crockery & Disposable Items"]
+          lunchMenu: lunchMenu
         };
       }
-    } else if (selectedTradition === 'hindu' && selectedBudgetTier === 'budget') {
+    } else {
       return {
-        title: "Hindu Reception Package - Budget Friendly",
+        title: `Reception Package - ${tierName}`,
         thaleDivasam: ["Haldi Stage", "Stage Platform", "House Entrance", "Welcome Board", "Sound System Normal", "Food Pax :- 150 Delivery"],
         weddingDay: ["Car Decor", "Stage", "Cake", "Wine", "Candle stand", "Cake stand", "Cooler", "Garland and Bouquet", "Entrance", "Pathway Aisle", "Pathway Carpet", "Photobooth", "Sound System", "Cool fire 4 nos", "Lunch Pax :- 400 including Service and Settings"],
         dinnerMenu: [],
@@ -94,12 +128,17 @@
     return null;
   });
 
-  let suggestedVendors = [
-    { name: "Lumina Studio", category: "Photography", details: "Premium photo & video coverage. Includes 10-hour coverage, drone shots, and full edited album." },
-    { name: "Royal Feasts", category: "Catering", details: "Multi-course luxury dinner setup with custom menu options and live cooking stations." },
-    { name: "Floral Extravaganza", category: "Stage Decoration", details: "Bespoke stage designs with imported florals, premium lighting, and custom backdrops." },
-    { name: "Glamour Glow", category: "Makeup", details: "Bridal and party makeup by senior artists with trial sessions and touch-ups included." }
-  ];
+  let suggestedVendors = $derived.by(() => {
+    if (selectedBudgetTier === 'intimate') {
+      return [{ name: "EventBright", category: "Exclusive Partner", details: "For Intimate Weddings, EventBright exclusively handles all aspects of your event to ensure a flawless, unified experience." }];
+    }
+    return [
+      { name: "Lumina Studio", category: "Photography", details: "Premium photo & video coverage. Includes 10-hour coverage, drone shots, and full edited album." },
+      { name: "Royal Feasts", category: "Catering", details: "Multi-course luxury dinner setup with custom menu options and live cooking stations." },
+      { name: "Floral Extravaganza", category: "Stage Decoration", details: "Bespoke stage designs with imported florals, premium lighting, and custom backdrops." },
+      { name: "Glamour Glow", category: "Makeup", details: "Bridal and party makeup by senior artists with trial sessions and touch-ups included." }
+    ];
+  });
 
   let expandedVendor = $state('');
 
@@ -128,7 +167,7 @@
       gsap.fromTo(formCard,
         { y: 50, opacity: 0 },
         { y: 0, opacity: 1, duration: 1, ease: 'power3.out', scrollTrigger: {
-            trigger: '.hero-section', start: 'top 75%', toggleActions: 'play reverse play reverse'
+            trigger: '.hero-section', start: 'top 75%'
         }}
       );
     }
@@ -153,7 +192,11 @@
           <select bind:value={selectedBudgetTier}>
             <option value="">Select Option</option>
             <option value="budget">Budget</option>
-            <option value="moderate">Moderate</option>
+            <option value="standard">Standard</option>
+            <option value="semi-premium">Semi Premium</option>
+            <option value="premium">Premium</option>
+            <option value="luxury">Luxury</option>
+            <option value="intimate">Intimate Wedding</option>
           </select>
         </div>
         <div class="input-group">
@@ -185,8 +228,27 @@
           <input type="text" value="150" />
         </div>
         <div class="input-group">
-          <label>APPROX. TOTAL PRICE</label>
-          <div class="computed-price">${totalPrice > 0 ? totalPrice.toLocaleString() : '---'}</div>
+          <label>ESTIMATED PACKAGE COST</label>
+          <div class="computed-price" style="font-size: 0.9rem; line-height: 1.5; padding: 0.25rem 0;">
+            {#if selectedBudgetTier === 'budget'}
+              <strong>Event:</strong> Up to ₹25,000<br/>
+              <span style="color:var(--accent-gold);"><strong>Catering:</strong> Up to ₹250/plate</span>
+            {:else if selectedBudgetTier === 'standard'}
+              <strong>Event:</strong> ₹25,000 - ₹1,00,000<br/>
+              <span style="color:var(--accent-gold);"><strong>Catering:</strong> ₹250 - ₹500/plate</span>
+            {:else if selectedBudgetTier === 'semi-premium'}
+              <strong>Event:</strong> ₹1,00,000 - ₹3,00,000<br/>
+              <span style="color:var(--accent-gold);"><strong>Catering:</strong> ₹500+ /plate</span>
+            {:else if selectedBudgetTier === 'premium'}
+              <strong>Event:</strong> ₹3,00,000 - ₹10,00,000
+            {:else if selectedBudgetTier === 'luxury'}
+              <strong>Event:</strong> Above ₹10,00,000
+            {:else if selectedBudgetTier === 'intimate'}
+              Custom Pricing
+            {:else}
+              ---
+            {/if}
+          </div>
         </div>
       </div>
 
@@ -316,6 +378,10 @@
       </div>
     </section>
   {/if}
+
+  <div id="intimate">
+    <Intimate />
+  </div>
 
   <ImageMarquee />
 
