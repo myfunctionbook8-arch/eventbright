@@ -64,7 +64,8 @@
   </div>
   <div class="nav-actions">
     <button class="lang-btn">+91 98451 29384</button>
-    <a href="#contact" class="btn-primary" style="display:inline-block;">Inquire</a>
+    <a href="https://forms.gle/5oF7SF2KqQRMfMmLA" target="_blank" class="btn-outline" style="display:inline-block; margin-right: 15px; border: 1px solid var(--accent-gold); color: var(--accent-gold); padding: 0.5rem 1rem; border-radius: 2px;">Investors & Vendors</a>
+    <a href="/#contact" class="btn-primary" style="display:inline-block;">Inquire Now</a>
   </div>
   <button class="hamburger {mobileMenuOpen ? 'open' : ''}" aria-label="Toggle menu" onclick={() => mobileMenuOpen = !mobileMenuOpen}>
     <span></span>

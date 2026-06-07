@@ -32,7 +32,7 @@
         Join the global leaders in AI-enabled luxury event architecture. We provide the blueprint, the technology, and the prestige; you deliver the legacy.
       </p>
       <div class="hero-buttons">
-        <button class="btn-primary" on:click={() => document.getElementById('contact')?.scrollIntoView({behavior: 'smooth'})}>INQUIRE NOW</button>
+        <a href="https://forms.gle/5oF7SF2KqQRMfMmLA" target="_blank" class="btn-primary" style="display:inline-flex; align-items:center; justify-content:center; text-decoration:none;">INQUIRE NOW</a>
         <button class="btn-outline" on:click={() => alert('Downloading Franchise Deck PDF...')}>DOWNLOAD FRANCHISE DECK ⏷</button>
       </div>
     </div>
