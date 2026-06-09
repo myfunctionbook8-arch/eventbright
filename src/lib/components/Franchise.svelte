@@ -3,8 +3,39 @@
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
   import { toast } from '$lib/stores/toast';
+  import { databases } from '$lib/appwrite';
+  import { ID } from 'appwrite';
 
   let statCards: HTMLElement[] = [];
+  let showModal = $state(false);
+  let isSubmitting = $state(false);
+  let formName = $state('');
+  let formEmail = $state('');
+  let formPhone = $state('');
+  let formInvestment = $state('');
+
+  async function submitInquiry() {
+    if (!formName || !formEmail) {
+      toast.show('Please fill required fields.', 'error');
+      return;
+    }
+    isSubmitting = true;
+    try {
+      await databases.createDocument('6a28694e0011040384f9', 'Contacts', ID.unique(), {
+        name: formName,
+        email: formEmail,
+        phone: formPhone,
+        message: 'Franchise/Investor Inquiry - Level: ' + formInvestment
+      });
+      toast.show('Inquiry submitted successfully!', 'success');
+      showModal = false;
+      formName = ''; formEmail = ''; formPhone = ''; formInvestment = '';
+    } catch (e) {
+      console.error(e);
+      toast.show('Failed to submit inquiry.', 'error');
+    }
+    isSubmitting = false;
+  }
 
   onMount(() => {
     if (typeof window !== 'undefined') {
@@ -37,8 +68,8 @@
         Join the global leaders in AI-enabled luxury event architecture. We provide the blueprint, the technology, and the prestige; you deliver the legacy.
       </p>
       <div class="hero-buttons">
-        <a href="https://forms.gle/5oF7SF2KqQRMfMmLA" target="_blank" class="btn-primary" style="display:inline-flex; align-items:center; justify-content:center; text-decoration:none;">INQUIRE NOW</a>
-        <button class="btn-outline" on:click={() => toast.show('Downloading Franchise Deck PDF...', 'info')}>DOWNLOAD FRANCHISE DECK ⏷</button>
+        <button class="btn-primary" onclick={() => showModal = true} style="display:inline-flex; align-items:center; justify-content:center; text-decoration:none;">INQUIRE NOW</button>
+        <button class="btn-outline" onclick={() => toast.show('Downloading Franchise Deck PDF...', 'info')}>DOWNLOAD FRANCHISE DECK ⏷</button>
       </div>
     </div>
     
@@ -59,6 +90,42 @@
       </div>
     </div>
   </section>
+
+  {#if showModal}
+    <div class="modal-backdrop" onclick={() => showModal = false}>
+      <div class="modal-content" onclick={(e) => e.stopPropagation()}>
+        <button class="close-btn" onclick={() => showModal = false}>×</button>
+        <h2>Investor Inquiry</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">Apply for franchise or investment opportunities.</p>
+        
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" bind:value={formName} placeholder="Jane Doe" />
+        </div>
+        <div class="form-group">
+          <label>Email Address *</label>
+          <input type="email" bind:value={formEmail} placeholder="jane@example.com" />
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="text" bind:value={formPhone} placeholder="+1 ..." />
+        </div>
+        <div class="form-group">
+          <label>Investment Level</label>
+          <select bind:value={formInvestment}>
+            <option value="">Select Level</option>
+            <option value="Franchise Owner ($500k+)">Franchise Owner ($500k+)</option>
+            <option value="Regional Partner ($2M+)">Regional Partner ($2M+)</option>
+            <option value="Equity Investor">Equity Investor</option>
+          </select>
+        </div>
+        
+        <button class="btn-primary" style="width: 100%; margin-top: 1rem;" onclick={submitInquiry} disabled={isSubmitting}>
+          {isSubmitting ? 'SUBMITTING...' : 'SUBMIT INQUIRY'}
+        </button>
+      </div>
+    </div>
+  {/if}
 
   <section class="services-section">
     <div class="section-header center">
@@ -219,6 +286,62 @@
   }
   .italic {
     font-style: italic;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+  }
+  .modal-content {
+    background: var(--bg-color);
+    border: 1px solid var(--accent-gold);
+    padding: 3rem;
+    border-radius: 8px;
+    max-width: 500px;
+    width: 90%;
+    position: relative;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+  }
+  .close-btn {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: color 0.3s ease;
+  }
+  .close-btn:hover { color: var(--text-primary); }
+  .form-group { margin-bottom: 1.5rem; }
+  .form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 1rem;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+  }
+  .form-group input:focus, .form-group select:focus {
+    outline: none;
+    border-color: var(--accent-gold);
   }
   
   /* Layout Sections */

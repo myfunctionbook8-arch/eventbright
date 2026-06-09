@@ -40,7 +40,7 @@
       <span class="eyebrow">EXCLUSIVE TO EVENTBRIGHT</span>
       <h2>Intimate<br/>Weddings.</h2>
       <p>A curated, deeply personal celebration designed for your closest inner circle. Fully managed. Impeccably executed.</p>
-      <button class="btn-primary" on:click={() => document.getElementById('ai-planner')?.scrollIntoView({behavior: 'smooth'})}>START YOUR JOURNEY</button>
+      <button class="btn-primary" onclick={() => document.getElementById('ai-planner')?.scrollIntoView({behavior: 'smooth'})}>START YOUR JOURNEY</button>
     </div>
   </div>
 
