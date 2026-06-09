@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
   import ImageMarquee from './ImageMarquee.svelte';
@@ -13,7 +13,58 @@
   let selectedBudgetTier = $state('');
   let selectedCity = $state('');
   let selectedTradition = $state('');
+  let selectedDiet = $state('');
   let matchedVendors = $state<any[]>([]);
+  let recommendedVendors = $state<any[]>([]);
+  let activeFilter = $state('Recommended');
+  let selectedVendors = $state<Record<string, any>>({});
+  let showConsultationForm = $state(false);
+  let consultationSubmitted = $state(false);
+  let leadDetails = $state({ name: '', phone: '', email: '', address: '', requirements: '' });
+
+  function selectVendor(vendor: any) {
+    selectedVendors[vendor.Category] = vendor;
+  }
+
+  function goToConsultation() {
+    showConsultationForm = true;
+    setTimeout(() => {
+      document.getElementById('consultation-section')?.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+  }
+
+  function submitConsultation() {
+    consultationSubmitted = true;
+  }
+
+  $effect(() => {
+    // React to layout changes
+    const _results = showResults;
+    const _filter = activeFilter;
+    const _form = showConsultationForm;
+    const _submitted = consultationSubmitted;
+    
+    // Defer the refresh so that Svelte finishes rendering and DOM reflow occurs
+    setTimeout(() => {
+      if (typeof window !== 'undefined' && ScrollTrigger) {
+        ScrollTrigger.refresh();
+      }
+    }, 150);
+  });
+
+  $effect(() => {
+    // Watch form fields for changes
+    const _b = selectedBudgetTier;
+    const _c = selectedCity;
+    const _t = selectedTradition;
+    const _d = selectedDiet;
+
+    // Reset results if any inputs change
+    untrack(() => {
+      showResults = false;
+      showConsultationForm = false;
+    });
+  });
 
   const allLocations = vendorsData.flatMap(v => v.Location.split(',').map(l => l.trim())).filter(Boolean);
   const uniqueCities = [...new Set(allLocations)].sort();
@@ -100,10 +151,43 @@
     isGenerating = true;
     showResults = false;
     
-    matchedVendors = vendorsData.filter(v => {
-      const matchCity = selectedCity === '' || v.Location.split(',').map(l=>l.trim()).includes(selectedCity) || v.Location === 'Anywhere In India';
-      return matchCity;
-    }).map(v => ({ ...v, revealed: false, contacting: false })).slice(0, 6);
+    let validVendors = vendorsData.filter(v => {
+      const matchCity = selectedCity === '' || v.Location.toLowerCase().includes(selectedCity.toLowerCase()) || v.Location === 'Anywhere In India';
+      
+      let matchBudget = true;
+      if (selectedBudgetTier) {
+         let tierStr = selectedBudgetTier.replace('-', '').toLowerCase();
+         let vendorTier = (v['Budget Tier'] || '').replace('-', '').toLowerCase();
+         matchBudget = vendorTier.includes(tierStr);
+      }
+      
+      return matchCity && matchBudget;
+    });
+
+    const shuffle = (array: any[]) => array.sort(() => 0.5 - Math.random());
+    
+    let catering = shuffle(validVendors.filter(v => v.Category === 'Catering'));
+    let stage = shuffle(validVendors.filter(v => v.Category === 'Stage Decoration'));
+    let photo = shuffle(validVendors.filter(v => v.Category === 'Photography'));
+
+    recommendedVendors = [
+      catering[0],
+      stage[0],
+      photo[0]
+    ].filter(Boolean).map(v => ({ ...v, revealed: false, contacting: false }));
+
+    selectedVendors = {};
+    recommendedVendors.forEach(v => {
+      selectedVendors[v.Category] = v;
+    });
+
+    showConsultationForm = false;
+    consultationSubmitted = false;
+    leadDetails = { name: '', phone: '', email: '', address: '', requirements: '' };
+
+    matchedVendors = shuffle(validVendors).map(v => ({ ...v, revealed: false, contacting: false }));
+
+    activeFilter = 'Recommended';
 
     setTimeout(() => {
       isGenerating = false;
@@ -178,6 +262,15 @@
           </select>
         </div>
         <div class="input-group">
+          <label>DIETARY PREFERENCE</label>
+          <select bind:value={selectedDiet}>
+            <option value="">Any</option>
+            <option value="veg">Vegetarian</option>
+            <option value="non-veg">Non-Vegetarian</option>
+            <option value="both">Veg & Non-Veg</option>
+          </select>
+        </div>
+        <div class="input-group">
           <label>GUEST COUNT</label>
           <input type="text" value="150" />
         </div>
@@ -235,76 +328,162 @@
   </div>
 
   {#if showResults}
+    {#snippet vendorCard(vendor)}
+      {@const isSelected = selectedVendors[vendor.Category]?.['Vendor Name'] === vendor['Vendor Name']}
+      <div class="vendor-result-card white-gold-theme {isSelected ? 'selected-card' : ''}">
+        <div class="vrc-top-bar">
+          <div class="vrc-category">
+            <span class="vrc-icon">
+              {#if vendor.Category === 'Catering'}🍽
+              {:else if vendor.Category === 'Stage Decoration' || vendor.Category === 'Decors'}✨
+              {:else if vendor.Category === 'Photography & Videography' || vendor.Category === 'Photography'}📸
+              {:else if vendor.Category === 'Music / Band' || vendor.Category === 'Fusion'}🎵
+              {:else}🏢{/if}
+            </span>
+            <span class="vrc-cat-name">{vendor.Category.toUpperCase()}</span>
+          </div>
+          {#if isSelected}
+            <div class="vrc-budget-matched selected-badge">✓ Selected</div>
+          {:else}
+            <div class="vrc-budget-matched">✓ Budget matched</div>
+          {/if}
+        </div>
+        
+        <div class="vrc-main-info">
+          <div class="vrc-details">
+            <h3>{vendor['Vendor Name']}</h3>
+            <p class="vrc-subtitle">{vendor.Location ? vendor.Location.split(',').map(s => s.trim()).join(', ') : 'Various Locations'}</p>
+            <div class="vrc-rating">
+              <span class="vrc-stars">★★★★★</span>
+              <span class="vrc-events">52 events done</span>
+            </div>
+          </div>
+          <div class="vrc-price-box">
+            <span class="vrc-strikethrough">₹85 per plate</span>
+            <span class="vrc-main-price">₹85,000</span>
+            <span class="vrc-price-subtext">200 guests × ₹425</span>
+          </div>
+        </div>
+
+        <div class="vrc-tags">
+          {#if vendor.Services}
+            {#each vendor.Services.split(',').slice(0,4) as service}
+              <span class="vrc-tag">{service.trim()}</span>
+            {/each}
+          {:else}
+             <span class="vrc-tag">Premium</span>
+             <span class="vrc-tag">Verified</span>
+          {/if}
+        </div>
+        
+        <div class="vrc-booking-actions" style="margin-top: 1rem;">
+          {#if isSelected}
+            <button class="vrc-btn-gold full-width" style="cursor: default; opacity: 0.9;" disabled>✓ Current Selection</button>
+          {:else}
+            <button class="vrc-btn-dark full-width" style="cursor: pointer;" on:click={() => selectVendor(vendor)}>Select this Vendor</button>
+          {/if}
+        </div>
+      </div>
+    {/snippet}
+
     <section id="results-section" class="results-section">
       <div class="section-header-center">
         <span class="eyebrow">AI OPTIMIZATION COMPLETE</span>
         <h2>Curated Vendor Matches</h2>
         <div class="accent-line"></div>
-        <p class="results-summary">Found {matchedVendors.length} elite partners matching your criteria.</p>
+        
+        <div class="filter-tabs" style="display: flex; justify-content: center; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
+          <button class="vrc-tag {activeFilter === 'Recommended' ? 'active-gold' : ''}" style="cursor:pointer;" on:click={() => activeFilter = 'Recommended'}>Recommended Package</button>
+          <button class="vrc-tag {activeFilter === 'All' ? 'active-gold' : ''}" style="cursor:pointer;" on:click={() => activeFilter = 'All'}>Show All</button>
+          <button class="vrc-tag {activeFilter === 'Catering' ? 'active-gold' : ''}" style="cursor:pointer;" on:click={() => activeFilter = 'Catering'}>Catering</button>
+          <button class="vrc-tag {activeFilter === 'Stage Decoration' ? 'active-gold' : ''}" style="cursor:pointer;" on:click={() => activeFilter = 'Stage Decoration'}>Stage Decoration</button>
+          <button class="vrc-tag {activeFilter === 'Photography' ? 'active-gold' : ''}" style="cursor:pointer;" on:click={() => activeFilter = 'Photography'}>Photography</button>
+        </div>
       </div>
 
-      <div class="vendor-grid">
-        {#each matchedVendors as vendor, i}
-          <div class="vendor-result-card white-gold-theme">
-            <div class="vrc-top-bar">
-              <div class="vrc-category">
-                <span class="vrc-icon">
-                  {#if vendor.Category === 'Catering'}🍽
-                  {:else if vendor.Category === 'Stage Decoration' || vendor.Category === 'Decors'}✨
-                  {:else if vendor.Category === 'Photography & Videography' || vendor.Category === 'Photography'}📸
-                  {:else if vendor.Category === 'Music / Band' || vendor.Category === 'Fusion'}🎵
-                  {:else}🏢{/if}
-                </span>
-                <span class="vrc-cat-name">{vendor.Category.toUpperCase()}</span>
-              </div>
-              <div class="vrc-budget-matched">✓ Budget matched</div>
-            </div>
-            
-            <div class="vrc-main-info">
-              <div class="vrc-details">
-                <h3>{vendor['Vendor Name']}</h3>
-                <p class="vrc-subtitle">{vendor.Location ? vendor.Location.split(',').map(s => s.trim()).join(', ') : 'Various Locations'}</p>
-                <div class="vrc-rating">
-                  <span class="vrc-stars">★★★★★</span>
-                  <span class="vrc-events">52 events done</span>
-                </div>
-              </div>
-              <div class="vrc-price-box">
-                <span class="vrc-strikethrough">₹85 per plate</span>
-                <span class="vrc-main-price">₹85,000</span>
-                <span class="vrc-price-subtext">200 guests × ₹425</span>
-              </div>
-            </div>
+      {#if activeFilter === 'Recommended'}
+        <div class="vendor-grid" style="margin-bottom: 2rem;">
+          {#each recommendedVendors as vendor}
+            {@render vendorCard(vendor)}
+          {/each}
+        </div>
+      {:else}
+        <div class="vendor-grid">
+          {#each matchedVendors.filter(v => activeFilter === 'All' || v.Category === activeFilter) as vendor}
+            {@render vendorCard(vendor)}
+          {/each}
+        </div>
+      {/if}
 
-            <div class="vrc-tags">
-              {#if vendor.Services}
-                {#each vendor.Services.split(',').slice(0,4) as service}
-                  <span class="vrc-tag">{service.trim()}</span>
-                {/each}
-              {:else}
-                 <span class="vrc-tag">Premium</span>
-                 <span class="vrc-tag">Verified</span>
-              {/if}
-            </div>
+      <div style="text-align: center; margin-top: 3rem; margin-bottom: 2rem;">
+        <button on:click={goToConsultation} class="btn-primary" style="padding: 1rem 3rem; font-size: 1.1rem; cursor: pointer;">Continue with Selected Vendors</button>
+      </div>
+    </section>
+  {/if}
 
-            <div class="vrc-vendor-actions">
-              <button class="vrc-btn-outline" on:click={() => matchedVendors[i].contacting = true}>View Menu</button>
-              <button class="vrc-btn-dark">Change Vendor ↓</button>
-            </div>
+  {#if showConsultationForm}
+    <section id="consultation-section" class="consultation-section">
+      <div class="section-header-center">
+        <span class="eyebrow">FINAL STEP</span>
+        <h2>Event Consultation Request</h2>
+        <div class="accent-line"></div>
+        <p class="results-summary">Provide your details to finalize your custom package request.</p>
+      </div>
 
-            {#if vendor.contacting}
-              <div class="connect-form" style="margin-top: 0.5rem;">
-                <input type="text" placeholder="Your Name" />
-                <input type="text" placeholder="Phone Number" />
-                <button class="vrc-btn-gold full-width" on:click={() => { matchedVendors[i].revealed = true; matchedVendors[i].contacting = false; }}>Submit to Reveal</button>
-              </div>
-            {/if}
-            
-            <div class="vrc-booking-actions" style="margin-top: 1rem;">
-              <a href="https://wa.me/YOUR_NUMBER_HERE" target="_blank" class="vrc-btn-green full-width" style="text-decoration:none; display:flex;">💬 Discuss this package on WhatsApp</a>
+      <div class="consultation-form-card">
+        {#if consultationSubmitted}
+          <div class="success-message">
+            <span class="success-icon">✨</span>
+            <h3>Consultation Requested Successfully!</h3>
+            <p>Our concierge team will review your selected vendors and contact you shortly to finalize the planning details.</p>
+            <div class="contact-box">
+              <p class="contact-label">FOR IMMEDIATE INQUIRIES</p>
+              <a href="tel:+919876543210" class="contact-number">+91 98765 43210</a>
             </div>
           </div>
-        {/each}
+        {:else}
+          <form on:submit|preventDefault={submitConsultation}>
+            <div class="form-grid">
+              <div class="input-group">
+                <label>FULL NAME</label>
+                <input type="text" bind:value={leadDetails.name} placeholder="Enter your full name" required />
+              </div>
+              <div class="input-group">
+                <label>CONTACT NUMBER</label>
+                <input type="tel" bind:value={leadDetails.phone} placeholder="Enter your phone number" required />
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="input-group">
+                <label>EMAIL ADDRESS</label>
+                <input type="email" bind:value={leadDetails.email} placeholder="Enter your email address" required />
+              </div>
+              <div class="input-group">
+                <label>EVENT ADDRESS / LOCATION</label>
+                <input type="text" bind:value={leadDetails.address} placeholder="City, Venue, or Area" required />
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label>SPECIFIC EVENT REQUIREMENTS</label>
+              <textarea bind:value={leadDetails.requirements} rows="4" placeholder="Any specific themes, dietary requirements, or special setups..."></textarea>
+            </div>
+
+            <div class="selected-summary-box">
+              <h4>SELECTED VENDORS:</h4>
+              <ul>
+                {#each Object.entries(selectedVendors) as [category, vendor]}
+                  {#if vendor}
+                    <li><strong>{category}:</strong> {vendor['Vendor Name']} ({vendor.Location || 'Various Locations'})</li>
+                  {/if}
+                {/each}
+              </ul>
+            </div>
+
+            <button type="submit" class="btn-primary full-width submit-consultation-btn">SUBMIT CONSULTATION REQUEST</button>
+          </form>
+        {/if}
       </div>
     </section>
   {/if}
@@ -503,16 +682,31 @@
     width: 100%;
     background-color: transparent;
     border: none;
-    border-bottom: 1px solid var(--card-border);
-    padding: 0.75rem 0;
-    color: var(--text-primary);
+    border-bottom: 1px solid var(--card-border, #eaeaea);
+    padding: 0.75rem 0.5rem;
+    color: var(--text-primary, #333333);
     font-family: var(--font-sans);
-    font-size: 1rem;
+    font-size: 0.95rem;
     outline: none;
+    transition: border-bottom-color 0.3s ease;
+  }
+  .input-group input:focus, .input-group select:focus {
+    border-bottom-color: var(--accent-gold, #d4af37);
   }
   .input-group select {
     appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
     cursor: pointer;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4af37' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.5rem center;
+    background-size: 1.1rem;
+    padding-right: 2rem;
+  }
+  .input-group select option {
+    background-color: #ffffff;
+    color: #333333;
   }
   .tags-container {
     display: flex;
@@ -947,6 +1141,11 @@
     font-size: 0.75rem;
     font-weight: 500;
   }
+  .vrc-tag.active-gold {
+    background-color: var(--accent-gold, #d4af37);
+    color: #000000;
+    font-weight: bold;
+  }
   .vrc-vendor-actions {
     display: flex;
     gap: 1rem;
@@ -1150,5 +1349,112 @@
     .breakdown-grid {
       grid-template-columns: 1fr;
     }
+  }
+
+  /* Selection & Consultation styles */
+  .selected-card {
+    border-color: var(--accent-gold, #d4af37) !important;
+    box-shadow: 0 4px 25px rgba(212, 175, 55, 0.15) !important;
+  }
+  .selected-badge {
+    color: var(--accent-gold, #d4af37) !important;
+    font-weight: bold;
+  }
+  .consultation-section {
+    padding: 6rem 2rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .consultation-form-card {
+    background-color: #ffffff;
+    border: 1px solid var(--card-border, #eaeaea);
+    border-radius: 4px;
+    padding: 3rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+  @media (max-width: 768px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+    .consultation-form-card {
+      padding: 1.5rem;
+    }
+  }
+  .consultation-form-card textarea {
+    width: 100%;
+    background-color: transparent;
+    border: none;
+    border-bottom: 1px solid var(--card-border, #eaeaea);
+    padding: 0.75rem 0.5rem;
+    color: var(--text-primary, #333333);
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    outline: none;
+    resize: vertical;
+    transition: border-bottom-color 0.3s ease;
+    margin-bottom: 1.5rem;
+  }
+  .consultation-form-card textarea:focus {
+    border-bottom-color: var(--accent-gold, #d4af37);
+  }
+  .selected-summary-box {
+    background-color: #fcfbf7;
+    border: 1px solid #f2edd9;
+    border-radius: 4px;
+    padding: 1.5rem;
+    margin: 2rem 0;
+  }
+  .selected-summary-box h4 {
+    margin: 0 0 1rem 0;
+    color: var(--accent-gold, #d4af37);
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+  .selected-summary-box ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .selected-summary-box li {
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary, #333333);
+  }
+  .success-message {
+    text-align: center;
+    padding: 2rem 0;
+  }
+  .success-icon {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: 1rem;
+  }
+  .success-message h3 {
+    font-size: 1.8rem;
+    color: #1a1a1a;
+    margin-bottom: 1rem;
+  }
+  .contact-box {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid #f0f0f0;
+  }
+  .contact-label {
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+  }
+  .contact-number {
+    font-size: 2rem;
+    color: var(--accent-gold, #d4af37);
+    font-weight: bold;
+    text-decoration: none;
   }
 </style>
