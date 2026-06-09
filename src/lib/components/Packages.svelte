@@ -3,9 +3,34 @@
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
 
-  let packageRows: HTMLElement[] = [];
+  import { databases } from '$lib/appwrite';
 
-  onMount(() => {
+  let packageRows: HTMLElement[] = [];
+  
+  let budget = $state({ title: 'Budget Wedding', price: '15000', vendors: '{"catering":"","photo":"","decor":""}' });
+  let moderate = $state({ title: 'Moderate Wedding', price: '45000', vendors: '{"catering":"","photo":"","decor":""}' });
+  let premium = $state({ title: 'Premium Wedding', price: '100000', vendors: '{"catering":"","photo":"","decor":""}' });
+
+  function parseVendors(vStr: string) {
+    try {
+      return JSON.parse(vStr || '{}');
+    } catch(e) { return {}; }
+  }
+
+  let bV = $derived(parseVendors(budget.vendors));
+  let mV = $derived(parseVendors(moderate.vendors));
+  let pV = $derived(parseVendors(premium.vendors));
+
+  onMount(async () => {
+    try {
+      const res = await databases.listDocuments('6a28694e0011040384f9', 'Packages');
+      res.documents.forEach(doc => {
+         if (doc.tierId === 'budget') { budget.title = doc.title; budget.price = doc.price; budget.vendors = doc.vendors; }
+         if (doc.tierId === 'moderate') { moderate.title = doc.title; moderate.price = doc.price; moderate.vendors = doc.vendors; }
+         if (doc.tierId === 'premium') { premium.title = doc.title; premium.price = doc.price; premium.vendors = doc.vendors; }
+      });
+    } catch (e) { console.error('Failed to load packages', e); }
+
     if (typeof window !== 'undefined') {
       gsap.registerPlugin(ScrollTrigger);
       
@@ -41,15 +66,18 @@
       </div>
       <div class="package-details">
         <span class="eyebrow small">TIER 01</span>
-        <h2>Budget Wedding</h2>
+        <h2>{budget.title}</h2>
         <p class="desc">Curated simplicity for intimate gatherings where every detail is meticulously refined.</p>
-        <div class="price">From $15,000</div>
-        <ul class="features-list">
-          <li>BOUTIQUE VENUE SELECTION</li>
-          <li>ESSENTIAL FLORAL ARTISTRY</li>
-          <li>4-HOUR CONCIERGE SUPPORT</li>
+        <div class="price">₹ {budget.price}</div>
+        <ul class="features-list" style="margin-top: 1.5rem; list-style: none; padding: 0;">
+          {#if bV.catering}<li style="margin-bottom: 0.5rem; color: var(--text-secondary);"><strong style="color: var(--accent-gold);">Catering:</strong> {bV.catering}</li>{/if}
+          {#if bV.photo}<li style="margin-bottom: 0.5rem; color: var(--text-secondary);"><strong style="color: var(--accent-gold);">Photo:</strong> {bV.photo}</li>{/if}
+          {#if bV.decor}<li style="margin-bottom: 0.5rem; color: var(--text-secondary);"><strong style="color: var(--accent-gold);">Decor:</strong> {bV.decor}</li>{/if}
         </ul>
-        <button class="btn-outline" on:click={() => document.getElementById('contact')?.scrollIntoView({behavior: 'smooth'})}>BOOK CONSULTATION</button>
+        <div style="display: flex; gap: 1rem; margin-top: 2rem; margin-bottom: 2.5rem;">
+          <button class="btn-outline" on:click={() => document.getElementById('ai-planner')?.scrollIntoView({behavior: 'smooth'})}>VIEW VENDORS</button>
+          <button class="btn-primary" on:click={() => document.getElementById('contact')?.scrollIntoView({behavior: 'smooth'})}>BOOK CONSULTATION</button>
+        </div>
       </div>
     </div>
 
@@ -57,15 +85,18 @@
     <div class="package-row reverse" bind:this={packageRows[1]}>
       <div class="package-details right-align">
         <span class="eyebrow small">TIER 02</span>
-        <h2>Moderate Wedding</h2>
+        <h2>{moderate.title}</h2>
         <p class="desc">A seamless blend of scale and sophistication, designed for the modern socialite.</p>
-        <div class="price">From $45,000</div>
-        <ul class="features-list right">
-          <li>FULL AI PLANNING INTEGRATION</li>
-          <li>MULTI-COURSE CULINARY DESIGN</li>
-          <li>CUSTOM LIGHTING & SOUNDSCAPES</li>
+        <div class="price">₹ {moderate.price}</div>
+        <ul class="features-list" style="margin-top: 1.5rem; list-style: none; padding: 0;">
+          {#if mV.catering}<li style="margin-bottom: 0.5rem; color: var(--text-secondary);"><strong style="color: var(--accent-gold);">Catering:</strong> {mV.catering}</li>{/if}
+          {#if mV.photo}<li style="margin-bottom: 0.5rem; color: var(--text-secondary);"><strong style="color: var(--accent-gold);">Photo:</strong> {mV.photo}</li>{/if}
+          {#if mV.decor}<li style="margin-bottom: 0.5rem; color: var(--text-secondary);"><strong style="color: var(--accent-gold);">Decor:</strong> {mV.decor}</li>{/if}
         </ul>
-        <button class="btn-outline" on:click={() => document.getElementById('contact')?.scrollIntoView({behavior: 'smooth'})}>BOOK CONSULTATION</button>
+        <div style="display: flex; gap: 1rem; margin-top: 2rem; margin-bottom: 2.5rem; justify-content: flex-end;">
+          <button class="btn-outline" on:click={() => document.getElementById('ai-planner')?.scrollIntoView({behavior: 'smooth'})}>VIEW VENDORS</button>
+          <button class="btn-primary" on:click={() => document.getElementById('contact')?.scrollIntoView({behavior: 'smooth'})}>BOOK CONSULTATION</button>
+        </div>
       </div>
       <div class="package-img-container">
         <div class="package-img" style="background-image: url('https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=2069&auto=format&fit=crop')"></div>
@@ -79,15 +110,18 @@
       </div>
       <div class="package-details">
         <span class="eyebrow small">TIER 03</span>
-        <h2>Premium Wedding</h2>
+        <h2>{premium.title}</h2>
         <p class="desc">The ultimate expression of luxury. A full-ecosystem experience with zero compromises.</p>
-        <div class="price">Custom Quote</div>
-        <ul class="features-list">
-          <li>GLOBAL DESTINATION SCOUTING</li>
-          <li>EXCLUSIVE VENDOR ECOSYSTEM</li>
-          <li>24/7 DEDICATED CONCIERGE TEAM</li>
+        <div class="price">₹ {premium.price}</div>
+        <ul class="features-list" style="margin-top: 1.5rem; list-style: none; padding: 0;">
+          {#if pV.catering}<li style="margin-bottom: 0.5rem; color: var(--text-secondary);"><strong style="color: var(--accent-gold);">Catering:</strong> {pV.catering}</li>{/if}
+          {#if pV.photo}<li style="margin-bottom: 0.5rem; color: var(--text-secondary);"><strong style="color: var(--accent-gold);">Photo:</strong> {pV.photo}</li>{/if}
+          {#if pV.decor}<li style="margin-bottom: 0.5rem; color: var(--text-secondary);"><strong style="color: var(--accent-gold);">Decor:</strong> {pV.decor}</li>{/if}
         </ul>
-        <button class="btn-primary" on:click={() => document.getElementById('contact')?.scrollIntoView({behavior: 'smooth'})}>INQUIRE FOR LEGACY</button>
+        <div style="display: flex; gap: 1rem; margin-top: 2rem; margin-bottom: 2.5rem;">
+          <button class="btn-outline" on:click={() => document.getElementById('ai-planner')?.scrollIntoView({behavior: 'smooth'})}>VIEW VENDORS</button>
+          <button class="btn-primary" on:click={() => document.getElementById('contact')?.scrollIntoView({behavior: 'smooth'})}>INQUIRE FOR LEGACY</button>
+        </div>
       </div>
     </div>
   </section>

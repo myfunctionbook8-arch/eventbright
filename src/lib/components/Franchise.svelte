@@ -2,38 +2,43 @@
   import { onMount } from 'svelte';
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
+  import { toast } from '$lib/stores/toast';
 
   let statCards: HTMLElement[] = [];
-
 
   onMount(() => {
     if (typeof window !== 'undefined') {
       gsap.registerPlugin(ScrollTrigger);
-      
-      // Floating stats stagger
-      gsap.fromTo(statCards,
+
+      gsap.fromTo(statCards, 
         { y: 50, opacity: 0 },
-        { 
-          y: 0, opacity: 1, duration: 1, stagger: 0.2, ease: 'power3.out',
-          scrollTrigger: { trigger: '.floating-stats', start: 'top 90%', toggleActions: 'play reverse play reverse' }
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.8,
+          stagger: 0.15,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: ".franchise-section",
+            start: "top 75%"
+          }
         }
       );
-
-
     }
   });
 </script>
 
-<div class="page-container">
-  <section class="hero-section">
-    <div class="hero-content">
-      <h1>Invest in the<br/><span class="gold-text">Future</span> of Events</h1>
-      <p>
+<section class="franchise-section" id="franchise">
+  <div class="content-wrapper">
+    <div class="franchise-hero">
+      <span class="eyebrow">GLOBAL EXPANSION</span>
+      <h1 class="glow-text">Event Bright Franchise</h1>
+      <p class="hero-desc">
         Join the global leaders in AI-enabled luxury event architecture. We provide the blueprint, the technology, and the prestige; you deliver the legacy.
       </p>
       <div class="hero-buttons">
         <a href="https://forms.gle/5oF7SF2KqQRMfMmLA" target="_blank" class="btn-primary" style="display:inline-flex; align-items:center; justify-content:center; text-decoration:none;">INQUIRE NOW</a>
-        <button class="btn-outline" on:click={() => alert('Downloading Franchise Deck PDF...')}>DOWNLOAD FRANCHISE DECK ⏷</button>
+        <button class="btn-outline" on:click={() => toast.show('Downloading Franchise Deck PDF...', 'info')}>DOWNLOAD FRANCHISE DECK ⏷</button>
       </div>
     </div>
     

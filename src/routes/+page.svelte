@@ -5,7 +5,9 @@
   import AiPlanner from '$lib/components/AiPlanner.svelte';
   import Packages from '$lib/components/Packages.svelte';
   import Carbo from '$lib/components/Carbo.svelte';
+  import Footer from '$lib/components/Footer.svelte';
   import Franchise from '$lib/components/Franchise.svelte';
+  import { toast } from '$lib/stores/toast';
   import InteractiveGrid from '$lib/components/InteractiveGrid.svelte';
 
   let heroBg: HTMLElement;
@@ -13,6 +15,33 @@
   let statNumbers: HTMLElement[] = [];
   let testimonialCard: HTMLElement;
   let formContainer: HTMLElement;
+
+  import { databases } from '$lib/appwrite';
+  import { ID } from 'appwrite';
+  let contactName = $state('');
+  let contactEmail = $state('');
+  let contactPhone = $state('');
+  let contactVertical = $state('');
+  let isSubmitting = $state(false);
+
+  async function submitContact() {
+    if(!contactName || !contactEmail) { toast.show('Please fill required fields.', 'error'); return; }
+    isSubmitting = true;
+    try {
+      await databases.createDocument('6a28694e0011040384f9', 'Contacts', ID.unique(), {
+        name: contactName,
+        email: contactEmail,
+        phone: contactPhone,
+        message: 'Vertical Selected: ' + contactVertical
+      });
+      toast.show('Your request has been successfully submitted to our concierge team!', 'success');
+      contactName = ''; contactEmail = ''; contactPhone = ''; contactVertical = '';
+    } catch (e) {
+      console.error(e);
+      toast.show('Failed to submit request.', 'error');
+    }
+    isSubmitting = false;
+  }
 
   onMount(() => {
     if (typeof window !== 'undefined') {
@@ -206,16 +235,17 @@
     <span class="script-text" style="font-size: 3.5rem; margin-bottom: -0.5rem; display: block; text-transform: none; letter-spacing: 0; line-height: 1;">Your event with us</span>
     <h2>Let's Orchestrate Your Vision</h2>
     <p>Our concierge team is available 24/7 for consultation. Reach out for a bespoke experience.</p>
-    <form>
-      <input type="text" placeholder="Your Name" />
-      <input type="email" placeholder="Email Address" />
-      <select>
+    <form on:submit|preventDefault={submitContact}>
+      <input type="text" bind:value={contactName} placeholder="Your Name" required />
+      <input type="email" bind:value={contactEmail} placeholder="Email Address" required />
+      <input type="tel" bind:value={contactPhone} placeholder="Phone Number" required />
+      <select bind:value={contactVertical} required>
         <option value="" disabled selected>Select Vertical</option>
         <option value="planner">My Function Book</option>
         <option value="curro">Curro Catering</option>
         <option value="franchise">Franchise</option>
       </select>
-      <button class="btn-primary full-width" type="button" on:click={() => alert('Your request has been successfully submitted to our concierge team!')}>Send Request</button>
+      <button class="btn-primary full-width" type="submit">Send Request</button>
     </form>
   </div>
   <div class="contact-info-card">

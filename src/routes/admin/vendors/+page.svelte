@@ -1,0 +1,643 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { databases } from '$lib/appwrite';
+  import { ID, Query } from 'appwrite';
+
+  // IMPORTANT: You need to create a Database and a Collection in your Appwrite console.
+  // Then replace these IDs with your actual Database ID and Collection ID.
+  const DATABASE_ID = '6a28694e0011040384f9'; 
+  const COLLECTION_ID = '6a286a170006c726ee39';
+
+  let vendors = $state<any[]>([]);
+  let isLoading = $state(true);
+  let isSaving = $state(false);
+
+  let showModal = $state(false);
+  let editMode = $state(false);
+  let currentVendorId = $state<string | null>(null);
+
+  let showStatusModal = $state(false);
+  let statusMessage = $state('');
+
+  let showDeleteModal = $state(false);
+  let vendorToDelete = $state<string | null>(null);
+
+  let filterCategory = $state('');
+  let filterLocation = $state('');
+  let filterBudget = $state('');
+  let filterPrice = $state('');
+
+  let filteredVendors = $derived(vendors.filter(v => {
+    return (
+      (filterCategory === '' || (v.Category || '').toLowerCase().includes(filterCategory.toLowerCase())) &&
+      (filterLocation === '' || (v.Location || '').toLowerCase() === filterLocation.toLowerCase()) &&
+      (filterBudget === '' || (v['Budget Tier'] || '').toLowerCase().includes(filterBudget.toLowerCase())) &&
+      (filterPrice === '' || (v.Price || '').toLowerCase().includes(filterPrice.toLowerCase()))
+    );
+  }));
+
+  let uniqueLocations = $derived([...new Set(vendors.map(v => v.Location?.trim()).filter(Boolean))].sort());
+
+  function showStatus(msg: string) {
+    statusMessage = msg;
+    showStatusModal = true;
+  }
+
+  let formVendor = $state({
+    name: '',
+    category: 'Catering',
+    location: '',
+    budgetTier: [],
+    price: '',
+    services: '',
+    description: ''
+  });
+
+  onMount(() => {
+    fetchVendors();
+  });
+
+  async function fetchVendors() {
+    isLoading = true;
+    try {
+      const response = await databases.listDocuments(
+        DATABASE_ID,
+        COLLECTION_ID,
+        [Query.limit(100)]
+      );
+      vendors = response.documents.map(doc => ({
+        id: doc.$id,
+        "Vendor Name": doc.name,
+        Category: doc.category,
+        Location: doc.location,
+        "Budget Tier": doc.budgetTier,
+        Price: doc.price,
+        Services: doc.services,
+        Description: doc.description,
+        tradition: doc.tradition,
+        diet: doc.diet,
+        guestCapacity: doc.guestCapacity
+      }));
+    } catch (error) {
+      console.error('Error fetching vendors:', error);
+      // Fallback or alert for setup
+      if (error.code === 404 || error.code === 401 || error.code === 403) {
+        showStatus("Please ensure your Appwrite Database and Collection are created and IDs are set in the code.");
+      }
+    } finally {
+      isLoading = false;
+    }
+  }
+
+  function openAddModal() {
+    editMode = false;
+    currentVendorId = null;
+    formVendor = {
+      name: '',
+      category: 'Catering',
+      location: '',
+      budgetTier: [],
+      priceBudget: '',
+      priceModerate: '',
+      pricePremium: '',
+      services: '',
+      description: '',
+      tradition: [],
+      diet: [],
+      guestCapacity: ''
+    };
+    showModal = true;
+  }
+
+  function parsePrice(priceStr: string) {
+    try {
+      return JSON.parse(priceStr || '{}');
+    } catch(e) {
+      return { budget: priceStr || '', moderate: '', premium: '' };
+    }
+  }
+
+  function openEditModal(vendor: any) {
+    editMode = true;
+    currentVendorId = vendor.id;
+    let pObj = parsePrice(vendor.Price);
+    formVendor = {
+      name: vendor['Vendor Name'],
+      category: vendor.Category,
+      location: vendor.Location,
+      budgetTier: vendor['Budget Tier'] ? vendor['Budget Tier'].split(',').map((s: string) => s.trim()) : [],
+      priceBudget: pObj.budget || '',
+      priceModerate: pObj.moderate || '',
+      pricePremium: pObj.premium || '',
+      services: vendor.Services,
+      description: vendor.Description || '',
+      tradition: vendor.tradition ? vendor.tradition.split(',').map((s: string) => s.trim()) : [],
+      diet: vendor.diet ? vendor.diet.split(',').map((s: string) => s.trim()) : [],
+      guestCapacity: vendor.guestCapacity || ''
+    };
+    showModal = true;
+  }
+
+  async function saveVendor() {
+    isSaving = true;
+    try {
+      const payload = {
+        name: formVendor.name,
+        category: formVendor.category,
+        location: formVendor.location,
+        budgetTier: Array.isArray(formVendor.budgetTier) ? formVendor.budgetTier.join(', ') : formVendor.budgetTier,
+        price: JSON.stringify({ budget: formVendor.priceBudget, moderate: formVendor.priceModerate, premium: formVendor.pricePremium }),
+        services: formVendor.services,
+        description: formVendor.description,
+        tradition: Array.isArray(formVendor.tradition) ? formVendor.tradition.join(', ') : formVendor.tradition,
+        diet: Array.isArray(formVendor.diet) ? formVendor.diet.join(', ') : formVendor.diet,
+        guestCapacity: formVendor.guestCapacity
+      };
+
+      if (editMode && currentVendorId) {
+        await databases.updateDocument(
+          DATABASE_ID,
+          COLLECTION_ID,
+          currentVendorId,
+          payload
+        );
+      } else {
+        await databases.createDocument(
+          DATABASE_ID,
+          COLLECTION_ID,
+          ID.unique(),
+          payload
+        );
+      }
+      showModal = false;
+      fetchVendors();
+    } catch (error) {
+      console.error('Error saving vendor:', error);
+      showStatus('Failed to save vendor. Please check console and permissions.');
+    } finally {
+      isSaving = false;
+    }
+  }
+
+  function promptDelete(id: string) {
+    vendorToDelete = id;
+    showDeleteModal = true;
+  }
+
+  async function confirmDelete() {
+    if (!vendorToDelete) return;
+    try {
+      await databases.deleteDocument(
+        DATABASE_ID,
+        COLLECTION_ID,
+        vendorToDelete
+      );
+      showDeleteModal = false;
+      vendorToDelete = null;
+      fetchVendors();
+    } catch (error) {
+      console.error('Error deleting vendor:', error);
+      showDeleteModal = false;
+      vendorToDelete = null;
+      showStatus('Failed to delete vendor.');
+    }
+  }
+</script>
+
+<div class="dashboard-container">
+  <div class="header">
+    <h1>Vendor Management Dashboard</h1>
+    <button class="btn-primary" onclick={openAddModal}>+ Add New Vendor</button>
+  </div>
+
+  <div class="filters-bar">
+    <select bind:value={filterCategory}>
+      <option value="">All Categories</option>
+      <option value="Catering">Catering</option>
+      <option value="Photography">Photography</option>
+      <option value="Stage Decoration">Stage Decoration</option>
+      <option value="Makeup">Makeup</option>
+      <option value="Fusion">Fusion</option>
+      <option value="Decors">Decors</option>
+    </select>
+    
+    <select bind:value={filterLocation}>
+      <option value="">All Locations</option>
+      {#each uniqueLocations as loc}
+        <option value={loc}>{loc}</option>
+      {/each}
+    </select>
+
+    <select bind:value={filterBudget}>
+      <option value="">All Budgets</option>
+      <option value="budget">Budget</option>
+      <option value="moderate">Moderate</option>
+      <option value="semi-premium">Semi-Premium</option>
+      <option value="premium">Premium</option>
+      <option value="luxury">Luxury</option>
+      <option value="intimate">Intimate</option>
+    </select>
+
+    <input type="text" placeholder="Filter by Price..." bind:value={filterPrice} />
+  </div>
+
+  {#if isLoading}
+    <p>Loading vendors from Appwrite...</p>
+  {:else}
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Vendor Name</th>
+            <th>Category</th>
+            <th>Location</th>
+            <th>Budget Tier</th>
+            <th>Price</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each filteredVendors as vendor}
+            <tr>
+              <td>{vendor['Vendor Name']}</td>
+              <td>{vendor.Category}</td>
+              <td>{vendor.Location}</td>
+              <td>{vendor['Budget Tier']}</td>
+              <td>{vendor.Price && vendor.Price.includes('{') ? 'Tier Pricing Set' : (vendor.Price || 'Contact for pricing')}</td>
+              <td class="actions-cell">
+                <button class="btn-edit" onclick={() => openEditModal(vendor)}>Edit</button>
+                <button class="btn-delete" onclick={() => promptDelete(vendor.id)}>Delete</button>
+              </td>
+            </tr>
+          {:else}
+            <tr>
+              <td colspan="6" class="empty-state">No vendors found. Add one to get started!</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+  {/if}
+</div>
+
+{#if showModal}
+  <div class="modal-overlay">
+    <div class="modal" data-lenis-prevent="true">
+      <h2>{editMode ? 'Edit Vendor' : 'Add New Vendor'}</h2>
+      <div class="form-group">
+        <label>Vendor Name</label>
+        <input type="text" bind:value={formVendor.name} placeholder="e.g. Royal Feasts" />
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select bind:value={formVendor.category}>
+          <option value="Catering">Catering</option>
+          <option value="Photography">Photography</option>
+          <option value="Stage Decoration">Stage Decoration</option>
+          <option value="Makeup">Makeup</option>
+          <option value="Fusion">Fusion</option>
+          <option value="Decors">Decors</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Location</label>
+        <input type="text" bind:value={formVendor.location} placeholder="e.g. Thrissur, Ernakulam" />
+      </div>
+      <div class="form-group">
+        <label>Budget Tier</label>
+        <div class="checkbox-group">
+          {#each ['Budget', 'Moderate', 'Semi-Premium', 'Premium', 'Luxury', 'Intimate'] as tier}
+            <label class="checkbox-label">
+              <input type="checkbox" bind:group={formVendor.budgetTier} value={tier} />
+              {tier}
+            </label>
+          {/each}
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Cultural Preference</label>
+        <div class="checkbox-group">
+          {#each ['Hindu', 'Islamic', 'Sikh', 'Christian', 'Jain', 'Intercultural'] as trad}
+            <label class="checkbox-label">
+              <input type="checkbox" bind:group={formVendor.tradition} value={trad} />
+              {trad}
+            </label>
+          {/each}
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Dietary Preference</label>
+        <div class="checkbox-group">
+          {#each ['Vegetarian', 'Non-Vegetarian', 'Vegan', 'Halal', 'Jain'] as dt}
+            <label class="checkbox-label">
+              <input type="checkbox" bind:group={formVendor.diet} value={dt} />
+              {dt}
+            </label>
+          {/each}
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Guest Capacity (Max Guests)</label>
+        <input type="text" bind:value={formVendor.guestCapacity} placeholder="e.g. 500 or 150-1000" />
+      </div>
+      <div class="form-group">
+        <label>Tier-Based Pricing (Range)</label>
+        <div style="display:flex; flex-direction:column; gap:0.5rem;">
+          <input type="text" bind:value={formVendor.priceBudget} placeholder="Budget (e.g. ₹250–₹300)" />
+          <input type="text" bind:value={formVendor.priceModerate} placeholder="Moderate (e.g. ₹300–₹500)" />
+          <input type="text" bind:value={formVendor.pricePremium} placeholder="Premium/Luxury (e.g. ₹500 and above)" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Services</label>
+        <input type="text" bind:value={formVendor.services} placeholder="e.g. Catering, Kerala Sadya" />
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea bind:value={formVendor.description} rows="3"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick={() => showModal = false}>Cancel</button>
+        <button class="btn-save" onclick={saveVendor} disabled={isSaving}>
+          {isSaving ? 'Saving...' : 'Save Vendor'}
+        </button>
+      </div>
+    </div>
+  </div>
+{/if}
+
+{#if showDeleteModal}
+  <div class="modal-overlay">
+    <div class="modal" data-lenis-prevent="true" style="max-width: 400px; text-align: center;">
+      <h2 style="color: #e74c3c;">Delete Vendor</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 2rem;">Are you sure you want to delete this vendor? This action cannot be undone.</p>
+      <div class="modal-actions" style="justify-content: center;">
+        <button class="btn-cancel" onclick={() => showDeleteModal = false}>Cancel</button>
+        <button class="btn-delete" style="padding: 0.75rem 2rem; border-radius: 4px; border: none; background: #e74c3c; color: white;" onclick={confirmDelete}>
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+{/if}
+
+{#if showStatusModal}
+  <div class="modal-overlay">
+    <div class="modal" data-lenis-prevent="true" style="max-width: 400px; text-align: center;">
+      <h2>Notice</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 2rem;">{statusMessage}</p>
+      <div class="modal-actions" style="justify-content: center;">
+        <button class="btn-save" onclick={() => showStatusModal = false}>OK</button>
+      </div>
+    </div>
+  </div>
+{/if}
+
+<style>
+  .dashboard-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    font-family: var(--font-sans);
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3rem;
+  }
+  .header h1 {
+    font-size: 2.5rem;
+    font-family: var(--font-serif);
+    color: var(--accent-gold);
+    font-weight: normal;
+  }
+  
+  .filters-bar {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .filters-bar input, .filters-bar select {
+    flex: 1;
+    min-width: 200px;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    transition: border-color 0.3s ease;
+  }
+  .filters-bar input:focus, .filters-bar select:focus {
+    outline: none;
+    border-color: var(--accent-gold);
+  }
+
+  .table-container {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th, td {
+    padding: 1.5rem;
+    text-align: left;
+    border-bottom: 1px solid var(--card-border);
+    color: var(--text-primary);
+  }
+  th {
+    background: rgba(212, 175, 55, 0.03);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    color: var(--accent-gold);
+  }
+  .actions-cell {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    white-space: nowrap;
+  }
+  tr:hover {
+    background: rgba(212, 175, 55, 0.02);
+  }
+  .empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-secondary);
+  }
+  .btn-primary {
+    background: var(--accent-gradient);
+    color: #fff;
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px var(--accent-glow);
+  }
+  .btn-primary:hover {
+    background: var(--accent-gold-hover);
+    transform: translateY(-2px);
+  }
+  .btn-edit {
+    background: transparent;
+    border: 1px solid var(--accent-gold);
+    color: var(--accent-gold);
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-right: 0.5rem;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    transition: all 0.3s ease;
+  }
+  .btn-edit:hover {
+    background: rgba(212, 175, 55, 0.1);
+  }
+  .btn-delete {
+    background: transparent;
+    border: 1px solid #e74c3c;
+    color: #e74c3c;
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    cursor: pointer;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    transition: all 0.3s ease;
+  }
+  .btn-delete:hover {
+    background: rgba(231, 76, 60, 0.1);
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+  .modal {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    padding: 3rem;
+    width: 90%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 8px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.1);
+  }
+  .modal h2 {
+    margin-bottom: 2rem;
+    color: var(--accent-gold);
+    font-family: var(--font-serif);
+    font-weight: normal;
+    font-size: 2rem;
+  }
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+  .form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 1rem;
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    transition: border-color 0.3s ease;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none;
+    border-color: var(--accent-gold);
+  }
+  .checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 0.5rem 0;
+  }
+  .checkbox-label {
+    display: flex !important;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem !important;
+    text-transform: none !important;
+    color: var(--text-primary) !important;
+    cursor: pointer;
+    margin-bottom: 0 !important;
+  }
+  .checkbox-label input {
+    width: auto !important;
+    padding: 0 !important;
+    margin: 0;
+  }
+  .form-group select option {
+    background: #fff;
+    color: var(--text-primary);
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  .btn-cancel {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    font-size: 0.8rem;
+  }
+  .btn-cancel:hover {
+    color: var(--text-primary);
+  }
+  .btn-save {
+    background: var(--accent-gradient);
+    color: #fff;
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 15px var(--accent-glow);
+  }
+  .btn-save:hover {
+    background: var(--accent-gold-hover);
+  }
+  .btn-save:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+</style>

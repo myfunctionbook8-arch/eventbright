@@ -4,7 +4,14 @@
   import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
   import ImageMarquee from './ImageMarquee.svelte';
   import Intimate from './Intimate.svelte';
-  import vendorsData from '$lib/vendors.json';
+  import localVendorsData from '$lib/vendors.json';
+  import { databases } from '$lib/appwrite';
+  import { Query } from 'appwrite';
+  import { toast } from '$lib/stores/toast';
+
+  const DATABASE_ID = '6a28694e0011040384f9'; 
+  const COLLECTION_ID = '6a286a170006c726ee39';
+  let vendorsData = $state(localVendorsData);
 
   let formCard: HTMLElement;
   let isGenerating = $state(false);
@@ -14,6 +21,9 @@
   let selectedCity = $state('');
   let selectedTradition = $state('');
   let selectedDiet = $state('');
+  let estimatedCost = $state('');
+  let budgetError = $state('');
+  let settingsBudgetRanges = $state({ budget: {min:55250,max:75300}, moderate: {min:75300,max:125500}, premium: {min:125500,max:Infinity} });
   let matchedVendors = $state<any[]>([]);
   let recommendedVendors = $state<any[]>([]);
   let activeFilter = $state('Recommended');
@@ -33,9 +43,72 @@
     }, 100);
   }
 
-  function submitConsultation() {
-    consultationSubmitted = true;
+  import { ID } from 'appwrite';
+
+  async function submitConsultation() {
+    try {
+      await databases.createDocument(DATABASE_ID, 'Consultations', ID.unique(), {
+        name: leadDetails.name,
+        phone: leadDetails.phone,
+        email: leadDetails.email,
+        address: leadDetails.address,
+        requirements: leadDetails.requirements,
+        selectedVendors: JSON.stringify(selectedVendors).substring(0, 4999),
+        budgetTier: selectedBudgetTier,
+        city: selectedCity,
+        tradition: selectedTradition,
+        diet: selectedDiet
+      });
+      consultationSubmitted = true;
+    } catch (e) {
+      console.error(e);
+      toast.show('Failed to submit consultation. Please try again.', 'error');
+    }
   }
+
+  function resolvePrice(priceStr: string, tier: string) {
+    if (!priceStr) return '';
+    try {
+      if (priceStr.includes('{')) {
+        const pObj = JSON.parse(priceStr);
+        if (!tier) return pObj.budget || pObj.moderate || pObj.premium || '';
+        const lowerTier = tier.toLowerCase();
+        if (lowerTier.includes('budget')) return pObj.budget || pObj.moderate || pObj.premium || '';
+        if (lowerTier.includes('moderate')) return pObj.moderate || pObj.premium || pObj.budget || '';
+        return pObj.premium || pObj.moderate || pObj.budget || '';
+      }
+      return priceStr;
+    } catch(e) {
+      return priceStr;
+    }
+  }
+
+  $effect(() => {
+    if (selectedBudgetTier && estimatedCost) {
+       const userBudget = parseInt(estimatedCost.toString().replace(/[^0-9]/g, ''), 10);
+       if (!isNaN(userBudget) && userBudget > 0) {
+         let rangeObj = { min: 0, max: Infinity };
+         let lowerTier = selectedBudgetTier.toLowerCase();
+         if (lowerTier.includes('budget')) rangeObj = settingsBudgetRanges.budget;
+         else if (lowerTier.includes('moderate')) rangeObj = settingsBudgetRanges.moderate;
+         else rangeObj = settingsBudgetRanges.premium;
+
+         const min = Number(rangeObj.min) || 0;
+         const max = Number(rangeObj.max) || Infinity;
+         if (userBudget < min) {
+           budgetError = `Budget too low for this tier (Min: ₹${min.toLocaleString('en-IN')})`;
+         } else if (userBudget > max && max !== Infinity) {
+           budgetError = `Budget exceeds this tier (Max: ₹${max.toLocaleString('en-IN')})`;
+         } else {
+           budgetError = '';
+         }
+       } else {
+         budgetError = '';
+       }
+    } else {
+       budgetError = '';
+    }
+  });
 
   $effect(() => {
     // React to layout changes
@@ -66,8 +139,8 @@
     });
   });
 
-  const allLocations = vendorsData.flatMap(v => v.Location.split(',').map(l => l.trim())).filter(Boolean);
-  const uniqueCities = [...new Set(allLocations)].sort();
+  let allLocations = $derived(vendorsData.flatMap(v => v.Location ? v.Location.split(',').map((l: string) => l.trim()) : []).filter(Boolean));
+  let uniqueCities = $derived([...new Set(allLocations)].sort());
 
   let essentialServices = [
     { name: 'Photography', basePackage: ['budget', 'moderate', 'semi-premium', 'premium', 'luxury'], price: 15000 },
@@ -161,10 +234,30 @@
          matchBudget = vendorTier.includes(tierStr);
       }
       
-      return matchCity && matchBudget;
+      let matchTradition = true;
+      if (selectedTradition && selectedTradition !== 'Any Tradition') {
+         let vendorTrad = (v.tradition || '').toLowerCase();
+         matchTradition = vendorTrad.includes(selectedTradition.toLowerCase());
+      }
+
+      let matchDiet = true;
+      if (selectedDiet && selectedDiet !== 'Any') {
+         let vendorDiet = (v.diet || '').toLowerCase();
+         matchDiet = vendorDiet.includes(selectedDiet.toLowerCase());
+      }
+
+      return matchCity && matchBudget && matchTradition && matchDiet;
     });
 
-    const shuffle = (array: any[]) => array.sort(() => 0.5 - Math.random());
+    const shuffle = (array: any[]) => {
+      let currentIndex = array.length, randomIndex;
+      while (currentIndex > 0) {
+        randomIndex = Math.floor(Math.random() * currentIndex);
+        currentIndex--;
+        [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+      }
+      return array;
+    };
     
     let catering = shuffle(validVendors.filter(v => v.Category === 'Catering'));
     let stage = shuffle(validVendors.filter(v => v.Category === 'Stage Decoration'));
@@ -198,7 +291,37 @@
     }, 3000);
   }
 
-  onMount(() => {
+  onMount(async () => {
+    try {
+      if (DATABASE_ID !== 'YOUR_DATABASE_ID') {
+         const response = await databases.listDocuments(DATABASE_ID, COLLECTION_ID, [Query.limit(100)]);
+         if (response.documents.length > 0) {
+            vendorsData = response.documents.map(doc => ({
+              "Vendor Name": doc.name,
+              Category: doc.category,
+              Location: doc.location,
+              "Budget Tier": doc.budgetTier,
+              Price: doc.price,
+              Services: doc.services,
+              Description: doc.description,
+              tradition: doc.tradition,
+              diet: doc.diet,
+              guestCapacity: doc.guestCapacity
+            }));
+         }
+      }
+      
+      const settingsDoc = await databases.getDocument(DATABASE_ID, 'Settings', 'main_settings');
+      if (settingsDoc && settingsDoc.budgetRange) {
+        let parsed = JSON.parse(settingsDoc.budgetRange);
+        if (typeof parsed.budget !== 'string') {
+          settingsBudgetRanges = parsed;
+        }
+      }
+    } catch (e) {
+      console.error("Appwrite fetch failed, using local JSON fallback.", e);
+    }
+
     if (typeof window !== 'undefined') {
       gsap.registerPlugin(ScrollTrigger);
 
@@ -274,9 +397,12 @@
           <label>GUEST COUNT</label>
           <input type="text" value="150" />
         </div>
-        <div class="input-group">
+        <div class="input-group" style="position: relative;">
           <label>ESTIMATED VENDOR COSTS</label>
-          <input type="text" placeholder="Enter estimated budget (e.g. ₹5,00,000)" />
+          <input type="text" bind:value={estimatedCost} placeholder="Enter your budget (e.g. ₹75,000)" style={budgetError ? 'border-color: #e74c3c;' : ''} />
+          {#if budgetError}
+            <span style="color: #e74c3c; font-size: 0.75rem; position: absolute; bottom: -18px; left: 0; font-weight: bold;">{budgetError}</span>
+          {/if}
         </div>
       </div>
 
@@ -357,11 +483,11 @@
               <span class="vrc-stars">★★★★★</span>
               <span class="vrc-events">52 events done</span>
             </div>
-          </div>
-          <div class="vrc-price-box">
-            <span class="vrc-strikethrough">₹85 per plate</span>
-            <span class="vrc-main-price">₹85,000</span>
-            <span class="vrc-price-subtext">200 guests × ₹425</span>
+            {#if vendor.Price && resolvePrice(vendor.Price, selectedBudgetTier)}
+              <div class="vrc-price" style="margin-top: 0.5rem; font-weight: bold; color: var(--accent-gold); font-size: 0.9rem;">
+                {resolvePrice(vendor.Price, selectedBudgetTier)}
+              </div>
+            {/if}
           </div>
         </div>
 
@@ -494,28 +620,6 @@
 
   <ImageMarquee />
 
-  <section class="tier-section">
-    <div class="tier-card">
-      <div class="tier-info">
-        <span class="eyebrow">RECOMMENDED PACKAGE</span>
-        <h2>The Lumina Tier</h2>
-        <p>Our AI has compiled the most efficient path to your vision. This package consolidates your primary vendor needs into a singular, managed ecosystem with a 15% efficiency discount.</p>
-        <ul class="features-list">
-          <li>Concierge Planning & On-site Management</li>
-          <li>Priority booking with elite vendors</li>
-          <li>Global Logistics & Guest Travel HQ</li>
-        </ul>
-      </div>
-      <div class="tier-price">
-        <span class="card-label center">INVESTMENT RANGE</span>
-        <div class="price-range">
-          $115k - <br/>$140k
-        </div>
-        <p class="price-desc">Inclusive of all identified services and AI-optimized fees.</p>
-        <button class="btn-primary full-width" on:click={() => document.getElementById('contact')?.scrollIntoView({behavior: 'smooth'})}>SECURE PACKAGE PORTFOLIO</button>
-      </div>
-    </div>
-  </section>
 </div>
 
 {#if isGenerating}
