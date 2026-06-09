@@ -5,7 +5,6 @@
   import AiPlanner from '$lib/components/AiPlanner.svelte';
   import Packages from '$lib/components/Packages.svelte';
   import Carbo from '$lib/components/Carbo.svelte';
-  import Footer from '$lib/components/Footer.svelte';
   import Franchise from '$lib/components/Franchise.svelte';
   import { toast } from '$lib/stores/toast';
   import InteractiveGrid from '$lib/components/InteractiveGrid.svelte';

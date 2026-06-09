@@ -201,8 +201,6 @@
     </div>
   </section>
 
-</div>
-
 <style>
   /* Typography */
   .eyebrow {
