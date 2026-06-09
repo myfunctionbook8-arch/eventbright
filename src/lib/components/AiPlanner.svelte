@@ -19,10 +19,10 @@
   const uniqueCities = [...new Set(allLocations)].sort();
 
   let essentialServices = [
-    { name: 'Photography', basePackage: ['budget', 'standard', 'semi-premium', 'premium', 'luxury'], price: 15000 },
-    { name: 'Catering', basePackage: ['budget', 'standard', 'semi-premium', 'premium', 'luxury'], price: 25000 },
-    { name: 'Stage Decoration', basePackage: ['budget', 'standard', 'semi-premium', 'premium', 'luxury'], price: 20000 },
-    { name: 'Makeup', basePackage: ['standard', 'semi-premium', 'premium', 'luxury'], price: 10000 },
+    { name: 'Photography', basePackage: ['budget', 'moderate', 'semi-premium', 'premium', 'luxury'], price: 15000 },
+    { name: 'Catering', basePackage: ['budget', 'moderate', 'semi-premium', 'premium', 'luxury'], price: 25000 },
+    { name: 'Stage Decoration', basePackage: ['budget', 'moderate', 'semi-premium', 'premium', 'luxury'], price: 20000 },
+    { name: 'Makeup', basePackage: ['moderate', 'semi-premium', 'premium', 'luxury'], price: 10000 },
     { name: 'Fusion / DJ', basePackage: ['semi-premium', 'premium', 'luxury'], price: 12000 },
     { name: 'Mixology', basePackage: ['semi-premium', 'premium', 'luxury'], price: 15000 },
     { name: 'Floral Sculptures', basePackage: ['premium', 'luxury'], price: 30000 },
@@ -55,8 +55,8 @@
       
       if (selectedBudgetTier === 'budget') {
         serviceStatusMessage = `⚠️ ${serviceName} cannot be accommodated. Budget tier only includes Catering, Photography, and Stage Decoration.`;
-      } else if (selectedBudgetTier === 'standard') {
-        serviceStatusMessage = `⚠️ ${serviceName} cannot be accommodated. Standard tier only includes Budget services + Makeup.`;
+      } else if (selectedBudgetTier === 'moderate') {
+        serviceStatusMessage = `⚠️ ${serviceName} cannot be accommodated. Moderate tier only includes Budget services + Makeup.`;
       } else {
         addedServices = [...addedServices, serviceName];
         serviceStatusMessage = `✅ ${serviceName} has been accommodated successfully!`;
@@ -67,7 +67,7 @@
   let basePrice = $derived.by(() => {
     switch (selectedBudgetTier) {
       case 'budget': return 25000;
-      case 'standard': return 100000;
+      case 'moderate': return 100000;
       case 'semi-premium': return 300000;
       case 'premium': return 1000000;
       case 'luxury': return 2000000;
@@ -81,52 +81,6 @@
     return sum + (s ? s.price : 0);
   }, 0));
 
-  let packageBreakdown = $derived.by(() => {
-    if (!selectedBudgetTier || !selectedTradition || selectedBudgetTier === 'intimate') return null;
-    
-    let tierName = 'Budget Friendly';
-    if (selectedBudgetTier === 'standard') tierName = 'Standard';
-    if (selectedBudgetTier === 'semi-premium') tierName = 'Semi-Premium';
-    if (selectedBudgetTier === 'premium') tierName = 'Premium';
-    if (selectedBudgetTier === 'luxury') tierName = 'Luxury';
-
-    if (selectedTradition === 'christian') {
-      let weddingDay = ["Car Decor", "Church Entrance", "Mantra kodi Basket", "Bridal Chair 2 nos with flower decor", "Stage", "Cake", "Wine", "Candle stand", "Cake stand", "Cooler", "Garland and Bouquet", "Entrance", "Pathway Aisle", "Pathway Carpet", "Photobooth", "Sound System", "Cool fire 4 nos", "Lunch Pax :- 400 including Service and Settings"];
-      let lunchMenu = ["Welcome Drink :- 2 Type", "Plain Rice", "Mango Curry", "Chicken 65", "Beef Peralan / Chilli Pork", "Fish Vattichathu", "Thoran", "Pickle", "Salad Bar :- Salads and Uppilittathu", "Dessert Bar :- Ice Cream with Choclate Sauce", "Well Uniformed Staff", "Chair Cover", "Table Settings & Service", "Buffet Counter", "All Crockery & Disposable Items"];
-      
-      if (selectedBudgetTier !== 'budget') {
-         weddingDay = ["Car Decor", "Church Flower Decor", "Church Entrance", "Mantra kodi Basket", "Bridal Chair 2 nos with flower decor", "Offerings :- 10 nos", "Stage", "Cake", "Wine", "Candle stand", "Cake stand", "Cooler", "Garland and Bouquet", "Entrance", "Pathway Aisle", "Pathway Carpet", "Photobooth", "MC", "Hosting Girls 2 nos", "Fusion :- 2 Instruments", "Sound System", "Cool fire 4 nos", "Lunch Pax :- 400 including Service and Settings"];
-         lunchMenu = ["Welcome Drink :- 2 Type", "Palappam, Rumali Rotti", "Beef Stew", "Plain Rice", "Mango Curry", "Chicken 65", "Chilli Pork", "Fish Vattichathu", "Thoran", "Pickle", "Vegetarian: Veg Stew, Gobi 65", "Salad Bar :- Salads and Uppilittathu", "Dessert Bar :- Ice Cream with Gulab Jamun", "Well Uniformed Staff", "Chair Cover", "Table Settings & Service", "Buffet Counter", "All Crockery & Disposable Items"];
-      }
-
-      if (selectedBudgetTier === 'budget') {
-        return {
-          title: `Christian Wedding Package - ${tierName}`,
-          thaleDivasam: ["Madhuram Vaypp Stage", "Stage Platform", "House Entrance", "Welcome Board", "Sound System Normal", "Food Pax :- 150 Delivery"],
-          weddingDay: weddingDay,
-          dinnerMenu: ["Welcome Drink", "Biriyani Rice", "Chicken Roast", "Raita", "Pickle", "Disposable Plate & Glass", "Service Items", "Delivery"],
-          lunchMenu: lunchMenu
-        };
-      } else {
-        return {
-          title: `Christian Wedding Package - ${tierName}`,
-          thaleDivasam: ["Madhuram Vaypp Stage", "Stage Platform", "House Entrance", "Welcome Board", "Sound System Normal", "Food Pax :- 200 Delivery"],
-          weddingDay: weddingDay,
-          dinnerMenu: ["Welcome Drink", "Plain Rice", "Pineapple Curry", "Chicken + Kappa", "Beef + Kaya", "Thoran", "Pickle", "Hot Water", "Disposable Plate & Glass", "Service Items", "Delivery"],
-          lunchMenu: lunchMenu
-        };
-      }
-    } else {
-      return {
-        title: `Reception Package - ${tierName}`,
-        thaleDivasam: ["Haldi Stage", "Stage Platform", "House Entrance", "Welcome Board", "Sound System Normal", "Food Pax :- 150 Delivery"],
-        weddingDay: ["Car Decor", "Stage", "Cake", "Wine", "Candle stand", "Cake stand", "Cooler", "Garland and Bouquet", "Entrance", "Pathway Aisle", "Pathway Carpet", "Photobooth", "Sound System", "Cool fire 4 nos", "Lunch Pax :- 400 including Service and Settings"],
-        dinnerMenu: [],
-        lunchMenu: []
-      };
-    }
-    return null;
-  });
 
   let suggestedVendors = $derived.by(() => {
     if (selectedBudgetTier === 'intimate') {
@@ -192,7 +146,7 @@
           <select bind:value={selectedBudgetTier}>
             <option value="">Select Option</option>
             <option value="budget">Budget</option>
-            <option value="standard">Standard</option>
+            <option value="moderate">Moderate</option>
             <option value="semi-premium">Semi Premium</option>
             <option value="premium">Premium</option>
             <option value="luxury">Luxury</option>
@@ -228,27 +182,8 @@
           <input type="text" value="150" />
         </div>
         <div class="input-group">
-          <label>ESTIMATED PACKAGE COST</label>
-          <div class="computed-price" style="font-size: 0.9rem; line-height: 1.5; padding: 0.25rem 0;">
-            {#if selectedBudgetTier === 'budget'}
-              <strong>Event:</strong> Up to ₹25,000<br/>
-              <span style="color:var(--accent-gold);"><strong>Catering:</strong> Up to ₹250/plate</span>
-            {:else if selectedBudgetTier === 'standard'}
-              <strong>Event:</strong> ₹25,000 - ₹1,00,000<br/>
-              <span style="color:var(--accent-gold);"><strong>Catering:</strong> ₹250 - ₹500/plate</span>
-            {:else if selectedBudgetTier === 'semi-premium'}
-              <strong>Event:</strong> ₹1,00,000 - ₹3,00,000<br/>
-              <span style="color:var(--accent-gold);"><strong>Catering:</strong> ₹500+ /plate</span>
-            {:else if selectedBudgetTier === 'premium'}
-              <strong>Event:</strong> ₹3,00,000 - ₹10,00,000
-            {:else if selectedBudgetTier === 'luxury'}
-              <strong>Event:</strong> Above ₹10,00,000
-            {:else if selectedBudgetTier === 'intimate'}
-              Custom Pricing
-            {:else}
-              ---
-            {/if}
-          </div>
+          <label>ESTIMATED VENDOR COSTS</label>
+          <input type="text" placeholder="Enter estimated budget (e.g. ₹5,00,000)" />
         </div>
       </div>
 
@@ -272,47 +207,7 @@
 
       {#if selectedBudgetTier}
         <div class="suggested-vendors-section">
-          {#if packageBreakdown}
-            <div class="package-breakdown-container">
-              <p class="preliminary-note" style="font-weight: bold; font-size: 1.1rem; color: var(--accent-gold); font-style: normal; letter-spacing: 1px;">{packageBreakdown.title}</p>
-              
-              <div class="breakdown-grid">
-                <div class="breakdown-col">
-                  <h4>Thale Divasam</h4>
-                  <ul>
-                    {#each packageBreakdown.thaleDivasam as item}
-                      <li>{item}</li>
-                    {/each}
-                  </ul>
-                  {#if packageBreakdown.dinnerMenu.length > 0}
-                    <h4>Dinner Food (Menu)</h4>
-                    <ul>
-                      {#each packageBreakdown.dinnerMenu as item}
-                        <li>{item}</li>
-                      {/each}
-                    </ul>
-                  {/if}
-                </div>
-                
-                <div class="breakdown-col">
-                  <h4>Wedding Day</h4>
-                  <ul>
-                    {#each packageBreakdown.weddingDay as item}
-                      <li>{item}</li>
-                    {/each}
-                  </ul>
-                  {#if packageBreakdown.lunchMenu.length > 0}
-                    <h4>Wedding Lunch (Menu)</h4>
-                    <ul>
-                      {#each packageBreakdown.lunchMenu as item}
-                        <li>{item}</li>
-                      {/each}
-                    </ul>
-                  {/if}
-                </div>
-              </div>
-            </div>
-          {/if}
+
 
           <label class="section-label" style="margin-top: 2rem;">PRELIMINARY VENDOR SUGGESTIONS</label>
           <p class="preliminary-note">Please note that these vendor recommendations are only preliminary suggestions. The final and fully optimized vendor selection will be displayed after the AI Optimization process is completed.</p>
@@ -350,28 +245,63 @@
 
       <div class="vendor-grid">
         {#each matchedVendors as vendor, i}
-          <div class="vendor-result-card">
-            <div class="vendor-result-header">
-              <span class="img-badge gold" style="position: relative; display: inline-block; top: 0; right: 0; margin-bottom: 1rem;">{vendor.Category}</span>
-              <h3>{vendor['Vendor Name']}</h3>
+          <div class="vendor-result-card white-gold-theme">
+            <div class="vrc-top-bar">
+              <div class="vrc-category">
+                <span class="vrc-icon">
+                  {#if vendor.Category === 'Catering'}🍽
+                  {:else if vendor.Category === 'Stage Decoration' || vendor.Category === 'Decors'}✨
+                  {:else if vendor.Category === 'Photography & Videography' || vendor.Category === 'Photography'}📸
+                  {:else if vendor.Category === 'Music / Band' || vendor.Category === 'Fusion'}🎵
+                  {:else}🏢{/if}
+                </span>
+                <span class="vrc-cat-name">{vendor.Category.toUpperCase()}</span>
+              </div>
+              <div class="vrc-budget-matched">✓ Budget matched</div>
             </div>
             
-            <div class="vendor-result-body">
-              <p class="vendor-location">📍 {vendor.Location ? vendor.Location.split(',').map(s => s.trim()).join(', ') : 'Various Locations'}</p>
-              
-              {#if vendor.revealed}
-                <div class="revealed-details">
-                  <a href={`/vendor/${encodeURIComponent(vendor['Vendor Name'])}`} target="_blank" class="btn-outline full-width">View Full Profile</a>
+            <div class="vrc-main-info">
+              <div class="vrc-details">
+                <h3>{vendor['Vendor Name']}</h3>
+                <p class="vrc-subtitle">{vendor.Location ? vendor.Location.split(',').map(s => s.trim()).join(', ') : 'Various Locations'}</p>
+                <div class="vrc-rating">
+                  <span class="vrc-stars">★★★★★</span>
+                  <span class="vrc-events">52 events done</span>
                 </div>
-              {:else if vendor.contacting}
-                <div class="connect-form">
-                  <input type="text" placeholder="Your Name" />
-                  <input type="text" placeholder="Phone Number" />
-                  <button class="btn-primary full-width" on:click={() => { matchedVendors[i].revealed = true; matchedVendors[i].contacting = false; }}>Submit to Reveal Details</button>
-                </div>
+              </div>
+              <div class="vrc-price-box">
+                <span class="vrc-strikethrough">₹85 per plate</span>
+                <span class="vrc-main-price">₹85,000</span>
+                <span class="vrc-price-subtext">200 guests × ₹425</span>
+              </div>
+            </div>
+
+            <div class="vrc-tags">
+              {#if vendor.Services}
+                {#each vendor.Services.split(',').slice(0,4) as service}
+                  <span class="vrc-tag">{service.trim()}</span>
+                {/each}
               {:else}
-                <button class="btn-outline full-width" on:click={() => matchedVendors[i].contacting = true}>Connect to Reveal</button>
+                 <span class="vrc-tag">Premium</span>
+                 <span class="vrc-tag">Verified</span>
               {/if}
+            </div>
+
+            <div class="vrc-vendor-actions">
+              <button class="vrc-btn-outline" on:click={() => matchedVendors[i].contacting = true}>View Menu</button>
+              <button class="vrc-btn-dark">Change Vendor ↓</button>
+            </div>
+
+            {#if vendor.contacting}
+              <div class="connect-form" style="margin-top: 0.5rem;">
+                <input type="text" placeholder="Your Name" />
+                <input type="text" placeholder="Phone Number" />
+                <button class="vrc-btn-gold full-width" on:click={() => { matchedVendors[i].revealed = true; matchedVendors[i].contacting = false; }}>Submit to Reveal</button>
+              </div>
+            {/if}
+            
+            <div class="vrc-booking-actions" style="margin-top: 1rem;">
+              <a href="https://wa.me/YOUR_NUMBER_HERE" target="_blank" class="vrc-btn-green full-width" style="text-decoration:none; display:flex;">💬 Discuss this package on WhatsApp</a>
             </div>
           </div>
         {/each}
@@ -915,6 +845,179 @@
     color: var(--text-secondary);
     font-size: 1.1rem;
     margin-top: 1rem;
+  }
+
+  .white-gold-theme {
+    background-color: #ffffff !important;
+    border: 1px solid #e0e0e0 !important;
+    border-radius: 8px !important;
+    padding: 1.5rem !important;
+    color: #333333;
+    font-family: var(--font-sans, sans-serif);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+  }
+  .vrc-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f0f0f0;
+    padding-bottom: 0.75rem;
+  }
+  .vrc-category {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--accent-gold, #d4af37);
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+  }
+  .vrc-budget-matched {
+    color: #2e7d32;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .vrc-main-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .vrc-details h3 {
+    font-size: 1.25rem;
+    color: #1a1a1a;
+    margin: 0 0 0.25rem 0;
+  }
+  .vrc-subtitle {
+    color: #666666;
+    font-size: 0.85rem;
+    margin: 0 0 0.5rem 0;
+  }
+  .vrc-rating {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: #666666;
+  }
+  .vrc-stars {
+    color: var(--accent-gold, #d4af37);
+    letter-spacing: 2px;
+  }
+  .vrc-price-box {
+    background-color: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    text-align: right;
+    min-width: 120px;
+  }
+  .vrc-strikethrough {
+    display: block;
+    color: #999999;
+    text-decoration: line-through;
+    font-size: 0.75rem;
+    margin-bottom: 0.15rem;
+  }
+  .vrc-main-price {
+    display: block;
+    color: var(--accent-gold, #d4af37);
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.15rem;
+  }
+  .vrc-price-subtext {
+    display: block;
+    color: #666666;
+    font-size: 0.7rem;
+  }
+  .vrc-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .vrc-tag {
+    background-color: #f0f0f0;
+    color: #333333;
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  .vrc-vendor-actions {
+    display: flex;
+    gap: 1rem;
+  }
+  .vrc-btn-outline {
+    flex: 1;
+    background: transparent;
+    border: 1px solid var(--accent-gold, #d4af37);
+    color: var(--accent-gold, #d4af37);
+    padding: 0.6rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .vrc-btn-outline:hover {
+    background: var(--accent-gold, #d4af37);
+    color: #000;
+  }
+  .vrc-btn-dark {
+    flex: 1;
+    background: #333333;
+    border: 1px solid #333333;
+    color: #ffffff;
+    padding: 0.6rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .vrc-btn-dark:hover {
+    background: #1a1a1a;
+  }
+  .vrc-booking-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .vrc-btn-gold {
+    background: var(--accent-gold, #d4af37);
+    border: none;
+    color: #000000;
+    padding: 0.8rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .vrc-btn-gold:hover {
+    background: #b8962e;
+  }
+  .vrc-btn-green {
+    background: #25D366;
+    border: none;
+    color: #ffffff;
+    padding: 0.8rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .vrc-btn-green:hover {
+    background: #1da851;
   }
 
   /* Budget & Vendor UI Additions */

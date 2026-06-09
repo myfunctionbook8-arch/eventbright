@@ -1,582 +1,202 @@
 [
   {
-    "Vendor Name": "Rejoice Auditorium",
-    "Category": "Auditorium/Venue",
-    "Location": "",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
+    "Vendor Name": "Mango",
+    "Category": "Catering",
+    "Location": "Thrissur, Ernakulam",
+    "Budget Tier": "Budget to Semi-Premium",
+    "Services": "Catering",
     "Description": ""
   },
   {
-    "Vendor Name": "Vinayaka Catering",
+    "Vendor Name": "100",
     "Category": "Catering",
-    "Location": "Cochin",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Catering, Decors, Photography & Videography",
-    "Description": "Donec vel ligula quis massa consectetur efficitur. Etiam dictum orci nec facilisis eleifend. Donec nec iaculis tortor. Suspendisse magna quam, eleifend eu metus eget, varius laoreet mauris. Vivamus volutpat mi ac lectus iaculis, nec vestibulum libero laoreet."
+    "Location": "Thrissur, Ernakulam",
+    "Budget Tier": "Budget to Semi-Premium",
+    "Services": "Catering",
+    "Description": ""
   },
   {
-    "Vendor Name": "Black Sand Event Planners",
+    "Vendor Name": "Marvel",
     "Category": "Catering",
-    "Location": "Cochin",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Catering, Decors, Photography & Videography, Auditorium/Venue",
-    "Description": "Cras imperdiet tempor risus, vel congue ipsum semper non. Phasellus nibh risus, vestibulum quis velit congue, luctus tristique justo. Cras ut risus in leo sodales rutrum ut sit amet mauris. Fusce in est ut lectus aliquet tincidunt. Fusce fermentum feugiat metus, ut lobortis mi pulvinar at. Suspendisse venenatis eget dui condimentum sodales."
+    "Location": "Thrissur, Ernakulam",
+    "Budget Tier": "Budget to Semi-Premium",
+    "Services": "Catering",
+    "Description": ""
   },
   {
-    "Vendor Name": "Lalys-Convention-Centre-opal-hall , Mannuthy",
-    "Category": "Auditorium/Venue",
-    "Location": "Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
-    "Description": "Hall Seat Capacity: 650Dining Capacity : 450Parking(Car&bike)  : 250 & 250"
-  },
-  {
-    "Vendor Name": "Vinayaka Catering and Events",
+    "Vendor Name": "Dream choice",
     "Category": "Catering",
-    "Location": "Kannur,Kasaragod",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Catering, Event managers",
-    "Description": "The Vinayaka catering are one of the top-ranked\r\ncaterers from Kannur, Kerala with 10+ years of service. They provide\r\nhealthy and tasty food which makes their business grow. Currently their service\r\navailable anywhere at Kannur, Kasaragod, Kozhikode Districts, Kerala.They have a Google rating of 4.9 and can serve any where kerala."
+    "Location": "Thrissur, Ernakulam",
+    "Budget Tier": "Moderate to Semi-Premium",
+    "Services": "Catering",
+    "Description": ""
   },
   {
-    "Vendor Name": "Dream Track",
-    "Category": "Music / Band",
+    "Vendor Name": "Pereppadan food court",
+    "Category": "Catering",
+    "Location": "Thrissur, Ernakulam",
+    "Budget Tier": "Semi-Premium to Premium",
+    "Services": "Catering",
+    "Description": ""
+  },
+  {
+    "Vendor Name": "Dwaraka",
+    "Category": "Catering",
+    "Location": "Thrissur, Ernakulam",
+    "Budget Tier": "Moderate to Semi-Premium",
+    "Services": "Catering, Kerala Sadya",
+    "Description": ""
+  },
+  {
+    "Vendor Name": "Krishna",
+    "Category": "Catering",
+    "Location": "Thrissur, Ernakulam",
+    "Budget Tier": "Budget to Moderate",
+    "Services": "Catering, Kerala Sadya",
+    "Description": ""
+  },
+  {
+    "Vendor Name": "Miracle catering",
+    "Category": "Catering",
+    "Location": "Palakkad",
+    "Budget Tier": "Budget to Semi-Premium",
+    "Services": "Catering",
+    "Description": ""
+  },
+  {
+    "Vendor Name": "Classic",
+    "Category": "Catering",
+    "Location": "Alapuzha",
+    "Budget Tier": "Budget to Semi-Premium",
+    "Services": "Catering",
+    "Description": ""
+  },
+  {
+    "Vendor Name": "Metro catering",
+    "Category": "Catering",
+    "Location": "Kannur",
+    "Budget Tier": "Moderate to Semi-Premium",
+    "Services": "Catering",
+    "Description": ""
+  },
+  {
+    "Vendor Name": "Priyam catering",
+    "Category": "Catering",
+    "Location": "Malapuram",
+    "Budget Tier": "Moderate to Semi-Premium",
+    "Services": "Catering",
+    "Description": ""
+  },
+  {
+    "Vendor Name": "365 photography",
+    "Category": "Photography",
     "Location": "Anywhere In India",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Music / Band",
-    "Description": "Their story as a band started with Binesh Babu, when met with Precious,\r\nMidhun and Melvin inside a train. They were all coming back after a show.\r\nThose like-minded musicians decided to go along with the dream of\r\nconveying the emotion of music to everyone around. Thus born a live\r\ninstrumental band ‘Dream Track’."
-  },
-  {
-    "Vendor Name": "Cherakulam Tourist Home",
-    "Category": "Auditorium/Venue",
-    "Location": "",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
+    "Budget Tier": "Budget to Semi-Premium",
+    "Services": "Photography",
     "Description": ""
   },
   {
-    "Vendor Name": "Signature Evento and Decors",
-    "Category": "Decors",
-    "Location": "Thrissur,Ernakulam,Malapuram",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Decors, Event managers",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Gokulam Caters & events",
-    "Category": "Catering",
-    "Location": "Kannur,Kasaragod,Ernakulam,Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Catering, Event managers",
-    "Description": "Gokulam has been in business for 18 years. We fulfill distinct event needs with exitement and creativity, the finest quality indgredients and flavours elegance."
-  },
-  {
-    "Vendor Name": "Bismi Auditorium",
-    "Category": "Auditorium/Venue",
-    "Location": "",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Arv Banquet & Convention Centre Flavours",
-    "Category": "Auditorium/Venue",
-    "Location": "",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Indigo Event Planning",
-    "Category": "Catering",
-    "Location": "Bangalore",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Catering, Decors, Auditorium/Venue",
-    "Description": "Fusce sollicitudin ultrices eros, nec sagittis massa lobortis eget. Cras vitae nisl eu nulla pellentesque commodo.Integer pellentesque, erat eu fermentum aliquam, leo magna ultrices ante, vitae imperdiet dui nisl et metus. Sed felis ipsum, gravida ullamcorper lobortis non, laoreet at augue. Pellentesque at eros lacinia, porttitor lacus et, imperdiet nisl."
-  },
-  {
-    "Vendor Name": "Slate & Crystal Events",
-    "Category": "Catering",
-    "Location": "Cochin",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Catering, Decors, Photography & Videography",
-    "Description": "Etiam dapibus sapien ut metus consectetur maximus. Integer ac odio lorem. Etiam lectus nulla, luctus eu mi porta, imperdiet fringilla lacus. Integer fermentum, libero in iaculis vehicula, velit nulla porttitor dolor, at consectetur felis metus non mi. Phasellus semper diam ut consectetur sodales. Maecenas scelerisque dolor non justo tincidunt, at facilisis urna lobortis"
-  },
-  {
-    "Vendor Name": "KERALA WEDDING CARS",
-    "Category": "Luxury & Vintage Car Rental",
-    "Location": "Cochin,Thrissur,Trivandrum",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Luxury & Vintage Car Rental",
-    "Description": "KERALA WEDDING CARS IN THRISSUR, KERALA,gives to rental different types of vehicles for kerala weddings,Pilgrimage packages,Tour packages etc and we offer our selected qualified and experienced driver in addition to renting a vehicle.Every driver is licensed from the best car driving school. They have some of the best driving lessons and bmw experience, luxury car experience, mini cooper driving experience, Jaguar driving experince days etc in addition to driving experience of two, 10 years for driving experience, 16 years old for driving experience etc. Wedding Cars in Kerala combines best wedding car rental service to meet all your wedding transportation needs. We provide luxury wedding cars to people all over Kerala. Our Wedding Car Hire Rental in Thrissur fleet includes Mercedes Benz, BMW, Jaguar, Audi,Mini cooper,Innova crysta or Corolla. With this fleet of luxury vehicles and experienced driver you can enjoy the competent and professional service.We also provide wedding car decoration. wedding car decorations are done with enhanced western touch. The fresh flowers are placed with beautiful and bright artifacts are also used for wedding car decorations, car front decoration. innova car decoration, jaguar car decoration"
-  },
-  {
-    "Vendor Name": "Myfunctionbook store- Irinjalakuda",
-    "Category": "Myfunctionbook stores",
-    "Location": "Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Myfunctionbook stores",
-    "Description": "Local store for Rentals, Party essentials , Naming ceremony packages/crafts , Birthday events and all other events"
-  },
-  {
-    "Vendor Name": "Northern Lights Event Planners",
-    "Category": "Catering",
-    "Location": "",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Catering, Photography & Videography, Auditorium/Venue",
-    "Description": "Integer pellentesque, erat eu fermentum aliquam, leo magna ultrices ante, vitae imperdiet dui nisl et metus. Sed felis ipsum, gravida ullamcorper lobortis non, laoreet at augue. Pellentesque at eros lacinia, porttitor lacus et, imperdiet nisl."
-  },
-  {
-    "Vendor Name": "Action Cut Productions",
-    "Category": "Event managers",
-    "Location": "Bangalore",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Event managers",
-    "Description": "Action Cut Productions is a production house in Karnataka with an aim to provide quality entertainment to the audience in various fields like Events, Video Productions, Digital Media, Documentaries & Short films.We are experienced in Content Planning, Program producing, Production, Casting and are also in good books with various professional vendors like lights, audio, camera, edit suites, recording studio, music professionals who are working with us.We are a team of young and creative professionals who have worked in leading Kannada television channels from past five years and are passionate towards work."
-  },
-  {
-    "Vendor Name": "Roshan Events & Decors",
-    "Category": "Catering",
-    "Location": "Chennai,Coimbatore",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Catering, Decors, Event managers",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Pink Crescent Moon Events",
-    "Category": "Catering",
-    "Location": "",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Catering, Decors, Photography & Videography",
-    "Description": "Cras est magna, pretium eget convallis et, dapibus fringilla elit. Pellentesque fermentum enim vitae nunc aliquam, eget suscipit lacus tristique. Curabitur magna lorem, posuere eu mattis interdum, condimentum eu magna. Sed porttitor, mauris et molestie pulvinar, lacus dui venenatis felis, a dignissim arcu dui eget sem."
-  },
-  {
-    "Vendor Name": "Origami Crane Wedding Planners",
-    "Category": "Catering",
-    "Location": "Bangalore",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Catering, Decors, Photography & Videography",
-    "Description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras quis nibh nunc. Mauris enim eros, gravida ut neque eget, efficitur varius nibh. Sed auctor nulla eget lorem tempor, nec fringilla ante mollis"
-  },
-  {
-    "Vendor Name": "Dream Choice Caterer",
-    "Category": "Catering",
-    "Location": "Cochin,Ernakulam,Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Catering",
-    "Description": "One of the top rated premium caterer/event manager from Thrissur."
-  },
-  {
-    "Vendor Name": "Elegant events",
-    "Category": "Event managers",
-    "Location": "Kannur,Malapuram,Cochin,Kasaragod,Ernakulam,Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Event managers",
-    "Description": "The Elegant Events & caterers are one of the best event management teams from Ankamali, Kerala. They provide healthy and tasty food which makes their business grow. Currently their service available anywhere at Thrissur and Ernakulam Districts, Kerala.As an event manager, elegenteventteam will serve the best class service includes catering, decoration, photography, wide banquet hall and other services that are essential for your occasion"
-  },
-  {
-    "Vendor Name": "Dwaraka Caterers & Event Planners",
-    "Category": "Catering",
-    "Location": "Cochin,Ernakulam,Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Catering, Decors, Event managers",
-    "Description": "Dwaraka caterers & Event planners offer a comprehensive package for making your favorite events elegant and stress-free by lending"
-  },
-  {
-    "Vendor Name": "Madhura Family",
-    "Category": "Catering",
-    "Location": "Guruvayur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Catering, Decors, Photography & Videography, Event managers, Event managers",
-    "Description": "When The Madhura family is here, There is no need of worry about planning a Guruvayur Wedding. They will arrange Guruvayur wedding from getting temple token, venues, decoration , makeup , photography , sadhya , transport and accommodation. What you have to do is, receiving blessings of Guruvayurappan."
-  },
-  {
-    "Vendor Name": "CUC Auditorium Jubilee Hall, Mala",
-    "Category": "Auditorium/Venue",
-    "Location": "Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
-    "Description": "Rent DetailsSmall Hall at 23600/-Big Hall at 47200/-AC/kitchen/Generator etc available at additional charge.AC charges-15160/ for Big&5510/- for SmallCar parking of 250NB: Week days may have deduction on hall rent."
-  },
-  {
-    "Vendor Name": "St Mary's Parish hall ,Kuzhikkattussery , Thrissur",
-    "Category": "Auditorium/Venue",
-    "Location": "Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
-    "Description": "Rent Details as on 2023Hall rent = 22000/-Additional charges will be applicable for generator.current,table,chair etc."
-  },
-  {
-    "Vendor Name": "D'Land Caters & Event Planners",
-    "Category": "Catering",
-    "Location": "Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Catering, Event managers",
-    "Description": "MenuSadhya :90/- , 7 curry + 1 Payasam110/- , 7 curry + 2 Payasam135/-, 12 curry +2 Payasam220/- , 21 curry + 3 PayasamBiriyani :Chicken Biriyani | Fried Rice120/- , Rice + chicken | beef | pork170/- , Rice + chicken | beef | pork + Salad + Pickle + Thoran + Mango CurryOptional menu available as per customer requirement."
-  },
-  {
-    "Vendor Name": "River Stone Events",
-    "Category": "Catering",
-    "Location": "",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Catering, Decors, Photography & Videography, Auditorium/Venue",
-    "Description": "Maecenas id iaculis nisl. Proin pellentesque ultricies neque eget euismod. Morbi eleifend at est ut suscipit. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Morbi commodo tempus arcu sit amet rhoncus. Maecenas auctor porta lectus, sed egestas diam semper et. Nam sit amet libero et ante lobortis efficitur quis id orci. Nulla neque lorem, pretium ut egestas vehicula, aliquam a metus. Phasellus lacinia dictum lacus vel tincidunt."
-  },
-  {
-    "Vendor Name": "The Watercolor Orchid Planners",
-    "Category": "Catering",
-    "Location": "",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Catering, Decors",
-    "Description": "Interdum et malesuada fames ac ante ipsum primis in faucibus. Integer vitae ornare nisi. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos. Nulla non lorem ac est convallis posuere. Praesent justo nunc, sagittis quis tincidunt et, fermentum sit amet purus. Etiam lacinia quis est sed placerat."
-  },
-  {
-    "Vendor Name": "Puzhayoram International convention center A/C - Mannuthy",
-    "Category": "Auditorium/Venue",
-    "Location": "Ernakulam",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
-    "Description": "Hall Capacity: 1000Dining Capacity: 500Parking: 300 Cars & 300 bikesFood Type: Veg & Non Veg"
-  },
-  {
-    "Vendor Name": "St Thomas Cathedral Convention Centre , Irinjalakuda",
-    "Category": "Auditorium/Venue",
-    "Location": "Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
-    "Description": "Rent Details as on 2025Hall (Big) 85000/-Hall (big 2, upto 600 people) 65000/-Hall (small upto 200 people) at /- 22000/-"
-  },
-  {
-    "Vendor Name": "Carmel Events and Decors",
-    "Category": "Decors",
-    "Location": "Ernakulam,Thrissur,Malapuram",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Decors, Event managers",
-    "Description": "Carmel Events and Decors are from Thrissur District and serve at Thrissur and Ernakulam Districts.They have very reasonable price in stage decoration and other services."
-  },
-  {
-    "Vendor Name": "Frozen Lemons Photography",
-    "Category": "Photography & Videography",
-    "Location": "Cochin,Ernakulam,Kannur,Kasaragod,Malapuram,Thrissur,Trivandrum",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Photography & Videography",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Ambadi Caterer",
-    "Category": "Catering",
-    "Location": "Cochin,Ernakulam,Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Catering",
-    "Description": "Ambadi caterer located in Thrissur district and serve any where at Thrissur and Ernakulam."
-  },
-  {
-    "Vendor Name": "Eventique  Houe",
-    "Category": "Event managers",
-    "Location": "Thrissur,Bangalore",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Event managers",
-    "Description": "Eventique House has planned, designed and styled over\r\none hundred plus wedding celebrations across different cultures and\r\ndestinations. We are perfectly positioned with all the experience to help\r\nyou create a truly exceptional occasion, no matter what your priorities\r\nare, ensuring that you have the very best provisions, all co-ordinated\r\ntogether perfectly with an organized and lovely design plan."
-  },
-  {
-    "Vendor Name": "Framez Media",
-    "Category": "Photography & Videography",
-    "Location": "Kannur,Malapuram,Cochin,Coimbatore,Kasaragod,Ernakulam,Thrissur,Trivandrum",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Photography & Videography",
-    "Description": "Framez Media has a group of camera men and technicians who can provide services like Wedding Videography and photography,Live photo printing,Fashion photography,Multi-cam live editing,Live streaming, LED wall,HD projector ..etc."
-  },
-  {
-    "Vendor Name": "Bala sastha Auditorium, Annanadu- Vellopilly",
-    "Category": "Auditorium/Venue",
-    "Location": "Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
-    "Description": "Rent Detail as on 2023Big hall at 45000/-Small hall at 22500/-Note: Only veg"
-  },
-  {
-    "Vendor Name": "Usha Banquet Hall, Annanad",
-    "Category": "Auditorium/Venue",
-    "Location": "Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
-    "Description": "Rent Details as on 2023 10000/-Non AC"
-  },
-  {
-    "Vendor Name": "SNG Trust Hall , Chalakudy",
-    "Category": "Auditorium/Venue",
-    "Location": "Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
-    "Description": "Rent Details as on 2023Hall (Big) at 36000/-Hall (small) at 25000/-Both available at 49000/-"
-  },
-  {
-    "Vendor Name": "J D sabha convention centre , Methala , Kodungallur",
-    "Category": "Auditorium/Venue",
-    "Location": "Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
-    "Description": "Rent detail as on 202340000/-Ac available at additional charge"
-  },
-  {
-    "Vendor Name": "Mango Caterers & Event Managment",
-    "Category": "Catering",
-    "Location": "Cochin,Ernakulam,Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Catering, Event managers",
-    "Description": "The Mango events & caterers are one of the top-ranked\r\ncaterers from Kodungallur, Kerala with 10+ years of service. They provide\r\nhealthy and tasty food which makes their business grow. Currently their service\r\navailable anywhere at Thrissur and Ernakulam Districts, Kerala.As an event manager, Mango will serve with\r\nthe best decoration, wide banquet hall and other services that are essential\r\nfor your occasion."
-  },
-  {
-    "Vendor Name": "VBS auditorium , Kodungallur (Only veg)",
-    "Category": "Auditorium/Venue",
-    "Location": "Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
-    "Description": "Rent details as on 2023 35000/-"
-  },
-  {
-    "Vendor Name": "WHITE HOUSE PRODUCTIONS",
-    "Category": "Event managers",
-    "Location": "",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Event managers, Event managers",
-    "Description": "Premium quality event manager from Thrissur, Available all over kerala"
-  },
-  {
-    "Vendor Name": "SN Club Auditorium , Irinjalakuda",
-    "Category": "Auditorium/Venue",
-    "Location": "Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
-    "Description": "For Booking - Myfb Store, Ijk- 9745239905Details as on 2025Hall available at 26000/- on Sundays and 21000/- on other daysSeating capacity of 450AC charge 10000/- for 3 hours"
-  },
-  {
-    "Vendor Name": "Cosmos Club , Chalakudy",
-    "Category": "Auditorium/Venue",
-    "Location": "Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
-    "Description": "Rent DetailsAC Hall for reception and dining at 75000/- + GSTSwimming pool side at 30000/- + GSTOpen stage at 30000/- + GSTMini hall (70 nos capacity) at 10000/- + GSTNote : 5000+tax After 3 hour"
-  },
-  {
-    "Vendor Name": "Sindhu Convention Centre , Irinjalakuda",
-    "Category": "Auditorium/Venue",
-    "Location": "Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
-    "Description": "Rent DetailsHall at 100000/- for 4hoursCar parking of 75 cars500+250 seating"
-  },
-  {
-    "Vendor Name": "KRK , Mapranam , Irinjalakuda",
-    "Category": "Auditorium/Venue",
-    "Location": "Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
-    "Description": "Details as on 2023:Non AC at 17500/-AC hall at 27500/-Car parking of ~50Hall seating of 300 packs"
-  },
-  {
-    "Vendor Name": "Sreenarayana Samajam Auditorium, Methala",
-    "Category": "Auditorium/Venue",
-    "Location": "Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
-    "Description": "Rate Details (as on 2023)Ground Floor = Rent (18000) + Cleaning (4000) + Waste managementFirst Floor = Rent (7000)"
-  },
-  {
-    "Vendor Name": "Yuva Decorates",
-    "Category": "Decors",
-    "Location": "Ernakulam,Thrissur,Cochin",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Decors, Event managers",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Maliyekkal garden , Mala",
-    "Category": "Auditorium/Venue",
-    "Location": "Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "cordonbleu, dessert catering specialist",
-    "Category": "Catering",
-    "Location": "Chennai,Cochin,Coimbatore,Ernakulam,Guruvayur,Kannur,Kasaragod,Malapuram,Thrissur,Trivandrum",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Catering",
-    "Description": "Exhaustive range of western and eastern dessertsKerala's first 'Exclusive Dessert-Catering'"
-  },
-  {
-    "Vendor Name": "Luxeves",
-    "Category": "Decors",
-    "Location": "Cochin,Ernakulam,Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Decors, Event managers, Event managers",
-    "Description": "Specialized in Beach wedding"
-  },
-  {
-    "Vendor Name": "Myfunctionbook store -Mala, Thrissur",
-    "Category": "Myfunctionbook stores",
-    "Location": "Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Myfunctionbook stores",
-    "Description": "Myfb Local store - MalaAs a Booking center where you can book any Event related vendorsAs a Rental Store where you can rent out party decor itemsAs a party store where you will get party essentials such as balloons, cakes, birthday, anniversary items etcAs a wholesaler of catering related items such as bio glass, fuel , paper rolls, dona cups etcContact : 8891692151"
-  },
-  {
-    "Vendor Name": "Giby Farm Mala, Kerala",
-    "Category": "Auditorium/Venue",
+    "Vendor Name": "Ad on wedding",
+    "Category": "Photography",
     "Location": "Anywhere In India",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue, Destination Wedding Venues/ Resorts",
-    "Description": "An Exceptionally Beautiful resort in the picturesque Indian town Mala.Suitable for premier private, public & corporate events and destination weddings. Family packages available for exclusive private holidays with stay.28KM from kochi airport and having below facilitiesWell furnished roomsSwimming poolOut door BBQ areaAmple parking spaceFree WiFiWheelchair access"
+    "Budget Tier": "Budget to Semi-Premium",
+    "Services": "Photography",
+    "Description": ""
   },
   {
-    "Vendor Name": "Myfunctionbook store - Irinjalakuda",
-    "Category": "Myfunctionbook stores",
-    "Location": "Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Myfunctionbook stores",
-    "Description": "Myfb Local store - MapranamAs a Booking center where you can book any Event related vendorsAs a Rental Store where you can rent out party decor itemsAs a party store where you will get part essentials such as balloons, cakes, birthday, anniversary items , Naming ceremony etcAs a wholesaler of catering related items such as bio glass, fuel , paper rolls, dona cups etcContact : 9745239905"
+    "Vendor Name": "Stories by mistic castle",
+    "Category": "Photography",
+    "Location": "Anywhere In India",
+    "Budget Tier": "Budget to Semi-Premium",
+    "Services": "Photography",
+    "Description": ""
   },
   {
-    "Vendor Name": "Myfunctionbook store - Kozhikode",
-    "Category": "Myfunctionbook stores",
-    "Location": "Kozhikode",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Myfunctionbook stores",
-    "Description": "Myfb Local store - KozhikodeAs a Booking center where you can book any Event related vendorsAs a Rental Store where you can rent out party decor itemsAs a party store where you will get party essentials such as balloons, cakes, birthday, anniversary items etcAs a wholesaler of catering related items such as bio glass, fuel , paper rolls, dona cups etcContact : 8089436365"
+    "Vendor Name": "Black media",
+    "Category": "Photography",
+    "Location": "Anywhere In India",
+    "Budget Tier": "Budget to Semi-Premium",
+    "Services": "Photography",
+    "Description": ""
   },
   {
-    "Vendor Name": "PKM Auditorium , Kaduppassery ,Thrissur",
-    "Category": "Auditorium/Venue",
-    "Location": "Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
-    "Description": "Rent Details as on 2023 22000/- + cleaningAdditional charges applicable for Generator, tables, chairs etc."
+    "Vendor Name": "Xd creation photography",
+    "Category": "Photography",
+    "Location": "Anywhere In India",
+    "Budget Tier": "Premium",
+    "Services": "Photography",
+    "Description": ""
   },
   {
-    "Vendor Name": "Vidyarthadayini Sabha , Anapuzha , Kodngallur",
-    "Category": "Auditorium/Venue",
-    "Location": "Thrissur",
-    "Phone": "75 92 93 1000",
-    "Email": "",
-    "Website": "",
-    "Services": "Auditorium/Venue",
-    "Description": "Rent Details As on 2023 22000/-"
+    "Vendor Name": "Carmel event",
+    "Category": "Stage Decoration",
+    "Location": "Thrissur, Ernakulam",
+    "Budget Tier": "Budget to Moderate",
+    "Services": "Stage Decoration, Event Management",
+    "Description": ""
+  },
+  {
+    "Vendor Name": "Signature",
+    "Category": "Stage Decoration",
+    "Location": "Thrissur, Ernakulam",
+    "Budget Tier": "Moderate to Premium",
+    "Services": "Stage Decoration, Event Management",
+    "Description": ""
+  },
+  {
+    "Vendor Name": "Cerebral events",
+    "Category": "Stage Decoration",
+    "Location": "Thrissur, Ernakulam",
+    "Budget Tier": "Moderate to Premium",
+    "Services": "Stage Decoration, Event Management",
+    "Description": ""
+  },
+  {
+    "Vendor Name": "V cube events",
+    "Category": "Stage Decoration",
+    "Location": "Thrissur, Ernakulam",
+    "Budget Tier": "Moderate to Semi-Premium",
+    "Services": "Stage Decoration, Event Management",
+    "Description": ""
+  },
+  {
+    "Vendor Name": "Wedlock events",
+    "Category": "Stage Decoration",
+    "Location": "Thrissur, Ernakulam",
+    "Budget Tier": "Budget to Semi-Premium",
+    "Services": "Stage Decoration, Event Management",
+    "Description": ""
+  },
+  {
+    "Vendor Name": "Macaw",
+    "Category": "Stage Decoration",
+    "Location": "Thrissur, Ernakulam",
+    "Budget Tier": "Moderate",
+    "Services": "Stage Decoration, Event Management",
+    "Description": ""
+  },
+  {
+    "Vendor Name": "Zam zam events",
+    "Category": "Stage Decoration",
+    "Location": "Thrissur, Ernakulam",
+    "Budget Tier": "Budget to Moderate",
+    "Services": "Stage Decoration, Event Management",
+    "Description": ""
+  },
+  {
+    "Vendor Name": "Butterfly events",
+    "Category": "Stage Decoration",
+    "Location": "Thrissur, Ernakulam",
+    "Budget Tier": "Budget to Semi-Premium",
+    "Services": "Stage Decoration, Event Management",
+    "Description": ""
+  },
+  {
+    "Vendor Name": "Dina events",
+    "Category": "Stage Decoration",
+    "Location": "Kollam",
+    "Budget Tier": "Budget to Semi-Premium",
+    "Services": "Stage Decoration, Event Management",
+    "Description": ""
   }
 ]
