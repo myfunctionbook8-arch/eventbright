@@ -76,6 +76,37 @@
         <div class="input-with-icon"><span>₹</span><input type="number" bind:value={budgetRanges.premium.max} placeholder="Max (Leave empty for +)" /></div>
       </div>
     </div>
+
+    <div class="form-group" style="border-top: 1px solid var(--card-border); padding-top: 2rem; margin-top: 2rem;">
+      <h2 style="font-size: 1.2rem; margin-bottom: 0.5rem; color: var(--text-primary);">Infrastructure & Usage Limits</h2>
+      <p class="help" style="margin-bottom: 1.5rem;">
+        Your platform uses Appwrite Cloud's Free Starter Plan. The free tier <strong>does not expire</strong>, but it has monthly operational limits. Monitor live usage via your <a href="https://cloud.appwrite.io" target="_blank" style="color: var(--accent-gold); text-decoration: none; border-bottom: 1px solid var(--accent-gold);">Appwrite Console</a>.
+      </p>
+
+      <div class="usage-grid">
+        <div class="usage-card">
+          <div class="usage-label">Bandwidth</div>
+          <div class="usage-value">Limit: 2 GB / month</div>
+          <div class="usage-bar"><div class="fill" style="width: 2%"></div></div>
+        </div>
+        <div class="usage-card">
+          <div class="usage-label">Storage</div>
+          <div class="usage-value">Limit: 2 GB</div>
+          <div class="usage-bar"><div class="fill" style="width: 5%"></div></div>
+        </div>
+        <div class="usage-card">
+          <div class="usage-label">Monthly Active Users</div>
+          <div class="usage-value">Limit: 50,000</div>
+          <div class="usage-bar"><div class="fill" style="width: 1%"></div></div>
+        </div>
+        <div class="usage-card">
+          <div class="usage-label">Executions</div>
+          <div class="usage-value">Limit: 750,000</div>
+          <div class="usage-bar"><div class="fill" style="width: 1%"></div></div>
+        </div>
+      </div>
+    </div>
+    
     <button class="btn-primary" onclick={save} disabled={isSaving}>
       {isSaving ? 'Saving...' : 'Save Settings'}
     </button>
@@ -155,12 +186,54 @@
     cursor: pointer; 
     font-weight: bold; 
     text-transform: uppercase;
-    letter-spacing: 1px;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 15px var(--accent-glow);
   }
-  .btn-primary:hover {
-    background: var(--accent-gold-hover);
+  .btn-primary:hover:not(:disabled) {
     transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+  }
+  .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
+
+  /* Usage Grid */
+  .usage-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .usage-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    padding: 1rem;
+  }
+  .usage-label {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.25rem;
+  }
+  .usage-value {
+    color: var(--text-primary);
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+    font-size: 1.1rem;
+  }
+  .usage-bar {
+    width: 100%;
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .usage-bar .fill {
+    height: 100%;
+    background: var(--accent-gold);
+    border-radius: 3px;
+  }
+
+  @media (max-width: 768px) {
+    .usage-grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
