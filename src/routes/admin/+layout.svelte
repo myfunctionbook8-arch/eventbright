@@ -69,8 +69,9 @@
     <aside class="sidebar">
       <div class="logo">Admin</div>
       <nav>
+        <a href="/admin">Dashboard</a>
         <a href="/admin/vendors">Vendors</a>
-        <a href="/admin/packages">Packages</a>
+        <a href="/admin/packages">Instant Packages</a>
         <a href="/admin/consultations">Consultations</a>
         <a href="/admin/inquiries">Inquiries</a>
         <a href="/admin/settings">Settings</a>
