@@ -7,7 +7,13 @@
   const COLLECTION_ID = 'Settings';
 
   let phoneNumber = $state('');
-  let budgetRanges = $state({ budget: {min:'',max:''}, moderate: {min:'',max:''}, premium: {min:'',max:''} });
+  let budgetRanges = $state({
+    budget: {min:'',max:''},
+    standard: {min:'',max:''},
+    semiPremium: {min:'',max:''},
+    premium: {min:'',max:''},
+    luxury: {min:'',max:''}
+  });
   let isSaving = $state(false);
   let docId = $state('main_settings');
 
@@ -16,9 +22,15 @@
       const doc = await databases.getDocument(DATABASE_ID, COLLECTION_ID, docId);
       phoneNumber = doc.phoneNumber;
       let parsed = JSON.parse(doc.budgetRange || '{}');
-      if (typeof parsed.budget === 'string') {
-        // Migration from old string format
-        budgetRanges = { budget: {min:'',max:''}, moderate: {min:'',max:''}, premium: {min:'',max:''} };
+      if (typeof parsed.budget === 'string' || !parsed.standard) {
+        // Migration from old formats
+        budgetRanges = {
+          budget: {min: '0', max: '30000'},
+          standard: {min: '30000', max: '100000'},
+          semiPremium: {min: '100000', max: '300000'},
+          premium: {min: '300000', max: '1000000'},
+          luxury: {min: '1000000', max: ''}
+        };
       } else if (parsed.budget) {
         budgetRanges = parsed;
       }
@@ -55,25 +67,39 @@
       <label>AI Planner: Estimated Cost Ranges</label>
       <p class="help" style="margin-bottom: 1.5rem;">These values replace the calculated numbers in the AI Planner.</p>
       
-      <label>Budget Range</label>
+      <label>Budget Category</label>
       <div class="range-inputs">
         <div class="input-with-icon"><span>₹</span><input type="number" bind:value={budgetRanges.budget.min} placeholder="Min" /></div>
         <span class="sep">-</span>
         <div class="input-with-icon"><span>₹</span><input type="number" bind:value={budgetRanges.budget.max} placeholder="Max" /></div>
       </div>
 
-      <label>Moderate Range</label>
+      <label>Standard Category</label>
       <div class="range-inputs">
-        <div class="input-with-icon"><span>₹</span><input type="number" bind:value={budgetRanges.moderate.min} placeholder="Min" /></div>
+        <div class="input-with-icon"><span>₹</span><input type="number" bind:value={budgetRanges.standard.min} placeholder="Min" /></div>
         <span class="sep">-</span>
-        <div class="input-with-icon"><span>₹</span><input type="number" bind:value={budgetRanges.moderate.max} placeholder="Max" /></div>
+        <div class="input-with-icon"><span>₹</span><input type="number" bind:value={budgetRanges.standard.max} placeholder="Max" /></div>
       </div>
 
-      <label>Premium / Luxury Range</label>
+      <label>Semi-Premium Category</label>
+      <div class="range-inputs">
+        <div class="input-with-icon"><span>₹</span><input type="number" bind:value={budgetRanges.semiPremium.min} placeholder="Min" /></div>
+        <span class="sep">-</span>
+        <div class="input-with-icon"><span>₹</span><input type="number" bind:value={budgetRanges.semiPremium.max} placeholder="Max" /></div>
+      </div>
+
+      <label>Premium Category</label>
       <div class="range-inputs">
         <div class="input-with-icon"><span>₹</span><input type="number" bind:value={budgetRanges.premium.min} placeholder="Min" /></div>
         <span class="sep">-</span>
-        <div class="input-with-icon"><span>₹</span><input type="number" bind:value={budgetRanges.premium.max} placeholder="Max (Leave empty for +)" /></div>
+        <div class="input-with-icon"><span>₹</span><input type="number" bind:value={budgetRanges.premium.max} placeholder="Max" /></div>
+      </div>
+
+      <label>Luxury Category</label>
+      <div class="range-inputs">
+        <div class="input-with-icon"><span>₹</span><input type="number" bind:value={budgetRanges.luxury.min} placeholder="Min" /></div>
+        <span class="sep">-</span>
+        <div class="input-with-icon"><span>₹</span><input type="number" bind:value={budgetRanges.luxury.max} placeholder="Max (Leave empty for +)" /></div>
       </div>
     </div>
 

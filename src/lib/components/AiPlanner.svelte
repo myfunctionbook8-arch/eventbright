@@ -21,9 +21,13 @@
   let selectedCity = $state('');
   let selectedTradition = $state('');
   let selectedDiet = $state('');
-  let estimatedCost = $state('');
-  let budgetError = $state('');
-  let settingsBudgetRanges = $state({ budget: {min:55250,max:75300}, moderate: {min:75300,max:125500}, premium: {min:125500,max:Infinity} });
+  let settingsBudgetRanges = $state({
+    budget: {min:0,max:30000},
+    standard: {min:30000,max:100000},
+    semiPremium: {min:100000,max:300000},
+    premium: {min:300000,max:1000000},
+    luxury: {min:1000000,max:Infinity}
+  });
   let matchedVendors = $state<any[]>([]);
   let recommendedVendors = $state<any[]>([]);
   let activeFilter = $state('Recommended');
@@ -66,6 +70,15 @@
     }
   }
 
+  function formatRange(min: any, max: any) {
+    const minVal = Number(min);
+    const maxVal = Number(max);
+    if (!minVal && maxVal) return `Up to ₹${maxVal.toLocaleString('en-IN')}`;
+    if (minVal && (!maxVal || maxVal === Infinity)) return `Above ₹${minVal.toLocaleString('en-IN')}`;
+    if (minVal && maxVal) return `₹${minVal.toLocaleString('en-IN')} - ₹${maxVal.toLocaleString('en-IN')}`;
+    return '';
+  }
+
   function resolvePrice(priceStr: string, tier: string) {
     if (!priceStr) return '';
     try {
@@ -82,33 +95,6 @@
       return priceStr;
     }
   }
-
-  $effect(() => {
-    if (selectedBudgetTier && estimatedCost) {
-       const userBudget = parseInt(estimatedCost.toString().replace(/[^0-9]/g, ''), 10);
-       if (!isNaN(userBudget) && userBudget > 0) {
-         let rangeObj = { min: 0, max: Infinity };
-         let lowerTier = selectedBudgetTier.toLowerCase();
-         if (lowerTier.includes('budget')) rangeObj = settingsBudgetRanges.budget;
-         else if (lowerTier.includes('moderate')) rangeObj = settingsBudgetRanges.moderate;
-         else rangeObj = settingsBudgetRanges.premium;
-
-         const min = Number(rangeObj.min) || 0;
-         const max = Number(rangeObj.max) || Infinity;
-         if (userBudget < min) {
-           budgetError = `Budget too low for this tier (Min: ₹${min.toLocaleString('en-IN')})`;
-         } else if (userBudget > max && max !== Infinity) {
-           budgetError = `Budget exceeds this tier (Max: ₹${max.toLocaleString('en-IN')})`;
-         } else {
-           budgetError = '';
-         }
-       } else {
-         budgetError = '';
-       }
-    } else {
-       budgetError = '';
-    }
-  });
 
   $effect(() => {
     // React to layout changes
@@ -191,10 +177,10 @@
   let basePrice = $derived.by(() => {
     switch (selectedBudgetTier) {
       case 'budget': return 25000;
-      case 'moderate': return 100000;
-      case 'semi-premium': return 300000;
-      case 'premium': return 1000000;
-      case 'luxury': return 2000000;
+      case 'standard': return 50000;
+      case 'semi-premium': return 150000;
+      case 'premium': return 400000;
+      case 'luxury': return 1000000;
       case 'intimate': return 150000;
       default: return 0;
     }
@@ -231,7 +217,15 @@
       if (selectedBudgetTier) {
          let tierStr = selectedBudgetTier.replace('-', '').toLowerCase();
          let vendorTier = (v['Budget Tier'] || '').replace('-', '').toLowerCase();
-         matchBudget = vendorTier.includes(tierStr);
+         
+         // Vendor data might still use "moderate", map it to "standard"
+         if (tierStr === 'standard' && vendorTier.includes('moderate')) matchBudget = true;
+         // Vendors marked as "premium" apply to semi-premium, premium, luxury
+         else if (['semipremium', 'premium', 'luxury'].includes(tierStr)) {
+            matchBudget = vendorTier.includes('premium') || vendorTier.includes('luxury') || vendorTier.includes('semipremium');
+         } else {
+            matchBudget = vendorTier.includes(tierStr);
+         }
       }
       
       let matchTradition = true;
@@ -263,17 +257,41 @@
     let stage = shuffle(validVendors.filter(v => v.Category === 'Stage Decoration'));
     let photo = shuffle(validVendors.filter(v => v.Category === 'Photography'));
 
-    recommendedVendors = [
-      catering[0],
-      stage[0],
-      photo[0]
-    ].filter(Boolean).map(v => ({ ...v, revealed: false, contacting: false }));
+    // Apply Fisher-Yates shuffle to randomize the selected vendors of the same price/tier
+    validVendors = shuffle(validVendors);
 
-    selectedVendors = {};
-    recommendedVendors.forEach(v => {
-      selectedVendors[v.Category] = v;
+    // Group vendors by category for processing
+    const categoryMap: Record<string, any[]> = {};
+    validVendors.forEach(v => {
+      if (!categoryMap[v.Category]) categoryMap[v.Category] = [];
+      categoryMap[v.Category].push(v);
     });
 
+    // Select one representative per category for the detailed breakdown
+    const targetCategories = ['Photography', 'Catering', 'Stage Decoration', 'Makeup'];
+    if (selectedBudgetTier) {
+       const tierClean = selectedBudgetTier.replace('-', '').toLowerCase();
+       if (['semipremium', 'premium', 'luxury'].includes(tierClean)) {
+          targetCategories.push('Fusion / DJ');
+          if (tierClean === 'luxury' || tierClean === 'premium') {
+             targetCategories.push('Floral Sculptures');
+          }
+       }
+    }
+
+    const selectedArr = [];
+    selectedVendors = {};
+    targetCategories.forEach(cat => {
+      if (categoryMap[cat] && categoryMap[cat].length > 0) {
+        let v = categoryMap[cat][0];
+        const vCopy = { ...v, revealed: false, contacting: false };
+        selectedArr.push(vCopy);
+        selectedVendors[vCopy.Category] = vCopy;
+      }
+    });
+
+    recommendedVendors = selectedArr;
+    
     showConsultationForm = false;
     consultationSubmitted = false;
     leadDetails = { name: '', phone: '', email: '', address: '', requirements: '' };
@@ -352,11 +370,11 @@
           <label>BUDGET OPTIONS</label>
           <select bind:value={selectedBudgetTier}>
             <option value="">Select Option</option>
-            <option value="budget">Budget</option>
-            <option value="moderate">Moderate</option>
-            <option value="semi-premium">Semi Premium</option>
-            <option value="premium">Premium</option>
-            <option value="luxury">Luxury</option>
+            <option value="budget">Budget ({formatRange(settingsBudgetRanges.budget.min, settingsBudgetRanges.budget.max)})</option>
+            <option value="standard">Standard ({formatRange(settingsBudgetRanges.standard.min, settingsBudgetRanges.standard.max)})</option>
+            <option value="semi-premium">Semi Premium ({formatRange(settingsBudgetRanges.semiPremium.min, settingsBudgetRanges.semiPremium.max)})</option>
+            <option value="premium">Premium ({formatRange(settingsBudgetRanges.premium.min, settingsBudgetRanges.premium.max)})</option>
+            <option value="luxury">Luxury ({formatRange(settingsBudgetRanges.luxury.min, settingsBudgetRanges.luxury.max)})</option>
             <option value="intimate">Intimate Wedding</option>
           </select>
         </div>
@@ -387,7 +405,7 @@
         <div class="input-group">
           <label>DIETARY PREFERENCE</label>
           <select bind:value={selectedDiet}>
-            <option value="">Any</option>
+            <option value="">Select Option</option>
             <option value="veg">Vegetarian</option>
             <option value="non-veg">Non-Vegetarian</option>
             <option value="both">Veg & Non-Veg</option>
@@ -396,13 +414,6 @@
         <div class="input-group">
           <label>GUEST COUNT</label>
           <input type="text" value="150" />
-        </div>
-        <div class="input-group" style="position: relative;">
-          <label>ESTIMATED VENDOR COSTS</label>
-          <input type="text" bind:value={estimatedCost} placeholder="Enter your budget (e.g. ₹75,000)" style={budgetError ? 'border-color: #e74c3c;' : ''} />
-          {#if budgetError}
-            <span style="color: #e74c3c; font-size: 0.75rem; position: absolute; bottom: -18px; left: 0; font-weight: bold;">{budgetError}</span>
-          {/if}
         </div>
       </div>
 

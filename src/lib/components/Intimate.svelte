@@ -2,6 +2,38 @@
   import { onMount } from 'svelte';
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
+  import { toast } from '$lib/stores/toast';
+  import { databases } from '$lib/appwrite';
+  import { ID } from 'appwrite';
+
+  let isSubmitting = $state(false);
+  let formName = $state('');
+  let formEmail = $state('');
+  let formPhone = $state('');
+  let formLocation = $state('');
+  let formDate = $state('');
+
+  async function submitIntimateConsultation() {
+    if (!formName || !formEmail) {
+      toast.show('Please fill required fields.', 'error');
+      return;
+    }
+    isSubmitting = true;
+    try {
+      await databases.createDocument('6a28694e0011040384f9', 'Contacts', ID.unique(), {
+        name: formName,
+        email: formEmail,
+        phone: formPhone,
+        message: `Intimate Wedding Consultation\nLocation: ${formLocation}\nTarget Date: ${formDate}`
+      });
+      toast.show('Consultation request submitted!', 'success');
+      formName = ''; formEmail = ''; formPhone = ''; formLocation = ''; formDate = '';
+    } catch (e) {
+      console.error(e);
+      toast.show('Failed to submit request.', 'error');
+    }
+    isSubmitting = false;
+  }
 
   onMount(() => {
     if (typeof window !== 'undefined') {
@@ -40,7 +72,7 @@
       <span class="eyebrow">EXCLUSIVE TO EVENTBRIGHT</span>
       <h2>Intimate<br/>Weddings.</h2>
       <p>A curated, deeply personal celebration designed for your closest inner circle. Fully managed. Impeccably executed.</p>
-      <button class="btn-primary" onclick={() => document.getElementById('ai-planner')?.scrollIntoView({behavior: 'smooth'})}>START YOUR JOURNEY</button>
+      <button class="btn-primary" onclick={() => document.getElementById('intimate-form')?.scrollIntoView({behavior: 'smooth'})}>REQUEST CONSULTATION</button>
     </div>
   </div>
 
@@ -55,6 +87,42 @@
     </div>
   </div>
 </div>
+
+  <div class="intimate-form-container" id="intimate-form">
+    <div class="intimate-form-content">
+      <h2>Intimate Wedding Consultation</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 2rem;">Let our elite in-house team craft your bespoke celebration.</p>
+      
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" bind:value={formName} placeholder="Jane Doe" />
+        </div>
+        <div class="form-group">
+          <label>Email Address *</label>
+          <input type="email" bind:value={formEmail} placeholder="jane@example.com" />
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="text" bind:value={formPhone} placeholder="+1 ..." />
+        </div>
+        <div class="form-group">
+          <label>Target Location/City</label>
+          <input type="text" bind:value={formLocation} placeholder="e.g. Udaipur, Lake Como" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Approximate Wedding Date</label>
+        <input type="text" bind:value={formDate} placeholder="e.g. Winter 2026" />
+      </div>
+      
+      <button class="btn-primary" style="width: 100%; margin-top: 1rem;" onclick={submitIntimateConsultation} disabled={isSubmitting}>
+        {isSubmitting ? 'SUBMITTING...' : 'REQUEST CONSULTATION'}
+      </button>
+    </div>
+  </div>
 
 <style>
   .intimate-section {
@@ -167,6 +235,63 @@
       padding-left: 0;
     }
     .intimate-detail-card {
+      padding: 2rem;
+    }
+  }
+
+  /* Permanent Form */
+  .intimate-form-container {
+    max-width: 1400px;
+    margin: 4rem auto 0;
+    padding: 0 5%;
+  }
+  .intimate-form-content {
+    background: var(--card-bg);
+    border: 1px solid var(--accent-gold);
+    padding: 4rem;
+    border-radius: 4px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .intimate-form-content h2 {
+    font-size: 2.2rem;
+    margin-bottom: 0.5rem;
+    font-style: italic;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+  .form-group { margin-bottom: 1.5rem; }
+  .form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+  .form-group input {
+    width: 100%;
+    padding: 1rem;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+  }
+  .form-group input:focus {
+    outline: none;
+    border-color: var(--accent-gold);
+  }
+
+  @media (max-width: 768px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .intimate-form-content {
       padding: 2rem;
     }
   }
