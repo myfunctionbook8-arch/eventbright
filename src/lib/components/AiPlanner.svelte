@@ -10,7 +10,7 @@
   import { toast } from '$lib/stores/toast';
 
   const DATABASE_ID = '6a28694e0011040384f9'; 
-  const COLLECTION_ID = '6a286a170006c726ee39';
+  const COLLECTION_ID = '6a2972fe00315904ddee';
   let vendorsData = $state(localVendorsData);
 
   let formCard: HTMLElement;
@@ -21,6 +21,8 @@
   let selectedCity = $state('');
   let selectedTradition = $state('');
   let selectedDiet = $state('');
+  let selectedDate = $state('');
+  let guestCount = $state(150);
   let settingsBudgetRanges = $state({
     budget: {min:0,max:30000},
     standard: {min:30000,max:100000},
@@ -47,6 +49,25 @@
     }, 100);
   }
 
+  function getNumericPrice(vendor: any) {
+    if (!vendor) return 0;
+    const resolvedStr = resolvePrice(vendor.Price, selectedBudgetTier);
+    if (!resolvedStr) return 0;
+    
+    const num = parseInt(resolvedStr.replace(/\D/g, ''));
+    if (isNaN(num)) return 0;
+    
+    if (vendor.Category === 'Catering' && resolvedStr.includes('/plate')) {
+       return num * (guestCount || 0);
+    }
+    return num;
+  }
+
+  let cateringCost = $derived(getNumericPrice(selectedVendors['Catering']));
+  let photographyCost = $derived(getNumericPrice(selectedVendors['Photography']));
+  let decorationCost = $derived(getNumericPrice(selectedVendors['Stage Decoration']));
+  let totalCost = $derived(cateringCost + photographyCost + decorationCost);
+
   import { ID } from 'appwrite';
 
   async function submitConsultation() {
@@ -56,7 +77,7 @@
         phone: leadDetails.phone,
         email: leadDetails.email,
         address: leadDetails.address,
-        requirements: leadDetails.requirements,
+        requirements: `Total Estimated Starting Budget: ₹${totalCost.toLocaleString('en-IN')} (Guest Count: ${guestCount})\nCatering Est: ₹${cateringCost.toLocaleString('en-IN')}\nPhotography Est: ₹${photographyCost.toLocaleString('en-IN')}\nDecoration Est: ₹${decorationCost.toLocaleString('en-IN')}\nEvent Date: ${selectedDate || 'Not specified'}\n\n` + leadDetails.requirements,
         selectedVendors: JSON.stringify(selectedVendors).substring(0, 4999),
         budgetTier: selectedBudgetTier,
         city: selectedCity,
@@ -84,15 +105,20 @@
     try {
       if (priceStr.includes('{')) {
         const pObj = JSON.parse(priceStr);
-        if (!tier) return pObj.budget || pObj.moderate || pObj.premium || '';
-        const lowerTier = tier.toLowerCase();
-        if (lowerTier.includes('budget')) return pObj.budget || pObj.moderate || pObj.premium || '';
-        if (lowerTier.includes('moderate')) return pObj.moderate || pObj.premium || pObj.budget || '';
-        return pObj.premium || pObj.moderate || pObj.budget || '';
+        if (!tier) return (Object.values(pObj)[0] as string) || '';
+        let tierClean = tier.replace('-', '').toLowerCase();
+        
+        if (pObj[tierClean]) return pObj[tierClean] || '';
+        if (tierClean === 'standard' && pObj['budget']) return pObj['budget'] || '';
+        if (tierClean === 'semipremium' && pObj['standard']) return pObj['standard'] || '';
+        if (tierClean === 'premium' && pObj['semipremium']) return pObj['semipremium'] || '';
+        if (tierClean === 'luxury' && pObj['premium']) return pObj['premium'] || '';
+        
+        return (Object.values(pObj)[0] as string) || '';
       }
-      return priceStr;
+      return priceStr || '';
     } catch(e) {
-      return priceStr;
+      return priceStr || '';
     }
   }
 
@@ -129,15 +155,12 @@
   let uniqueCities = $derived([...new Set(allLocations)].sort());
 
   let essentialServices = [
-    { name: 'Photography', basePackage: ['budget', 'moderate', 'semi-premium', 'premium', 'luxury'], price: 15000 },
-    { name: 'Catering', basePackage: ['budget', 'moderate', 'semi-premium', 'premium', 'luxury'], price: 25000 },
-    { name: 'Stage Decoration', basePackage: ['budget', 'moderate', 'semi-premium', 'premium', 'luxury'], price: 20000 },
-    { name: 'Makeup', basePackage: ['moderate', 'semi-premium', 'premium', 'luxury'], price: 10000 },
+    { name: 'Photography', basePackage: ['budget', 'standard', 'semi-premium', 'premium', 'luxury'], price: 15000 },
+    { name: 'Catering', basePackage: ['budget', 'standard', 'semi-premium', 'premium', 'luxury'], price: 25000 },
+    { name: 'Stage Decoration', basePackage: ['budget', 'standard', 'semi-premium', 'premium', 'luxury'], price: 20000 },
+    { name: 'Makeup', basePackage: ['standard', 'semi-premium', 'premium', 'luxury'], price: 10000 },
     { name: 'Fusion / DJ', basePackage: ['semi-premium', 'premium', 'luxury'], price: 12000 },
-    { name: 'Mixology', basePackage: ['semi-premium', 'premium', 'luxury'], price: 15000 },
-    { name: 'Floral Sculptures', basePackage: ['premium', 'luxury'], price: 30000 },
-    { name: 'Aerial Performance', basePackage: ['premium', 'luxury'], price: 50000 },
-    { name: 'Private Jet Logistics', basePackage: ['luxury'], price: 150000 },
+    { name: 'Car Rental', basePackage: ['semi-premium', 'premium', 'luxury'], price: 15000 }
   ];
 
   let addedServices = $state<string[]>([]);
@@ -218,13 +241,14 @@
          let tierStr = selectedBudgetTier.replace('-', '').toLowerCase();
          let vendorTier = (v['Budget Tier'] || '').replace('-', '').toLowerCase();
          
-         // Vendor data might still use "moderate", map it to "standard"
-         if (tierStr === 'standard' && vendorTier.includes('moderate')) matchBudget = true;
-         // Vendors marked as "premium" apply to semi-premium, premium, luxury
-         else if (['semipremium', 'premium', 'luxury'].includes(tierStr)) {
+         if (tierStr === 'budget') {
+            matchBudget = vendorTier.includes('budget');
+         } else if (tierStr === 'standard') {
+            matchBudget = vendorTier.includes('standard') || vendorTier.includes('moderate') || vendorTier.includes('budgettosemipremium') || vendorTier.includes('budgettopremium');
+         } else if (tierStr === 'semipremium') {
+            matchBudget = vendorTier.includes('semipremium') || vendorTier.includes('premium') || vendorTier.includes('luxury') || vendorTier.includes('moderatetopremium');
+         } else if (['premium', 'luxury'].includes(tierStr)) {
             matchBudget = vendorTier.includes('premium') || vendorTier.includes('luxury') || vendorTier.includes('semipremium');
-         } else {
-            matchBudget = vendorTier.includes(tierStr);
          }
       }
       
@@ -253,10 +277,6 @@
       return array;
     };
     
-    let catering = shuffle(validVendors.filter(v => v.Category === 'Catering'));
-    let stage = shuffle(validVendors.filter(v => v.Category === 'Stage Decoration'));
-    let photo = shuffle(validVendors.filter(v => v.Category === 'Photography'));
-
     // Apply Fisher-Yates shuffle to randomize the selected vendors of the same price/tier
     validVendors = shuffle(validVendors);
 
@@ -273,20 +293,41 @@
        const tierClean = selectedBudgetTier.replace('-', '').toLowerCase();
        if (['semipremium', 'premium', 'luxury'].includes(tierClean)) {
           targetCategories.push('Fusion / DJ');
-          if (tierClean === 'luxury' || tierClean === 'premium') {
-             targetCategories.push('Floral Sculptures');
-          }
+          targetCategories.push('Car Rental');
        }
     }
 
     const selectedArr = [];
     selectedVendors = {};
     targetCategories.forEach(cat => {
-      if (categoryMap[cat] && categoryMap[cat].length > 0) {
-        let v = categoryMap[cat][0];
+      let options = categoryMap[cat] || [];
+      
+      if (options.length === 0) {
+         options = vendorsData.filter(v => v.Category === cat && (selectedCity === '' || (v.Location || '').toLowerCase().includes(selectedCity.toLowerCase())));
+      }
+      if (options.length === 0) {
+         options = vendorsData.filter(v => v.Category === cat);
+      }
+
+      if (options.length > 0) {
+        options = shuffle([...options]);
+        
+        const tierClean = selectedBudgetTier ? selectedBudgetTier.replace('-', '').toLowerCase() : '';
+        if (tierClean === 'premium' || tierClean === 'luxury' || tierClean === 'semipremium') {
+           options.sort((a, b) => {
+              const pA = getNumericPrice(a);
+              const pB = getNumericPrice(b);
+              return pB - pA;
+           });
+        }
+        let v = options[0];
         const vCopy = { ...v, revealed: false, contacting: false };
         selectedArr.push(vCopy);
         selectedVendors[vCopy.Category] = vCopy;
+        
+        if (!validVendors.find(val => val['Vendor Name'] === v['Vendor Name'])) {
+           validVendors.push(v);
+        }
       }
     });
 
@@ -413,7 +454,11 @@
         </div>
         <div class="input-group">
           <label>GUEST COUNT</label>
-          <input type="text" value="150" />
+          <input type="number" bind:value={guestCount} style="color: var(--text-primary); background: rgba(255,255,255,0.05); color-scheme: dark; border: 1px solid var(--card-border); border-radius: 4px; padding: 1rem; width: 100%;" />
+        </div>
+        <div class="input-group">
+          <label>EVENT DATE</label>
+          <input type="date" bind:value={selectedDate} style="color: var(--text-primary); background: rgba(255,255,255,0.05); color-scheme: dark;" />
         </div>
       </div>
 
@@ -467,6 +512,7 @@
   {#if showResults}
     {#snippet vendorCard(vendor)}
       {@const isSelected = selectedVendors[vendor.Category]?.['Vendor Name'] === vendor['Vendor Name']}
+      {@const vendorPrice = resolvePrice(vendor.Price, selectedBudgetTier) || ''}
       <div class="vendor-result-card white-gold-theme {isSelected ? 'selected-card' : ''}">
         <div class="vrc-top-bar">
           <div class="vrc-category">
@@ -494,11 +540,6 @@
               <span class="vrc-stars">★★★★★</span>
               <span class="vrc-events">52 events done</span>
             </div>
-            {#if vendor.Price && resolvePrice(vendor.Price, selectedBudgetTier)}
-              <div class="vrc-price" style="margin-top: 0.5rem; font-weight: bold; color: var(--accent-gold); font-size: 0.9rem;">
-                {resolvePrice(vendor.Price, selectedBudgetTier)}
-              </div>
-            {/if}
           </div>
         </div>
 
@@ -511,6 +552,25 @@
              <span class="vrc-tag">Premium</span>
              <span class="vrc-tag">Verified</span>
           {/if}
+        </div>
+        
+        <div class="vrc-price-display" style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--card-border);">
+           <div style="font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px;">Starting Price</div>
+           <div style="font-size: 1.2rem; color: var(--accent-gold); font-weight: bold;">
+             {#if vendorPrice}
+                {vendorPrice}
+             {:else}
+                Price on Request
+             {/if}
+           </div>
+           
+           {#if vendor.Category === 'Catering' && vendorPrice.includes('/plate') && guestCount > 0}
+             {@const platePrice = parseInt(vendorPrice.replace(/\D/g, ''))}
+             <div style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--text-secondary);">
+                <span style="opacity: 0.7;">Est. for {guestCount} guests:</span> 
+                <strong style="color: #fff;">₹{(platePrice * guestCount).toLocaleString('en-IN')}</strong>
+             </div>
+           {/if}
         </div>
         
         <div class="vrc-booking-actions" style="margin-top: 1rem;">
@@ -551,6 +611,35 @@
           {/each}
         </div>
       {/if}
+
+      <div class="cost-breakdown-container">
+        <div class="cost-breakdown-card">
+          <div class="cbd-header">
+            <h3>Estimated Wedding Cost</h3>
+            <p>Starting baseline calculated from your currently selected vendors</p>
+          </div>
+          
+          <div class="cbd-body">
+            <div class="cbd-row">
+              <span class="cbd-label">🍽 Catering <small>(Est. {guestCount} guests)</small></span>
+              <span class="cbd-value">₹{cateringCost.toLocaleString('en-IN')}</span>
+            </div>
+            <div class="cbd-row">
+              <span class="cbd-label">📸 Photography</span>
+              <span class="cbd-value">₹{photographyCost.toLocaleString('en-IN')}</span>
+            </div>
+            <div class="cbd-row">
+              <span class="cbd-label">✨ Event Management & Decoration</span>
+              <span class="cbd-value">₹{decorationCost.toLocaleString('en-IN')}</span>
+            </div>
+          </div>
+          
+          <div class="cbd-footer">
+            <span class="cbd-total-label">Total Estimated Starting Budget</span>
+            <span class="cbd-total-value">₹{totalCost.toLocaleString('en-IN')}</span>
+          </div>
+        </div>
+      </div>
 
       <div style="text-align: center; margin-top: 3rem; margin-bottom: 2rem;">
         <button on:click={goToConsultation} class="btn-primary" style="padding: 1rem 3rem; font-size: 1.1rem; cursor: pointer;">Continue with Selected Vendors</button>
@@ -1143,13 +1232,97 @@
     font-family: var(--font-sans);
     letter-spacing: 1px;
     text-transform: uppercase;
-    font-size: 0.8rem;
+    font-size: 0.9rem;
     font-weight: bold;
+    letter-spacing: 1px;
   }
   .btn-outline:hover {
     background: var(--accent-gold, #d4af37);
     color: #000;
   }
+
+  /* Cost Breakdown Styles */
+  .cost-breakdown-container {
+    display: flex;
+    justify-content: center;
+    margin: 4rem auto;
+    padding: 0 5%;
+  }
+  .cost-breakdown-card {
+    background: rgba(20, 20, 20, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 650px;
+    padding: 3rem;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .cbd-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+  .cbd-header h3 {
+    color: var(--accent-gold);
+    font-size: 1.5rem;
+    font-weight: 600;
+    font-style: normal;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .cbd-header p {
+    color: #a0a0a0;
+    font-size: 0.95rem;
+    margin-bottom: 0;
+  }
+  .cbd-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .cbd-row:last-child {
+    border-bottom: none;
+  }
+  .cbd-label {
+    color: #e0e0e0;
+    font-size: 1.1rem;
+  }
+  .cbd-label small {
+    color: #888;
+    font-size: 0.85rem;
+    margin-left: 0.75rem;
+    font-style: italic;
+  }
+  .cbd-value {
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 500;
+  }
+  .cbd-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 2px solid rgba(212, 175, 55, 0.5);
+  }
+  .cbd-total-label {
+    color: var(--accent-gold);
+    font-size: 1.1rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+  .cbd-total-value {
+    color: var(--accent-gold);
+    font-size: 2.2rem;
+    font-weight: bold;
+  }
+
+
   .results-summary {
     color: var(--text-secondary);
     font-size: 1.1rem;

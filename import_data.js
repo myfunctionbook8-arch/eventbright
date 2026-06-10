@@ -36,6 +36,7 @@ async function run() {
         await databases.createStringAttribute(dbId, collection.$id, 'category', 255, true);
         await databases.createStringAttribute(dbId, collection.$id, 'location', 255, true);
         await databases.createStringAttribute(dbId, collection.$id, 'budgetTier', 255, true);
+        await databases.createStringAttribute(dbId, collection.$id, 'price', 1000, false);
         await databases.createStringAttribute(dbId, collection.$id, 'services', 500, true);
         await databases.createStringAttribute(dbId, collection.$id, 'description', 2000, false);
         
@@ -66,6 +67,7 @@ async function run() {
                         category: vendor['Category'] || '',
                         location: vendor['Location'] || '',
                         budgetTier: vendor['Budget Tier'] || '',
+                        price: vendor['Price'] || '',
                         services: vendor['Services'] || '',
                         description: vendor['Description'] || ''
                     }
@@ -90,10 +92,10 @@ async function run() {
         aiPlanner = aiPlanner.replace(/const COLLECTION_ID = '[^']+';/, `const COLLECTION_ID = '${collection.$id}';`);
         fs.writeFileSync('./src/lib/components/AiPlanner.svelte', aiPlanner);
 
-        let dashboard = fs.readFileSync('./src/routes/dashboard/+page.svelte', 'utf-8');
+        let dashboard = fs.readFileSync('./src/routes/admin/vendors/+page.svelte', 'utf-8');
         dashboard = dashboard.replace(/const DATABASE_ID = '[^']+';/, `const DATABASE_ID = '${dbId}';`);
         dashboard = dashboard.replace(/const COLLECTION_ID = '[^']+';/, `const COLLECTION_ID = '${collection.$id}';`);
-        fs.writeFileSync('./src/routes/dashboard/+page.svelte', dashboard);
+        fs.writeFileSync('./src/routes/admin/vendors/+page.svelte', dashboard);
 
         console.log("Files updated successfully.");
 

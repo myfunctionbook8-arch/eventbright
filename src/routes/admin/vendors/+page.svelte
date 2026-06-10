@@ -6,7 +6,7 @@
   // IMPORTANT: You need to create a Database and a Collection in your Appwrite console.
   // Then replace these IDs with your actual Database ID and Collection ID.
   const DATABASE_ID = '6a28694e0011040384f9'; 
-  const COLLECTION_ID = '6a286a170006c726ee39';
+  const COLLECTION_ID = '6a2972fe00315904ddee';
 
   let vendors = $state<any[]>([]);
   let isLoading = $state(true);
@@ -98,8 +98,10 @@
       location: '',
       budgetTier: [],
       priceBudget: '',
-      priceModerate: '',
+      priceStandard: '',
+      priceSemiPremium: '',
       pricePremium: '',
+      priceLuxury: '',
       services: '',
       description: '',
       tradition: [],
@@ -113,7 +115,7 @@
     try {
       return JSON.parse(priceStr || '{}');
     } catch(e) {
-      return { budget: priceStr || '', moderate: '', premium: '' };
+      return { budget: priceStr || '', standard: '', semipremium: '', premium: '', luxury: '' };
     }
   }
 
@@ -127,8 +129,10 @@
       location: vendor.Location,
       budgetTier: vendor['Budget Tier'] ? vendor['Budget Tier'].split(',').map((s: string) => s.trim()) : [],
       priceBudget: pObj.budget || '',
-      priceModerate: pObj.moderate || '',
+      priceStandard: pObj.standard || '',
+      priceSemiPremium: pObj.semipremium || '',
       pricePremium: pObj.premium || '',
+      priceLuxury: pObj.luxury || '',
       services: vendor.Services,
       description: vendor.Description || '',
       tradition: vendor.tradition ? vendor.tradition.split(',').map((s: string) => s.trim()) : [],
@@ -146,7 +150,7 @@
         category: formVendor.category,
         location: formVendor.location,
         budgetTier: Array.isArray(formVendor.budgetTier) ? formVendor.budgetTier.join(', ') : formVendor.budgetTier,
-        price: JSON.stringify({ budget: formVendor.priceBudget, moderate: formVendor.priceModerate, premium: formVendor.pricePremium }),
+        price: JSON.stringify({ budget: formVendor.priceBudget, standard: formVendor.priceStandard, semipremium: formVendor.priceSemiPremium, premium: formVendor.pricePremium, luxury: formVendor.priceLuxury }),
         services: formVendor.services,
         description: formVendor.description,
         tradition: Array.isArray(formVendor.tradition) ? formVendor.tradition.join(', ') : formVendor.tradition,
@@ -297,6 +301,7 @@
           <option value="Makeup">Makeup</option>
           <option value="Fusion">Fusion</option>
           <option value="Decors">Decors</option>
+          <option value="Car Rental">Car Rental</option>
         </select>
       </div>
       <div class="form-group">
@@ -306,7 +311,7 @@
       <div class="form-group">
         <label>Budget Tier</label>
         <div class="checkbox-group">
-          {#each ['Budget', 'Moderate', 'Semi-Premium', 'Premium', 'Luxury', 'Intimate'] as tier}
+          {#each ['Budget', 'Standard', 'Semi Premium', 'Premium', 'Luxury', 'Intimate'] as tier}
             <label class="checkbox-label">
               <input type="checkbox" bind:group={formVendor.budgetTier} value={tier} />
               {tier}
@@ -343,9 +348,11 @@
       <div class="form-group">
         <label>Tier-Based Pricing (Range)</label>
         <div style="display:flex; flex-direction:column; gap:0.5rem;">
-          <input type="text" bind:value={formVendor.priceBudget} placeholder="Budget (e.g. ₹250–₹300)" />
-          <input type="text" bind:value={formVendor.priceModerate} placeholder="Moderate (e.g. ₹300–₹500)" />
-          <input type="text" bind:value={formVendor.pricePremium} placeholder="Premium/Luxury (e.g. ₹500 and above)" />
+          <input type="text" bind:value={formVendor.priceBudget} placeholder="Budget (e.g. ₹20,000 or ₹250/plate)" />
+          <input type="text" bind:value={formVendor.priceStandard} placeholder="Standard" />
+          <input type="text" bind:value={formVendor.priceSemiPremium} placeholder="Semi Premium" />
+          <input type="text" bind:value={formVendor.pricePremium} placeholder="Premium" />
+          <input type="text" bind:value={formVendor.priceLuxury} placeholder="Luxury" />
         </div>
       </div>
       <div class="form-group">
