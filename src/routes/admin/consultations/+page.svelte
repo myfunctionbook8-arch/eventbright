@@ -26,7 +26,7 @@
     }
   });
 
-  function parseVendors(jsonStr: string) {
+  function parseVendors(jsonStr: string): Record<string, any> {
     if (!jsonStr) return {};
     try {
       return JSON.parse(jsonStr);
@@ -97,7 +97,7 @@
                 <ul>
                   {#each Object.entries(lead.selectedVendorsParsed) as [category, vendor]}
                     {#if vendor}
-                      <li><strong>{category}:</strong> {vendor['Vendor Name']}</li>
+                      <li><strong>{category}:</strong> {(vendor as any)['Vendor Name']}</li>
                     {/if}
                   {/each}
                 </ul>

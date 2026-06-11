@@ -75,7 +75,7 @@
           {#if bV.decor}<li style="margin-bottom: 0.5rem; color: var(--text-secondary);"><strong style="color: var(--accent-gold);">Decor:</strong> {bV.decor}</li>{/if}
         </ul>
         <div style="display: flex; gap: 1rem; margin-top: 2rem; margin-bottom: 2.5rem;">
-          <button class="btn-outline" on:click={() => document.getElementById('ai-planner')?.scrollIntoView({behavior: 'smooth'})}>VIEW VENDORS</button>
+          <a href="/package/budget" class="btn-outline" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">VIEW MORE</a>
           <button class="btn-primary" on:click={() => document.getElementById('contact')?.scrollIntoView({behavior: 'smooth'})}>BOOK CONSULTATION</button>
         </div>
       </div>
@@ -94,7 +94,7 @@
           {#if mV.decor}<li style="margin-bottom: 0.5rem; color: var(--text-secondary);"><strong style="color: var(--accent-gold);">Decor:</strong> {mV.decor}</li>{/if}
         </ul>
         <div style="display: flex; gap: 1rem; margin-top: 2rem; margin-bottom: 2.5rem; justify-content: flex-end;">
-          <button class="btn-outline" on:click={() => document.getElementById('ai-planner')?.scrollIntoView({behavior: 'smooth'})}>VIEW VENDORS</button>
+          <a href="/package/moderate" class="btn-outline" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">VIEW MORE</a>
           <button class="btn-primary" on:click={() => document.getElementById('contact')?.scrollIntoView({behavior: 'smooth'})}>BOOK CONSULTATION</button>
         </div>
       </div>
@@ -119,7 +119,6 @@
           {#if pV.decor}<li style="margin-bottom: 0.5rem; color: var(--text-secondary);"><strong style="color: var(--accent-gold);">Decor:</strong> {pV.decor}</li>{/if}
         </ul>
         <div style="display: flex; gap: 1rem; margin-top: 2rem; margin-bottom: 2.5rem;">
-          <button class="btn-outline" on:click={() => document.getElementById('ai-planner')?.scrollIntoView({behavior: 'smooth'})}>VIEW VENDORS</button>
           <button class="btn-primary" on:click={() => document.getElementById('contact')?.scrollIntoView({behavior: 'smooth'})}>INQUIRE FOR LEGACY</button>
         </div>
       </div>

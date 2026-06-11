@@ -3,7 +3,7 @@
   import vendorsData from '$lib/vendors.json';
 
   // Find the vendor by name
-  let vendorName = $derived($page.params.name);
+  let vendorName = $derived($page.params.name || '');
   let vendor = $derived(vendorsData.find(v => v['Vendor Name'] === vendorName));
 
   const weddingImages = [
@@ -34,9 +34,9 @@
           <p class="description">{vendor.Description || 'No description available for this vendor.'}</p>
           
           <h2>Contact Information</h2>
-          <p><strong>Phone:</strong> {vendor.Phone}</p>
-          {#if vendor.Email}<p><strong>Email:</strong> {vendor.Email}</p>{/if}
-          {#if vendor.Website}<p><strong>Website:</strong> {vendor.Website}</p>{/if}
+          <p><strong>Phone:</strong> {(vendor as any).Phone}</p>
+          {#if (vendor as any).Email}<p><strong>Email:</strong> {(vendor as any).Email}</p>{/if}
+          {#if (vendor as any).Website}<p><strong>Website:</strong> {(vendor as any).Website}</p>{/if}
           
           <h2>Services Offered</h2>
           <p>{vendor.Services}</p>

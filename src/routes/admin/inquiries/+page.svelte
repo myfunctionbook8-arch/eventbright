@@ -11,11 +11,28 @@
 
   onMount(async () => {
     try {
-      const response = await databases.listDocuments(DATABASE_ID, COLLECTION_ID, [
+      const contactsRes = databases.listDocuments(DATABASE_ID, COLLECTION_ID, [
         Query.orderDesc('$createdAt'),
-        Query.limit(100)
+        Query.limit(50)
       ]);
-      inquiries = response.documents;
+      const packageRes = databases.listDocuments(DATABASE_ID, 'PackageInquiries', [
+        Query.orderDesc('$createdAt'),
+        Query.limit(50)
+      ]).catch(() => ({ documents: [] })); // fallback if collection not ready
+
+      const [contactsData, packageData] = await Promise.all([contactsRes, packageRes]);
+
+      let allInqs = [
+        ...contactsData.documents.map(d => ({...d, inqType: 'General'})),
+        ...packageData.documents.map(d => ({
+          ...d, 
+          inqType: 'Instant Package Inquiries',
+          message: `Package Tier: ${d.tierId?.toUpperCase() || 'N/A'}\nVendor: ${d.vendorName || 'N/A'}\n\nUser Message: ${d.message || 'No additional message.'}`
+        }))
+      ];
+
+      allInqs.sort((a,b) => new Date(b.$createdAt).getTime() - new Date(a.$createdAt).getTime());
+      inquiries = allInqs;
     } catch (e) {
       console.error(e);
     }
@@ -59,7 +76,9 @@
                   </div>
                 </td>
                 <td class="message-col">
-                  {#if inquiry.message.includes('Franchise/Investor')}
+                  {#if inquiry.inqType === 'Instant Package Inquiries'}
+                    <span class="badge package">Instant Package Inquiries</span>
+                  {:else if inquiry.message && inquiry.message.includes('Franchise/Investor')}
                     <span class="badge investor">Investor</span>
                   {/if}
                   <div class="msg-text">{inquiry.message}</div>
@@ -97,6 +116,7 @@
   .message-col { max-width: 400px; }
   .msg-text { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5; margin-top: 0.5rem; }
   
-  .badge { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+  .badge { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; }
   .badge.investor { background: rgba(212, 175, 55, 0.2); color: var(--accent-gold); border: 1px solid var(--accent-gold); }
+  .badge.package { background: rgba(46, 125, 50, 0.2); color: #4caf50; border: 1px solid #4caf50; }
 </style>

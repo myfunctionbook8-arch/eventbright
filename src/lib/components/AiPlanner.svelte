@@ -122,6 +122,45 @@
     }
   }
 
+  function getPhotographyFeatures(vendor: any): string[] {
+    const rating = parseFloat(vendor.starRating || '4.5');
+    const priceStr = resolvePrice(vendor.Price, selectedBudgetTier) || '';
+    // Extract numbers from price string (e.g. "₹50,000" -> 50000)
+    const price = parseInt(priceStr.replace(/[^\d]/g, '')) || 0;
+
+    let features: string[] = [];
+
+    // Premium / High Rating Photography
+    if (price >= 75000 || rating >= 4.8) {
+      features = [
+        "Drone Shoot Included",
+        "Cinematic Wedding Film",
+        "Premium Coffee Table Album",
+        "Unlimited Candid Shots"
+      ];
+    } 
+    // Standard / Mid Range Photography
+    else if (price >= 40000 || rating >= 4.6) {
+      features = [
+        "2 Lead Photographers",
+        "1 Min Teaser Video",
+        "Premium Photo Album",
+        "Candid + Traditional Shots"
+      ];
+    } 
+    // Budget Photography
+    else {
+      features = [
+        "1 Lead Photographer",
+        "Standard Photo Book",
+        "Traditional Videography",
+        "High-Res Digital Delivery"
+      ];
+    }
+
+    return features.slice(0, 4);
+  }
+
   $effect(() => {
     // React to layout changes
     const _results = showResults;
@@ -155,12 +194,22 @@
   let uniqueCities = $derived([...new Set(allLocations)].sort());
 
   let essentialServices = [
-    { name: 'Photography', basePackage: ['budget', 'standard', 'semi-premium', 'premium', 'luxury'], price: 15000 },
     { name: 'Catering', basePackage: ['budget', 'standard', 'semi-premium', 'premium', 'luxury'], price: 25000 },
-    { name: 'Stage Decoration', basePackage: ['budget', 'standard', 'semi-premium', 'premium', 'luxury'], price: 20000 },
+    { name: 'Decoration (Stage)', basePackage: ['budget', 'standard', 'semi-premium', 'premium', 'luxury'], price: 20000 },
+    { name: 'Photography', basePackage: ['budget', 'standard', 'semi-premium', 'premium', 'luxury'], price: 15000 },
     { name: 'Makeup', basePackage: ['standard', 'semi-premium', 'premium', 'luxury'], price: 10000 },
-    { name: 'Fusion / DJ', basePackage: ['semi-premium', 'premium', 'luxury'], price: 12000 },
-    { name: 'Car Rental', basePackage: ['semi-premium', 'premium', 'luxury'], price: 15000 }
+    { name: 'DJs', basePackage: ['semi-premium', 'premium', 'luxury'], price: 12000 },
+    { name: 'Fusion', basePackage: ['semi-premium', 'premium', 'luxury'], price: 15000 },
+    { name: 'Auditorium & Venue', basePackage: ['premium', 'luxury'], price: 50000 },
+    { name: 'Gifts and Keepsakes', basePackage: ['luxury'], price: 10000 },
+    { name: 'Car & Bus Rental', basePackage: ['semi-premium', 'premium', 'luxury'], price: 15000 },
+    { name: 'Event Management Team', basePackage: ['standard', 'semi-premium', 'premium', 'luxury'], price: 20000 },
+    { name: 'Event Coordinator', basePackage: ['semi-premium', 'premium', 'luxury'], price: 15000 },
+    { name: 'Anchor', basePackage: ['semi-premium', 'premium', 'luxury'], price: 10000 },
+    { name: 'Invitation Cards', basePackage: ['standard', 'semi-premium', 'premium', 'luxury'], price: 5000 },
+    { name: 'Loan', basePackage: [], price: 0 },
+    { name: 'Jewellery', basePackage: [], price: 50000 },
+    { name: 'Marriage Dress Rental', basePackage: [], price: 10000 }
   ];
 
   let addedServices = $state<string[]>([]);
@@ -254,13 +303,13 @@
       
       let matchTradition = true;
       if (selectedTradition && selectedTradition !== 'Any Tradition') {
-         let vendorTrad = (v.tradition || '').toLowerCase();
+         let vendorTrad = ((v as any).tradition || '').toLowerCase();
          matchTradition = vendorTrad.includes(selectedTradition.toLowerCase());
       }
 
       let matchDiet = true;
       if (selectedDiet && selectedDiet !== 'Any') {
-         let vendorDiet = (v.diet || '').toLowerCase();
+         let vendorDiet = ((v as any).diet || '').toLowerCase();
          matchDiet = vendorDiet.includes(selectedDiet.toLowerCase());
       }
 
@@ -297,7 +346,7 @@
        }
     }
 
-    const selectedArr = [];
+    const selectedArr: any[] = [];
     selectedVendors = {};
     targetCategories.forEach(cat => {
       let options = categoryMap[cat] || [];
@@ -352,7 +401,7 @@
 
   onMount(async () => {
     try {
-      if (DATABASE_ID !== 'YOUR_DATABASE_ID') {
+      if (DATABASE_ID !== ('YOUR_DATABASE_ID' as string)) {
          const response = await databases.listDocuments(DATABASE_ID, COLLECTION_ID, [Query.limit(100)]);
          if (response.documents.length > 0) {
             vendorsData = response.documents.map(doc => ({
@@ -365,7 +414,10 @@
               Description: doc.description,
               tradition: doc.tradition,
               diet: doc.diet,
-              guestCapacity: doc.guestCapacity
+              guestCapacity: doc.guestCapacity,
+              discount: doc.discount,
+              eventsDone: doc.eventsDone,
+              starRating: doc.starRating
             }));
          }
       }
@@ -469,7 +521,7 @@
             <button 
               class="service-tag {selectedBudgetTier && service.basePackage.includes(selectedBudgetTier) ? 'active-gold' : addedServices.includes(service.name) ? 'active' : ''}" 
               on:click={() => toggleService(service.name)}
-              disabled={selectedBudgetTier && service.basePackage.includes(selectedBudgetTier)}
+              disabled={!!(selectedBudgetTier && service.basePackage.includes(selectedBudgetTier))}
             >
               {service.name}
             </button>
@@ -510,7 +562,7 @@
   </div>
 
   {#if showResults}
-    {#snippet vendorCard(vendor)}
+    {#snippet vendorCard(vendor: any)}
       {@const isSelected = selectedVendors[vendor.Category]?.['Vendor Name'] === vendor['Vendor Name']}
       {@const vendorPrice = resolvePrice(vendor.Price, selectedBudgetTier) || ''}
       <div class="vendor-result-card white-gold-theme {isSelected ? 'selected-card' : ''}">
@@ -530,21 +582,28 @@
           {:else}
             <div class="vrc-budget-matched">✓ Budget matched</div>
           {/if}
+          {#if vendor.discount && vendor.discount > 0}
+            <div class="vrc-discount" style="background:#e74c3c; color:white; padding: 2px 6px; border-radius:4px; font-size:0.7rem; font-weight:bold; margin-left: auto;">{vendor.discount}% OFF</div>
+          {/if}
         </div>
         
         <div class="vrc-main-info">
           <div class="vrc-details">
             <h3>{vendor['Vendor Name']}</h3>
-            <p class="vrc-subtitle">{vendor.Location ? vendor.Location.split(',').map(s => s.trim()).join(', ') : 'Various Locations'}</p>
+            <p class="vrc-subtitle">{vendor.Location ? vendor.Location.split(',').map((s: string) => s.trim()).join(', ') : 'Various Locations'}</p>
             <div class="vrc-rating">
-              <span class="vrc-stars">★★★★★</span>
-              <span class="vrc-events">52 events done</span>
+              <span class="vrc-stars" style="color: var(--accent-gold);">{vendor.starRating || '4.5★'}</span>
+              <span class="vrc-events">{vendor.eventsDone || 25}+ events done</span>
             </div>
           </div>
         </div>
 
         <div class="vrc-tags">
-          {#if vendor.Services}
+          {#if vendor.Category === 'Photography' || vendor.Category === 'Photography & Videography'}
+            {#each getPhotographyFeatures(vendor) as feature}
+              <span class="vrc-tag photography-tag" style="border-color: var(--accent-gold); color: var(--accent-gold);">{feature}</span>
+            {/each}
+          {:else if vendor.Services}
             {#each vendor.Services.split(',').slice(0,4) as service}
               <span class="vrc-tag">{service.trim()}</span>
             {/each}
@@ -1109,6 +1168,13 @@
   }
 
   @media (max-width: 768px) {
+    .form-row {
+      flex-direction: column;
+      gap: 0;
+    }
+    .input-group {
+      margin-bottom: 1rem;
+    }
     section, .results-section {
       padding: 4rem 1.5rem !important;
     }

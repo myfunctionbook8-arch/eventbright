@@ -50,7 +50,18 @@
     budgetTier: [],
     price: '',
     services: '',
-    description: ''
+    description: '',
+    tradition: [] as string[],
+    diet: [] as string[],
+    guestCapacity: '',
+    priceBudget: '',
+    priceStandard: '',
+    priceSemiPremium: '',
+    pricePremium: '',
+    priceLuxury: '',
+    discount: 0,
+    eventsDone: 0,
+    starRating: '4★'
   });
 
   onMount(() => {
@@ -80,8 +91,7 @@
       }));
     } catch (error) {
       console.error('Error fetching vendors:', error);
-      // Fallback or alert for setup
-      if (error.code === 404 || error.code === 401 || error.code === 403) {
+      if ((error as any).code === 404 || (error as any).code === 401 || (error as any).code === 403) {
         showStatus("Please ensure your Appwrite Database and Collection are created and IDs are set in the code.");
       }
     } finally {
@@ -97,6 +107,7 @@
       category: 'Catering',
       location: '',
       budgetTier: [],
+      price: '',
       priceBudget: '',
       priceStandard: '',
       priceSemiPremium: '',
@@ -106,7 +117,10 @@
       description: '',
       tradition: [],
       diet: [],
-      guestCapacity: ''
+      guestCapacity: '',
+      discount: 0,
+      eventsDone: 0,
+      starRating: '4★'
     };
     showModal = true;
   }
@@ -128,6 +142,7 @@
       category: vendor.Category,
       location: vendor.Location,
       budgetTier: vendor['Budget Tier'] ? vendor['Budget Tier'].split(',').map((s: string) => s.trim()) : [],
+      price: vendor.Price || '',
       priceBudget: pObj.budget || '',
       priceStandard: pObj.standard || '',
       priceSemiPremium: pObj.semipremium || '',
@@ -137,7 +152,10 @@
       description: vendor.Description || '',
       tradition: vendor.tradition ? vendor.tradition.split(',').map((s: string) => s.trim()) : [],
       diet: vendor.diet ? vendor.diet.split(',').map((s: string) => s.trim()) : [],
-      guestCapacity: vendor.guestCapacity || ''
+      guestCapacity: vendor.guestCapacity || '',
+      discount: vendor.discount || 0,
+      eventsDone: vendor.eventsDone || 0,
+      starRating: vendor.starRating || '4★'
     };
     showModal = true;
   }
@@ -155,7 +173,10 @@
         description: formVendor.description,
         tradition: Array.isArray(formVendor.tradition) ? formVendor.tradition.join(', ') : formVendor.tradition,
         diet: Array.isArray(formVendor.diet) ? formVendor.diet.join(', ') : formVendor.diet,
-        guestCapacity: formVendor.guestCapacity
+        guestCapacity: formVendor.guestCapacity,
+        discount: Number(formVendor.discount),
+        eventsDone: Number(formVendor.eventsDone),
+        starRating: formVendor.starRating
       };
 
       if (editMode && currentVendorId) {
@@ -362,6 +383,24 @@
       <div class="form-group">
         <label>Description</label>
         <textarea bind:value={formVendor.description} rows="3"></textarea>
+      </div>
+      <div style="display: flex; gap: 1rem;">
+        <div class="form-group" style="flex:1;">
+          <label>Discount (%)</label>
+          <input type="number" bind:value={formVendor.discount} placeholder="e.g. 10" />
+        </div>
+        <div class="form-group" style="flex:1;">
+          <label>Events Done</label>
+          <input type="number" bind:value={formVendor.eventsDone} placeholder="e.g. 25" />
+        </div>
+        <div class="form-group" style="flex:1;">
+          <label>Star Rating</label>
+          <select bind:value={formVendor.starRating}>
+            <option value="4★">4★</option>
+            <option value="4.5★">4.5★</option>
+            <option value="5★">5★</option>
+          </select>
+        </div>
       </div>
       <div class="modal-actions">
         <button class="btn-cancel" onclick={() => showModal = false}>Cancel</button>

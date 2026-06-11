@@ -15,8 +15,8 @@
     try {
       const res = await databases.listDocuments(DATABASE_ID, COLLECTION_ID);
       packages = res.documents.sort((a,b) => {
-          const order = { 'budget': 1, 'moderate': 2, 'premium': 3 };
-          return order[a.tierId] - order[b.tierId];
+          const order: Record<string, number> = { 'budget': 1, 'moderate': 2, 'premium': 3 };
+          return (order[a.tierId as string] || 99) - (order[b.tierId as string] || 99);
       });
       packages.forEach(pkg => {
           try {

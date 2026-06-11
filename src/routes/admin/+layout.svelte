@@ -71,9 +71,11 @@
       <nav>
         <a href="/admin">Dashboard</a>
         <a href="/admin/vendors">Vendors</a>
+        <a href="/admin/venues">Manage Venues</a>
         <a href="/admin/packages">Instant Packages</a>
         <a href="/admin/consultations">Consultations</a>
         <a href="/admin/inquiries">Inquiries</a>
+        <a href="/admin/venue-inquiries">Venue Inquiries</a>
         <a href="/admin/settings">Settings</a>
       </nav>
       <div class="logout-container">
