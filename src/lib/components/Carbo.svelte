@@ -34,7 +34,7 @@
   <section class="carbo-hero">
     <div class="hero-overlay"></div>
     <div class="carbo-hero-content">
-      <span class="eyebrow">CARBO RENTALS</span>
+      <span class="eyebrow">CARVO RENTALS</span>
       <h2>Crockery &<br/>Borrowed Items.</h2>
       <p>Elevate your dining experience with our premium selection of flatware, glassware, and event serving essentials. Curated for flawless presentation.</p>
     </div>

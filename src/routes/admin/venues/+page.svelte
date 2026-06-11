@@ -28,6 +28,7 @@
   let formRating = $state('4.5');
   let formEventsHosted = $state('0');
   let formDiscount = $state('0%');
+  let formStartingPrice = $state('');
   let formDescription = $state('');
   let formCapacity = $state('');
   let formParking = $state('');
@@ -93,6 +94,7 @@
     formRating = '4.5';
     formEventsHosted = '0';
     formDiscount = '0%';
+    formStartingPrice = '';
     formDescription = '';
     formCapacity = '';
     formParking = '';
@@ -113,6 +115,7 @@
     formRating = venue.rating || '4.5';
     formEventsHosted = venue.eventsHosted || '0';
     formDiscount = venue.discount || '0%';
+    formStartingPrice = venue.startingPrice || '';
     formDescription = venue.description || '';
     formCapacity = venue.capacity || '';
     formParking = venue.parking || '';
@@ -139,6 +142,7 @@
       rating: formRating,
       eventsHosted: formEventsHosted,
       discount: formDiscount,
+      startingPrice: formStartingPrice,
       description: formDescription,
       capacity: formCapacity,
       parking: formParking,
@@ -337,6 +341,11 @@
             <div class="form-group">
               <label>Discount</label>
               <input type="text" bind:value={formDiscount} placeholder="e.g. 10%" />
+            </div>
+
+            <div class="form-group">
+              <label>Starting Price</label>
+              <input type="text" bind:value={formStartingPrice} placeholder="e.g. ₹50,000 / day" />
             </div>
 
             <div class="form-group">

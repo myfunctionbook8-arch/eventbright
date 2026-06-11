@@ -60,11 +60,11 @@
 </script>
 
 <section class="franchise-section" id="franchise">
-  <div class="content-wrapper">
-    <div class="franchise-hero">
+  <div class="hero-section">
+    <div class="hero-content">
       <span class="eyebrow">GLOBAL EXPANSION</span>
       <h1 class="glow-text">Event Bright Franchise</h1>
-      <p class="hero-desc">
+      <p>
         Join the global leaders in AI-enabled luxury event architecture. We provide the blueprint, the technology, and the prestige; you deliver the legacy.
       </p>
       <div class="hero-buttons">
@@ -89,7 +89,8 @@
         </div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
   {#if showModal}
     <div class="modal-backdrop" onclick={() => showModal = false}>

@@ -72,6 +72,7 @@
         <a href="/admin">Dashboard</a>
         <a href="/admin/vendors">Vendors</a>
         <a href="/admin/venues">Manage Venues</a>
+        <a href="/admin/services">Essential Services</a>
         <a href="/admin/packages">Instant Packages</a>
         <a href="/admin/consultations">Consultations</a>
         <a href="/admin/inquiries">Inquiries</a>

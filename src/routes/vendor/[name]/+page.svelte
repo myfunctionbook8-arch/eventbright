@@ -119,4 +119,27 @@
     text-align: center;
     padding: 6rem 0;
   }
+
+  @media (max-width: 768px) {
+    .vendor-profile-page {
+      padding: 5rem 1.25rem 3rem;
+    }
+    .profile-image {
+      height: 250px;
+    }
+    .profile-content {
+      padding: 1.75rem 1.25rem;
+    }
+    h1 {
+      font-size: 2rem;
+    }
+    .location {
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+    .details-section h2 {
+      font-size: 1.25rem;
+      margin-top: 1.5rem;
+    }
+  }
 </style>

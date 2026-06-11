@@ -87,7 +87,7 @@
             {#if lead.requirements}
               <div class="requirements">
                 <strong>Special Requirements:</strong>
-                <p>{lead.requirements}</p>
+                <p style="white-space: pre-wrap; font-family: monospace; font-size: 0.9rem;">{lead.requirements}</p>
               </div>
             {/if}
 

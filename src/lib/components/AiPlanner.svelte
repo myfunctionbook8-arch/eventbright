@@ -66,7 +66,20 @@
   let cateringCost = $derived(getNumericPrice(selectedVendors['Catering']));
   let photographyCost = $derived(getNumericPrice(selectedVendors['Photography']));
   let decorationCost = $derived(getNumericPrice(selectedVendors['Stage Decoration']));
-  let totalCost = $derived(cateringCost + photographyCost + decorationCost);
+  let makeupCost = $derived(getNumericPrice(selectedVendors['Makeup']));
+  let totalCost = $derived(cateringCost + photographyCost + decorationCost + makeupCost);
+  let selectedBudgetMax = $derived.by(() => {
+    let t = selectedBudgetTier ? selectedBudgetTier.replace('-', '').toLowerCase() : '';
+    if (t === 'budget') return settingsBudgetRanges.budget.max;
+    if (t === 'standard') return settingsBudgetRanges.standard.max;
+    if (t === 'semipremium') return settingsBudgetRanges.semiPremium.max;
+    if (t === 'premium') return settingsBudgetRanges.premium.max;
+    if (t === 'luxury') return settingsBudgetRanges.luxury.min; // Use min since max is Infinity
+    if (t === 'intimate') return 250000;
+    return 0;
+  });
+
+  let percent = $derived(selectedBudgetMax > 0 ? Math.min(100, Math.round((totalCost / selectedBudgetMax) * 100)) : 0);
 
   import { ID } from 'appwrite';
 
@@ -77,7 +90,27 @@
         phone: leadDetails.phone,
         email: leadDetails.email,
         address: leadDetails.address,
-        requirements: `Total Estimated Starting Budget: ₹${totalCost.toLocaleString('en-IN')} (Guest Count: ${guestCount})\nCatering Est: ₹${cateringCost.toLocaleString('en-IN')}\nPhotography Est: ₹${photographyCost.toLocaleString('en-IN')}\nDecoration Est: ₹${decorationCost.toLocaleString('en-IN')}\nEvent Date: ${selectedDate || 'Not specified'}\n\n` + leadDetails.requirements,
+        requirements: `━━━━━━━━━━━━━━━━━━━━━
+💰 BUDGET & ALLOCATION
+━━━━━━━━━━━━━━━━━━━━━
+• Total Estimated Budget: ₹${totalCost.toLocaleString('en-IN')}
+• Guest Count: ${guestCount}
+
+[ Cost Breakdown ]
+• Catering Est: ₹${cateringCost.toLocaleString('en-IN')}
+• Photography Est: ₹${photographyCost.toLocaleString('en-IN')}
+• Decoration Est: ₹${decorationCost.toLocaleString('en-IN')}
+• Makeup Est: ₹${makeupCost.toLocaleString('en-IN')}
+
+━━━━━━━━━━━━━━━━━━━━━
+📅 EVENT DETAILS
+━━━━━━━━━━━━━━━━━━━━━
+• Event Date: ${selectedDate || 'Not specified'}
+
+━━━━━━━━━━━━━━━━━━━━━
+✍️ CLIENT NOTE
+━━━━━━━━━━━━━━━━━━━━━
+${leadDetails.requirements || 'No specific notes added.'}`,
         selectedVendors: JSON.stringify(selectedVendors).substring(0, 4999),
         budgetTier: selectedBudgetTier,
         city: selectedCity,
@@ -98,6 +131,26 @@
     if (minVal && (!maxVal || maxVal === Infinity)) return `Above ₹${minVal.toLocaleString('en-IN')}`;
     if (minVal && maxVal) return `₹${minVal.toLocaleString('en-IN')} - ₹${maxVal.toLocaleString('en-IN')}`;
     return '';
+  }
+
+  function getTierLabel(tier: string) {
+    if (!tier) return 'Custom Wedding';
+    if (tier === 'standard') return 'Moderate Wedding';
+    return tier.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') + ' Wedding';
+  }
+
+  function formatDate(dateStr: string) {
+    if (!dateStr) return 'Not Specified';
+    try {
+      const date = new Date(dateStr);
+      const day = date.getDate();
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const month = months[date.getMonth()];
+      const year = date.getFullYear();
+      return `${day} ${month} ${year}`;
+    } catch(e) {
+      return dateStr;
+    }
   }
 
   function resolvePrice(priceStr: string, tier: string) {
@@ -193,24 +246,7 @@
   let allLocations = $derived(vendorsData.flatMap(v => v.Location ? v.Location.split(',').map((l: string) => l.trim()) : []).filter(Boolean));
   let uniqueCities = $derived([...new Set(allLocations)].sort());
 
-  let essentialServices = [
-    { name: 'Catering', basePackage: ['budget', 'standard', 'semi-premium', 'premium', 'luxury'], price: 25000 },
-    { name: 'Decoration (Stage)', basePackage: ['budget', 'standard', 'semi-premium', 'premium', 'luxury'], price: 20000 },
-    { name: 'Photography', basePackage: ['budget', 'standard', 'semi-premium', 'premium', 'luxury'], price: 15000 },
-    { name: 'Makeup', basePackage: ['standard', 'semi-premium', 'premium', 'luxury'], price: 10000 },
-    { name: 'DJs', basePackage: ['semi-premium', 'premium', 'luxury'], price: 12000 },
-    { name: 'Fusion', basePackage: ['semi-premium', 'premium', 'luxury'], price: 15000 },
-    { name: 'Auditorium & Venue', basePackage: ['premium', 'luxury'], price: 50000 },
-    { name: 'Gifts and Keepsakes', basePackage: ['luxury'], price: 10000 },
-    { name: 'Car & Bus Rental', basePackage: ['semi-premium', 'premium', 'luxury'], price: 15000 },
-    { name: 'Event Management Team', basePackage: ['standard', 'semi-premium', 'premium', 'luxury'], price: 20000 },
-    { name: 'Event Coordinator', basePackage: ['semi-premium', 'premium', 'luxury'], price: 15000 },
-    { name: 'Anchor', basePackage: ['semi-premium', 'premium', 'luxury'], price: 10000 },
-    { name: 'Invitation Cards', basePackage: ['standard', 'semi-premium', 'premium', 'luxury'], price: 5000 },
-    { name: 'Loan', basePackage: [], price: 0 },
-    { name: 'Jewellery', basePackage: [], price: 50000 },
-    { name: 'Marriage Dress Rental', basePackage: [], price: 10000 }
-  ];
+  let essentialServices = $state<any[]>([]);
 
   let addedServices = $state<string[]>([]);
   let serviceStatusMessage = $state('');
@@ -248,12 +284,12 @@
 
   let basePrice = $derived.by(() => {
     switch (selectedBudgetTier) {
-      case 'budget': return 25000;
-      case 'standard': return 50000;
-      case 'semi-premium': return 150000;
-      case 'premium': return 400000;
-      case 'luxury': return 1000000;
-      case 'intimate': return 150000;
+      case 'budget': return 50000;
+      case 'standard': return 150000;
+      case 'semi-premium': return 300000;
+      case 'premium': return 800000;
+      case 'luxury': return 2000000;
+      case 'intimate': return 250000;
       default: return 0;
     }
   });
@@ -399,12 +435,37 @@
     }, 3000);
   }
 
+  function changeVendor(currentVendor: any) {
+    const cat = currentVendor.Category;
+    let options = matchedVendors.filter(v => v.Category === cat && v['Vendor Name'] !== currentVendor['Vendor Name']);
+    if (options.length === 0) {
+      toast.show(`No other vendors available for ${cat} in your budget tier.`, 'error');
+      return;
+    }
+    
+    // Shuffle and pick a new vendor
+    let currentIndex = options.length, randomIndex;
+    while (currentIndex > 0) {
+      randomIndex = Math.floor(Math.random() * currentIndex);
+      currentIndex--;
+      [options[currentIndex], options[randomIndex]] = [options[randomIndex], options[currentIndex]];
+    }
+    const newVendor = options[0];
+    
+    // Update recommended array so UI swaps the card
+    recommendedVendors = recommendedVendors.map(v => v.Category === cat ? newVendor : v);
+    
+    // Update live selection
+    selectedVendors[cat] = newVendor;
+  }
+
   onMount(async () => {
     try {
       if (DATABASE_ID !== ('YOUR_DATABASE_ID' as string)) {
          const response = await databases.listDocuments(DATABASE_ID, COLLECTION_ID, [Query.limit(100)]);
          if (response.documents.length > 0) {
             vendorsData = response.documents.map(doc => ({
+              ...doc,
               "Vendor Name": doc.name,
               Category: doc.category,
               Location: doc.location,
@@ -417,11 +478,21 @@
               guestCapacity: doc.guestCapacity,
               discount: doc.discount,
               eventsDone: doc.eventsDone,
-              starRating: doc.starRating
+              starRating: doc.starRating,
+              startingPrice: doc.startingPrice
             }));
          }
       }
       
+      const res = await databases.listDocuments(DATABASE_ID, 'EssentialServices', [Query.limit(100)]);
+      if (res.documents.length > 0) {
+        essentialServices = res.documents.map(d => ({
+          name: d.name,
+          basePackage: d.basePackage ? d.basePackage.split(',').map(s => s.trim()) : [],
+          price: d.price || 0
+        })).sort((a,b) => a.name.localeCompare(b.name));
+      }
+
       const settingsDoc = await databases.getDocument(DATABASE_ID, 'Settings', 'main_settings');
       if (settingsDoc && settingsDoc.budgetRange) {
         let parsed = JSON.parse(settingsDoc.budgetRange);
@@ -520,7 +591,7 @@
           {#each essentialServices as service}
             <button 
               class="service-tag {selectedBudgetTier && service.basePackage.includes(selectedBudgetTier) ? 'active-gold' : addedServices.includes(service.name) ? 'active' : ''}" 
-              on:click={() => toggleService(service.name)}
+              onclick={() => toggleService(service.name)}
               disabled={!!(selectedBudgetTier && service.basePackage.includes(selectedBudgetTier))}
             >
               {service.name}
@@ -541,7 +612,7 @@
           <div class="vendors-accordion">
             {#each suggestedVendors as vendor}
               <div class="accordion-item">
-                <button class="accordion-header" on:click={() => expandedVendor = expandedVendor === vendor.name ? '' : vendor.name}>
+                <button class="accordion-header" onclick={() => expandedVendor = expandedVendor === vendor.name ? '' : vendor.name}>
                   {vendor.category}: {vendor.name} 
                   <span class="icon">{expandedVendor === vendor.name ? '−' : '+'}</span>
                 </button>
@@ -556,7 +627,7 @@
         </div>
       {/if}
 
-      <button class="btn-primary full-width generate-btn" on:click={handleGenerate}>✨ GENERATE AI OPTIMIZATION</button>
+      <button class="btn-primary full-width generate-btn" onclick={handleGenerate}>✨ GENERATE AI OPTIMIZATION</button>
     </div>
   </section>
   </div>
@@ -627,33 +698,82 @@
              {@const platePrice = parseInt(vendorPrice.replace(/\D/g, ''))}
              <div style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--text-secondary);">
                 <span style="opacity: 0.7;">Est. for {guestCount} guests:</span> 
-                <strong style="color: #fff;">₹{(platePrice * guestCount).toLocaleString('en-IN')}</strong>
+                <strong style="color: var(--text-primary); font-weight: bold;">₹{(platePrice * guestCount).toLocaleString('en-IN')}</strong>
              </div>
            {/if}
         </div>
         
-        <div class="vrc-booking-actions" style="margin-top: 1rem;">
+        <div class="vrc-booking-actions" style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem;">
           {#if isSelected}
+            {#if activeFilter === 'Recommended'}
+               <button class="vrc-btn-dark full-width" style="cursor: pointer; background: transparent; border: 1px solid var(--card-border); color: var(--text-secondary);" onclick={() => changeVendor(vendor)}>⟳ Change Vendor</button>
+            {/if}
             <button class="vrc-btn-gold full-width" style="cursor: default; opacity: 0.9;" disabled>✓ Current Selection</button>
           {:else}
-            <button class="vrc-btn-dark full-width" style="cursor: pointer;" on:click={() => selectVendor(vendor)}>Select this Vendor</button>
+            <button class="vrc-btn-dark full-width" style="cursor: pointer;" onclick={() => selectVendor(vendor)}>Select this Vendor</button>
           {/if}
         </div>
       </div>
     {/snippet}
 
     <section id="results-section" class="results-section">
-      <div class="section-header-center">
+      <!-- Your Package is Ready Header -->
+      <div class="ready-header" style="text-align: center; margin-bottom: 2.5rem;">
+        <span class="sparkle-icon" style="font-size: 2.2rem; color: var(--accent-gold); display: block; margin-bottom: 0.5rem; filter: drop-shadow(0 0 10px var(--accent-glow));">✨</span>
+        <h2 style="font-family: var(--font-serif); font-size: 2.5rem; color: var(--accent-gold); margin-bottom: 0.5rem; font-weight: normal;">Your package is ready</h2>
+        <p style="color: var(--text-secondary); font-size: 1rem; margin-bottom: 1.75rem;">AI matched the best vendors within your budget</p>
+        
+        <!-- Summary tags -->
+        <div class="ready-tags" style="display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+          <span class="ready-tag" style="background: rgba(255,255,255,0.04); border: 1px solid var(--card-border); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem; color: var(--accent-gold); display: inline-flex; align-items: center; gap: 0.4rem; font-weight: bold; letter-spacing: 0.5px;">💍 {getTierLabel(selectedBudgetTier)}</span>
+          {#if guestCount}
+            <span class="ready-tag" style="background: rgba(255,255,255,0.04); border: 1px solid var(--card-border); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem; color: var(--accent-gold); display: inline-flex; align-items: center; gap: 0.4rem; font-weight: bold; letter-spacing: 0.5px;">👥 {guestCount} guests</span>
+          {/if}
+          {#if selectedCity}
+            <span class="ready-tag" style="background: rgba(255,255,255,0.04); border: 1px solid var(--card-border); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem; color: var(--accent-gold); display: inline-flex; align-items: center; gap: 0.4rem; font-weight: bold; letter-spacing: 0.5px;">📍 {selectedCity}</span>
+          {/if}
+        </div>
+        {#if selectedDate}
+          <div style="display: flex; justify-content: center; margin-bottom: 2rem;">
+            <span class="ready-tag" style="background: rgba(255,255,255,0.04); border: 1px solid var(--card-border); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem; color: var(--accent-gold); display: inline-flex; align-items: center; gap: 0.4rem; font-weight: bold; letter-spacing: 0.5px;">📅 {formatDate(selectedDate)}</span>
+          </div>
+        {/if}
+      </div>
+
+      <!-- Budget Used Card -->
+      <div class="budget-progress-container" style="max-width: 650px; margin: 0 auto 3rem; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+          <span style="font-size: 0.85rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-secondary); font-weight: bold;">Budget Used</span>
+          {#if selectedBudgetMax > totalCost}
+            <span style="font-size: 0.95rem; color: #10b981; font-weight: bold; display: flex; align-items: center; gap: 0.35rem;">
+              ✓ Saving ₹{(selectedBudgetMax - totalCost).toLocaleString('en-IN')}
+            </span>
+          {/if}
+        </div>
+        
+        <!-- Progress Bar -->
+        <div class="progress-bar-track" style="width: 100%; height: 10px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden; margin-bottom: 1.25rem;">
+          <div class="progress-bar-fill" style="width: {percent}%; height: 100%; background: linear-gradient(90deg, #10b981 0%, var(--accent-gold) 100%); border-radius: 5px; transition: width 0.5s ease-out;"></div>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.95rem;">
+          <span style="color: var(--text-primary); font-weight: bold;">₹{totalCost.toLocaleString('en-IN')} used</span>
+          <span style="color: var(--text-secondary);">of {#if selectedBudgetTier === 'luxury'}₹{selectedBudgetMax.toLocaleString('en-IN')}+{:else}₹{selectedBudgetMax.toLocaleString('en-IN')}{/if}</span>
+        </div>
+      </div>
+
+      <div class="section-header-center" style="margin-top: 1rem;">
         <span class="eyebrow">AI OPTIMIZATION COMPLETE</span>
         <h2>Curated Vendor Matches</h2>
         <div class="accent-line"></div>
         
         <div class="filter-tabs" style="display: flex; justify-content: center; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
-          <button class="vrc-tag {activeFilter === 'Recommended' ? 'active-gold' : ''}" style="cursor:pointer;" on:click={() => activeFilter = 'Recommended'}>Recommended Package</button>
-          <button class="vrc-tag {activeFilter === 'All' ? 'active-gold' : ''}" style="cursor:pointer;" on:click={() => activeFilter = 'All'}>Show All</button>
-          <button class="vrc-tag {activeFilter === 'Catering' ? 'active-gold' : ''}" style="cursor:pointer;" on:click={() => activeFilter = 'Catering'}>Catering</button>
-          <button class="vrc-tag {activeFilter === 'Stage Decoration' ? 'active-gold' : ''}" style="cursor:pointer;" on:click={() => activeFilter = 'Stage Decoration'}>Stage Decoration</button>
-          <button class="vrc-tag {activeFilter === 'Photography' ? 'active-gold' : ''}" style="cursor:pointer;" on:click={() => activeFilter = 'Photography'}>Photography</button>
+          <button class="vrc-tag {activeFilter === 'Recommended' ? 'active-gold' : ''}" style="cursor:pointer;" onclick={() => activeFilter = 'Recommended'}>Recommended Package</button>
+          <button class="vrc-tag {activeFilter === 'All' ? 'active-gold' : ''}" style="cursor:pointer;" onclick={() => activeFilter = 'All'}>Show All</button>
+          <button class="vrc-tag {activeFilter === 'Catering' ? 'active-gold' : ''}" style="cursor:pointer;" onclick={() => activeFilter = 'Catering'}>Catering</button>
+          <button class="vrc-tag {activeFilter === 'Stage Decoration' ? 'active-gold' : ''}" style="cursor:pointer;" onclick={() => activeFilter = 'Stage Decoration'}>Stage Decoration</button>
+          <button class="vrc-tag {activeFilter === 'Photography' ? 'active-gold' : ''}" style="cursor:pointer;" onclick={() => activeFilter = 'Photography'}>Photography</button>
+          <button class="vrc-tag {activeFilter === 'Makeup' ? 'active-gold' : ''}" style="cursor:pointer;" onclick={() => activeFilter = 'Makeup'}>Makeup</button>
         </div>
       </div>
 
@@ -691,6 +811,10 @@
               <span class="cbd-label">✨ Event Management & Decoration</span>
               <span class="cbd-value">₹{decorationCost.toLocaleString('en-IN')}</span>
             </div>
+            <div class="cbd-row">
+              <span class="cbd-label">💄 Bridal & Party Makeup</span>
+              <span class="cbd-value">₹{makeupCost.toLocaleString('en-IN')}</span>
+            </div>
           </div>
           
           <div class="cbd-footer">
@@ -701,7 +825,7 @@
       </div>
 
       <div style="text-align: center; margin-top: 3rem; margin-bottom: 2rem;">
-        <button on:click={goToConsultation} class="btn-primary" style="padding: 1rem 3rem; font-size: 1.1rem; cursor: pointer;">Continue with Selected Vendors</button>
+        <button onclick={goToConsultation} class="btn-primary" style="padding: 1rem 3rem; font-size: 1.1rem; cursor: pointer;">Continue with Selected Vendors</button>
       </div>
     </section>
   {/if}
@@ -727,7 +851,7 @@
             </div>
           </div>
         {:else}
-          <form on:submit|preventDefault={submitConsultation}>
+          <form onsubmit={(e) => { e.preventDefault(); submitConsultation(e); }}>
             <div class="form-grid">
               <div class="input-group">
                 <label>FULL NAME</label>
@@ -1154,13 +1278,31 @@
   @media (max-width: 1024px) {
     .hero-section {
       flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2.5rem;
+    }
+    .hero-content {
+      width: 100%;
+      max-width: 650px;
+    }
+    .hero-content h1 {
+      font-size: 3.8rem;
+    }
+    .hero-content p {
+      margin: 0 auto;
+      font-size: 1.05rem;
+    }
+    .form-card {
+      width: 100%;
+      max-width: 650px;
     }
 
     .tier-card {
       flex-direction: column;
     }
     .vendor-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .gallery {
       grid-template-columns: repeat(2, 1fr);
@@ -1176,10 +1318,10 @@
       margin-bottom: 1rem;
     }
     section, .results-section {
-      padding: 4rem 1.5rem !important;
+      padding: 3rem 1.25rem !important;
     }
-    .form-card, .tier-card, .vendor-result-card {
-      padding: 2rem 1.5rem !important;
+    .form-card, .tier-card, .vendor-result-card, .cost-breakdown-card, .consultation-form-card {
+      padding: 2rem 1.25rem !important;
     }
     .hero-wrapper {
       background-image: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.7) 100%), url('/hero-bg-mobile.jpg');
@@ -1187,9 +1329,12 @@
       background-position: center;
     }
     .hero-content h1 {
-      font-size: 3.2rem;
+      font-size: 2.8rem;
       word-wrap: break-word;
       overflow-wrap: break-word;
+    }
+    .vendor-grid {
+      grid-template-columns: 1fr;
     }
     .gallery {
       display: flex;
@@ -1213,6 +1358,30 @@
     }
     .gallery-item.large {
       grid-row: auto;
+    }
+    
+    /* Cost breakdown mobile layout improvements */
+    .cbd-header h3 {
+      font-size: 1.25rem;
+      letter-spacing: 2px;
+    }
+    .cbd-label {
+      font-size: 0.95rem;
+    }
+    .cbd-label small {
+      display: block;
+      margin-left: 0;
+      margin-top: 0.25rem;
+    }
+    .cbd-value {
+      font-size: 1.1rem;
+    }
+    .cbd-total-label {
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+    }
+    .cbd-total-value {
+      font-size: 1.6rem;
     }
   }
 

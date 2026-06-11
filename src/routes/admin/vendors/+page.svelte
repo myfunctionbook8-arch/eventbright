@@ -61,7 +61,8 @@
     priceLuxury: '',
     discount: 0,
     eventsDone: 0,
-    starRating: '4★'
+    starRating: '4★',
+    startingPrice: ''
   });
 
   onMount(() => {
@@ -87,7 +88,8 @@
         Description: doc.description,
         tradition: doc.tradition,
         diet: doc.diet,
-        guestCapacity: doc.guestCapacity
+        guestCapacity: doc.guestCapacity,
+        startingPrice: doc.startingPrice
       }));
     } catch (error) {
       console.error('Error fetching vendors:', error);
@@ -120,7 +122,8 @@
       guestCapacity: '',
       discount: 0,
       eventsDone: 0,
-      starRating: '4★'
+      starRating: '4★',
+      startingPrice: ''
     };
     showModal = true;
   }
@@ -155,7 +158,8 @@
       guestCapacity: vendor.guestCapacity || '',
       discount: vendor.discount || 0,
       eventsDone: vendor.eventsDone || 0,
-      starRating: vendor.starRating || '4★'
+      starRating: vendor.starRating || '4★',
+      startingPrice: vendor.startingPrice || ''
     };
     showModal = true;
   }
@@ -176,7 +180,8 @@
         guestCapacity: formVendor.guestCapacity,
         discount: Number(formVendor.discount),
         eventsDone: Number(formVendor.eventsDone),
-        starRating: formVendor.starRating
+        starRating: formVendor.starRating,
+        startingPrice: formVendor.startingPrice
       };
 
       if (editMode && currentVendorId) {
@@ -375,6 +380,10 @@
           <input type="text" bind:value={formVendor.pricePremium} placeholder="Premium" />
           <input type="text" bind:value={formVendor.priceLuxury} placeholder="Luxury" />
         </div>
+      </div>
+      <div class="form-group">
+        <label>Starting Price (for display)</label>
+        <input type="text" bind:value={formVendor.startingPrice} placeholder="e.g. ₹25,000" />
       </div>
       <div class="form-group">
         <label>Services</label>

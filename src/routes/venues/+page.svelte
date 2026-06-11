@@ -183,13 +183,11 @@
   {:else}
     <div class="venues-grid">
       {#each filteredVenues as venue, index (venue.$id)}
-        <!-- Clicking the card itself pops up the selection form -->
-        <!-- svelte-ignore a11y_click_events_have_key_events -->
-        <!-- svelte-ignore a11y_no_static_element_interactions -->
-        <div 
+        <button 
           class="venue-card" 
           in:fly={{ y: 50, duration: 600, delay: Math.min(index * 100, 800) }}
           onclick={() => openInquiry(venue)}
+          style="text-align: left; display: flex; flex-direction: column;"
         >
           <!-- Discount Badge -->
           {#if venue.discount && parseInt(venue.discount) > 0}
@@ -214,6 +212,13 @@
             </div>
             
             <h3 class="venue-title">{venue.name}</h3>
+
+            {#if venue.startingPrice}
+               <div style="font-size: 1.1rem; color: var(--accent-gold); font-weight: bold; margin-bottom: 1rem;">
+                 <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; font-weight: normal; margin-right: 0.3rem;">Starts at</span>
+                 {venue.startingPrice}
+               </div>
+            {/if}
 
             <!-- Stats Metadata Row -->
             <div class="stats-row">
@@ -242,7 +247,7 @@
               </button>
             </div>
           </div>
-        </div>
+        </button>
       {/each}
     </div>
   {/if}
@@ -250,10 +255,8 @@
 
 <!-- Beautiful Popup Modal Form -->
 {#if showInquiryModal && selectedVenue}
-  <div class="modal-overlay" onclick={() => showInquiryModal = false} transition:fade={{ duration: 200 }}>
-    <!-- svelte-ignore a11y_click_events_have_key_events -->
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="modal-card" onclick={(e) => e.stopPropagation()} in:fly={{ y: 50, duration: 300 }}>
+  <div class="modal-overlay" onclick={() => showInquiryModal = false} transition:fade={{ duration: 200 }} role="button" tabindex="0" onkeydown={(e) => e.key === 'Escape' && (showInquiryModal = false)}>
+    <div class="modal-card" onclick={(e) => e.stopPropagation()} in:fly={{ y: 50, duration: 300 }} role="dialog" tabindex="-1">
       <div class="modal-header">
         <span class="badge">CONSULTATION FORM</span>
         <h2>{selectedVenue.name}</h2>
@@ -384,8 +387,11 @@
   }
   .select-wrapper {
     position: relative;
+    flex: 1;
+    min-width: 180px;
   }
   .select-wrapper select {
+    width: 100%;
     appearance: none;
     padding: 1rem 3rem 1rem 1.5rem;
     background: #ffffff;
