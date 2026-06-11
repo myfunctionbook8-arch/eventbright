@@ -183,10 +183,13 @@
   {:else}
     <div class="venues-grid">
       {#each filteredVenues as venue, index (venue.$id)}
-        <button 
+        <div 
+          role="button"
+          tabindex="0"
           class="venue-card" 
           in:fly={{ y: 50, duration: 600, delay: Math.min(index * 100, 800) }}
           onclick={() => openInquiry(venue)}
+          onkeydown={(e) => e.key === 'Enter' && openInquiry(venue)}
           style="text-align: left; display: flex; flex-direction: column;"
         >
           <!-- Discount Badge -->
@@ -247,7 +250,7 @@
               </button>
             </div>
           </div>
-        </button>
+        </div>
       {/each}
     </div>
   {/if}

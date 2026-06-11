@@ -204,10 +204,13 @@
   {:else}
     <div class="venues-grid">
       {#each filteredVendors as vendor, index (vendor.$id)}
-        <button 
+        <div 
+          role="button"
+          tabindex="0"
           class="venue-card" 
           in:fly={{ y: 50, duration: 600, delay: Math.min(index * 100, 800) }}
           onclick={() => openInquiry(vendor)}
+          onkeydown={(e) => e.key === 'Enter' && openInquiry(vendor)}
           style="text-align: left; display: flex; flex-direction: column;"
         >
           <!-- Content Details -->
@@ -263,7 +266,7 @@
               </button>
             </div>
           </div>
-        </button>
+        </div>
       {/each}
     </div>
   {/if}
