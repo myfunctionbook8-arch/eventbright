@@ -63,11 +63,16 @@
 		return num;
 	}
 
-	let cateringCost = $derived(getNumericPrice(selectedVendors['Catering']));
-	let photographyCost = $derived(getNumericPrice(selectedVendors['Photography']));
-	let decorationCost = $derived(getNumericPrice(selectedVendors['Event Decoration']));
-	let makeupCost = $derived(getNumericPrice(selectedVendors['Makeup']));
-	let totalCost = $derived(cateringCost + photographyCost + decorationCost + makeupCost);
+	let totalCost = $derived.by(() => {
+		let total = 0;
+		for (const category of Object.keys(selectedVendors)) {
+			const vendor = selectedVendors[category];
+			if (vendor) {
+				total += getNumericPrice(vendor);
+			}
+		}
+		return total;
+	});
 	let selectedBudgetMax = $derived.by(() => {
 		let t = selectedBudgetTier ? selectedBudgetTier.replace('-', '').toLowerCase() : '';
 		if (t === 'budget') return settingsBudgetRanges.budget.max;
@@ -87,6 +92,14 @@
 
 	async function submitConsultation() {
 		try {
+			let breakdownText = '';
+			for (const [category, vendor] of Object.entries(selectedVendors)) {
+				if (vendor) {
+					const price = getNumericPrice(vendor);
+					breakdownText += `• ${category} Est: ₹${price.toLocaleString('en-IN')}\n`;
+				}
+			}
+
 			await databases.createDocument(DATABASE_ID, 'Consultations', ID.unique(), {
 				name: leadDetails.name,
 				phone: leadDetails.phone,
@@ -99,11 +112,7 @@
 • Guest Count: ${guestCount}
 
 [ Cost Breakdown ]
-• Catering Est: ₹${cateringCost.toLocaleString('en-IN')}
-• Photography Est: ₹${photographyCost.toLocaleString('en-IN')}
-• Decoration Est: ₹${decorationCost.toLocaleString('en-IN')}
-• Makeup Est: ₹${makeupCost.toLocaleString('en-IN')}
-
+${breakdownText}
 ━━━━━━━━━━━━━━━━━━━━━
 📅 EVENT DETAILS
 ━━━━━━━━━━━━━━━━━━━━━
@@ -197,8 +206,22 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 		}
 	}
 
+	function renderStars(ratingStr: string): string {
+		// Parse rating from strings like "4★", "4.5★", "5★"
+		const num = parseFloat((ratingStr || '4').replace(/[^\d.]/g, '')) || 4;
+		const full = Math.floor(num);
+		const half = num % 1 >= 0.25 && num % 1 < 0.75;
+		const empty = 5 - full - (half ? 1 : 0);
+		return (
+			'★'.repeat(full) +
+			(half ? '½' : '') +
+			'☆'.repeat(empty)
+		);
+	}
+
 	function getPhotographyFeatures(vendor: any): string[] {
 		const rating = parseFloat(vendor.starRating || '4.5');
+
 		const priceStr = resolvePrice(vendor.Price, selectedBudgetTier) || '';
 		// Extract numbers from price string (e.g. "₹50,000" -> 50000)
 		const price = parseInt(priceStr.replace(/[^\d]/g, '')) || 0;
@@ -273,38 +296,40 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 	let uniqueCities = $derived([...new Set(allLocations)].sort());
 
 	let essentialServices = $state<any[]>([]);
-
-	let addedServices = $state<string[]>([]);
+	let selectedEssentialServices = $state<string[]>([]);
 	let serviceStatusMessage = $state('');
 
-	function toggleService(serviceName: string) {
-		if (addedServices.includes(serviceName)) {
-			addedServices = addedServices.filter((s) => s !== serviceName);
-			serviceStatusMessage = '';
-		} else {
-			const service = essentialServices.find((s) => s.name === serviceName);
-			if (!selectedBudgetTier) {
-				serviceStatusMessage = 'Please select a budget option first.';
-				return;
-			}
-
-			if (selectedBudgetTier === 'intimate') {
-				serviceStatusMessage = `⚠️ Intimate Wedding is an exclusive EventBright full-service package. Individual services cannot be modified.`;
-				return;
-			}
-
-			if (service && service.basePackage.includes(selectedBudgetTier)) {
-				return; // Already included in package
-			}
-
-			if (selectedBudgetTier === 'budget') {
-				serviceStatusMessage = `⚠️ ${serviceName} cannot be accommodated. Budget tier only includes Catering, Photography, and Event Decoration.`;
-			} else if (selectedBudgetTier === 'moderate') {
-				serviceStatusMessage = `⚠️ ${serviceName} cannot be accommodated. Moderate tier only includes Budget services + Makeup.`;
+	$effect(() => {
+		const tier = selectedBudgetTier;
+		const services = essentialServices;
+		untrack(() => {
+			if (tier && services.length > 0) {
+				selectedEssentialServices = services
+					.filter((s) => s.basePackage && s.basePackage.includes(tier))
+					.map((s) => s.name);
 			} else {
-				addedServices = [...addedServices, serviceName];
-				serviceStatusMessage = `✅ ${serviceName} has been accommodated successfully!`;
+				selectedEssentialServices = [];
 			}
+		});
+	});
+
+	function toggleService(serviceName: string) {
+		if (!selectedBudgetTier) {
+			serviceStatusMessage = 'Please select a budget option first.';
+			return;
+		}
+
+		if (selectedBudgetTier === 'intimate') {
+			serviceStatusMessage = `⚠️ Intimate Wedding is an exclusive EventBright full-service package. Individual services cannot be modified.`;
+			return;
+		}
+
+		if (selectedEssentialServices.includes(serviceName)) {
+			selectedEssentialServices = selectedEssentialServices.filter((s) => s !== serviceName);
+			serviceStatusMessage = `❌ ${serviceName} has been removed from selection.`;
+		} else {
+			selectedEssentialServices = [...selectedEssentialServices, serviceName];
+			serviceStatusMessage = `✅ ${serviceName} has been added to selection.`;
 		}
 	}
 
@@ -327,13 +352,19 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 		}
 	});
 
-	let totalPrice = $derived(
-		basePrice +
-			addedServices.reduce((sum, serviceName) => {
-				const s = essentialServices.find((s) => s.name === serviceName);
-				return sum + (s ? s.price : 0);
-			}, 0)
-	);
+	let totalPrice = $derived.by(() => {
+		let price = basePrice;
+		essentialServices.forEach((service) => {
+			const isDefault = selectedBudgetTier && service.basePackage && service.basePackage.includes(selectedBudgetTier);
+			const isSelected = selectedEssentialServices.includes(service.name);
+			if (isDefault && !isSelected) {
+				price -= service.price || 0;
+			} else if (!isDefault && isSelected) {
+				price += service.price || 0;
+			}
+		});
+		return price;
+	});
 
 	let suggestedVendors = $derived.by(() => {
 		if (selectedBudgetTier === 'intimate') {
@@ -380,10 +411,34 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 		isGenerating = true;
 		showResults = false;
 
+		// Select one representative per category for the detailed breakdown based on user's selected services
+		const targetCategories = [];
+		selectedEssentialServices.forEach((serviceName) => {
+			if (serviceName === 'Catering') targetCategories.push('Catering');
+			else if (serviceName === 'Photography') targetCategories.push('Photography');
+			else if (serviceName === 'Decoration (Stage)') {
+				targetCategories.push('Event Decoration');
+				targetCategories.push('Stage Decoration');
+			}
+			else if (serviceName === 'Makeup') targetCategories.push('Makeup');
+			else if (serviceName === 'Car & Bus Rental') {
+				targetCategories.push('Car Rental');
+				targetCategories.push('Car & Bus Rental');
+			}
+			else if (serviceName === 'DJs' || serviceName === 'Fusion') {
+				if (!targetCategories.includes('Fusion / DJ')) targetCategories.push('Fusion / DJ');
+				if (!targetCategories.includes('Fusion')) targetCategories.push('Fusion');
+				if (!targetCategories.includes('DJs')) targetCategories.push('DJs');
+				if (!targetCategories.includes('Music / Band')) targetCategories.push('Music / Band');
+			} else {
+				targetCategories.push(serviceName);
+			}
+		});
+
 		let validVendors = vendorsData.filter((v) => {
 			const matchCity =
 				selectedCity === '' ||
-				v.Location.toLowerCase().includes(selectedCity.toLowerCase()) ||
+				(v.Location && v.Location.toLowerCase().includes(selectedCity.toLowerCase())) ||
 				v.Location === 'Anywhere In India';
 
 			let matchBudget = true;
@@ -393,27 +448,27 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 				if (tierStr !== 'intimate') {
 					let vendorTiers = (v['Budget Tier'] || '')
 						.split(',')
-						.map((t: string) => t.replace(/[-\s]/g, '').toLowerCase());
+						.map((t) => t.replace(/[-\s]/g, '').toLowerCase());
 					matchBudget = vendorTiers.includes(tierStr);
 				}
 			}
 
 			let matchTradition = true;
 			if (selectedTradition && selectedTradition !== 'Any Tradition') {
-				let vendorTrad = ((v as any).tradition || '').toLowerCase();
+				let vendorTrad = (v.tradition || '').toLowerCase();
 				matchTradition = vendorTrad.includes(selectedTradition.toLowerCase());
 			}
 
 			let matchDiet = true;
 			if (selectedDiet && selectedDiet !== 'Any') {
-				let vendorDiet = ((v as any).diet || '').toLowerCase();
+				let vendorDiet = (v.diet || '').toLowerCase();
 				matchDiet = vendorDiet.includes(selectedDiet.toLowerCase());
 			}
 
 			return matchCity && matchBudget && matchTradition && matchDiet;
 		});
 
-		const shuffle = (array: any[]) => {
+		const shuffle = (array) => {
 			let currentIndex = array.length,
 				randomIndex;
 			while (currentIndex > 0) {
@@ -428,21 +483,11 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 		validVendors = shuffle(validVendors);
 
 		// Group vendors by category for processing
-		const categoryMap: Record<string, any[]> = {};
+		const categoryMap = {};
 		validVendors.forEach((v) => {
 			if (!categoryMap[v.Category]) categoryMap[v.Category] = [];
 			categoryMap[v.Category].push(v);
 		});
-
-		// Select one representative per category for the detailed breakdown
-		const targetCategories = ['Photography', 'Catering', 'Event Decoration', 'Makeup'];
-		if (selectedBudgetTier) {
-			const tierClean = selectedBudgetTier.replace('-', '').toLowerCase();
-			if (['semipremium', 'premium', 'luxury'].includes(tierClean)) {
-				targetCategories.push('Fusion / DJ');
-				targetCategories.push('Car Rental');
-			}
-		}
 
 		const selectedArr: any[] = [];
 		selectedVendors = {};
@@ -499,11 +544,7 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 
 		activeFilter = 'Recommended';
 
-		setTimeout(() => {
-			document
-				.getElementById('loader-section')
-				?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-		}, 50);
+
 
 		setTimeout(() => {
 			isGenerating = false;
@@ -720,16 +761,13 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 					<div class="tags-container">
 						{#each essentialServices as service}
 							<button
-								class="service-tag {selectedBudgetTier &&
-								service.basePackage.includes(selectedBudgetTier)
-									? 'active-gold'
-									: addedServices.includes(service.name)
-										? 'active'
-										: ''}"
+								class="service-tag {selectedEssentialServices.includes(service.name)
+									? (selectedBudgetTier && service.basePackage.includes(selectedBudgetTier)
+										? 'active-gold'
+										: 'active')
+									: ''}"
 								onclick={() => toggleService(service.name)}
-								disabled={!!(
-									selectedBudgetTier && service.basePackage.includes(selectedBudgetTier)
-								)}
+								disabled={selectedBudgetTier === 'intimate'}
 							>
 								{service.name}
 							</button>
@@ -784,10 +822,7 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 	</div>
 
 	{#if isGenerating}
-		<section
-			id="loader-section"
-			style="padding: 4rem 2rem; display: flex; justify-content: center; align-items: center; min-height: 50vh;"
-		>
+		<div class="ai-loader-overlay" id="loader-section">
 			<div class="simple-loader-modal">
 				<div class="loader-logo-container">
 					<img src="/loader.png" alt="Loading..." class="loader-logo" />
@@ -797,7 +832,7 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 				</div>
 				<p class="simple-loader-text">Analyzing your requirements...</p>
 			</div>
-		</section>
+		</div>
 	{/if}
 
 	{#if showResults}
@@ -843,9 +878,7 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 								: 'Various Locations'}
 						</p>
 						<div class="vrc-rating">
-							<span class="vrc-stars" style="color: var(--accent-gold);"
-								>{vendor.starRating || '4.5★'}</span
-							>
+							<span class="vrc-stars" style="color: var(--accent-gold);">{@html renderStars(vendor.starRating)}</span>
 							<span class="vrc-events">{vendor.eventsDone || 25}+ events done</span>
 						</div>
 					</div>
@@ -1041,26 +1074,13 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 						style="cursor:pointer;"
 						onclick={() => (activeFilter = 'All')}>Show All</button
 					>
-					<button
-						class="vrc-tag {activeFilter === 'Catering' ? 'active-gold' : ''}"
-						style="cursor:pointer;"
-						onclick={() => (activeFilter = 'Catering')}>Catering</button
-					>
-					<button
-						class="vrc-tag {activeFilter === 'Event Decoration' ? 'active-gold' : ''}"
-						style="cursor:pointer;"
-						onclick={() => (activeFilter = 'Event Decoration')}>Event Decoration</button
-					>
-					<button
-						class="vrc-tag {activeFilter === 'Photography' ? 'active-gold' : ''}"
-						style="cursor:pointer;"
-						onclick={() => (activeFilter = 'Photography')}>Photography</button
-					>
-					<button
-						class="vrc-tag {activeFilter === 'Makeup' ? 'active-gold' : ''}"
-						style="cursor:pointer;"
-						onclick={() => (activeFilter = 'Makeup')}>Makeup</button
-					>
+					{#each [...new Set(recommendedVendors.map((v) => v.Category))] as category}
+						<button
+							class="vrc-tag {activeFilter === category ? 'active-gold' : ''}"
+							style="cursor:pointer;"
+							onclick={() => (activeFilter = category)}>{category}</button
+						>
+					{/each}
 				</div>
 			</div>
 
@@ -1086,22 +1106,22 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 					</div>
 
 					<div class="cbd-body">
-						<div class="cbd-row">
-							<span class="cbd-label">🍽 Catering <small>(Est. {guestCount} guests)</small></span>
-							<span class="cbd-value">₹{cateringCost.toLocaleString('en-IN')}</span>
-						</div>
-						<div class="cbd-row">
-							<span class="cbd-label">📸 Photography</span>
-							<span class="cbd-value">₹{photographyCost.toLocaleString('en-IN')}</span>
-						</div>
-						<div class="cbd-row">
-							<span class="cbd-label">✨ Event Management & Decoration</span>
-							<span class="cbd-value">₹{decorationCost.toLocaleString('en-IN')}</span>
-						</div>
-						<div class="cbd-row">
-							<span class="cbd-label">💄 Bridal & Party Makeup</span>
-							<span class="cbd-value">₹{makeupCost.toLocaleString('en-IN')}</span>
-						</div>
+						{#each Object.entries(selectedVendors) as [category, vendor]}
+							{#if vendor}
+								<div class="cbd-row">
+									<span class="cbd-label">
+										{#if category === 'Catering'}🍽 Catering <small>(Est. {guestCount} guests)</small>
+										{:else if category === 'Photography'}📸 Photography
+										{:else if category === 'Event Decoration'}✨ Event Management & Decoration
+										{:else if category === 'Makeup'}💄 Bridal & Party Makeup
+										{:else if category === 'Car Rental'}🚗 Car Rental
+										{:else if category === 'Fusion / DJ'}🎵 Fusion / DJ
+										{:else}🏢 {category}{/if}
+									</span>
+									<span class="cbd-value">₹{getNumericPrice(vendor).toLocaleString('en-IN')}</span>
+								</div>
+							{/if}
+						{/each}
 					</div>
 
 					<div class="cbd-footer">
@@ -1248,14 +1268,35 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 		align-items: center;
 		justify-content: center;
 	}
+	.ai-loader-overlay {
+		position: fixed;
+		inset: 0;
+		z-index: 9999;
+		background: rgba(0, 0, 0, 0.55);
+		backdrop-filter: blur(6px);
+		-webkit-backdrop-filter: blur(6px);
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		animation: overlay-fade-in 0.3s ease;
+	}
+	@keyframes overlay-fade-in {
+		from { opacity: 0; }
+		to   { opacity: 1; }
+	}
 	.simple-loader-modal {
 		background: #ffffff;
 		width: 90%;
 		max-width: 400px;
-		border-radius: 8px;
+		border-radius: 16px;
 		padding: 3rem 2rem;
-		box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
 		text-align: center;
+		animation: modal-pop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+	@keyframes modal-pop-in {
+		from { transform: scale(0.85); opacity: 0; }
+		to   { transform: scale(1);    opacity: 1; }
 	}
 	.loader-logo-container {
 		display: flex;

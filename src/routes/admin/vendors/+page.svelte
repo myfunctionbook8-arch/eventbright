@@ -506,9 +506,11 @@
 				<div class="form-group" style="flex:1;">
 					<label>Star Rating</label>
 					<select bind:value={formVendor.starRating}>
-						<option value="4★">4★</option>
-						<option value="4.5★">4.5★</option>
-						<option value="5★">5★</option>
+						<option value="3★">★★★☆☆ (3 stars)</option>
+						<option value="3.5★">★★★½☆ (3.5 stars)</option>
+						<option value="4★">★★★★☆ (4 stars)</option>
+						<option value="4.5★">★★★★½ (4.5 stars)</option>
+						<option value="5★">★★★★★ (5 stars)</option>
 					</select>
 				</div>
 			</div>
