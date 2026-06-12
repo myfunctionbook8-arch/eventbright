@@ -768,10 +768,13 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 
 				<button
 					class="btn-primary full-width generate-btn"
-					onclick={handleGenerate}
+					onclick={(e) => {
+						window.scrollBy({ top: 350, behavior: 'smooth' });
+						handleGenerate();
+					}}
 					style="margin-top: 2rem;"
 				>
-					✨ Ask AI: What can you do with this info?
+					✨ Generate AI Plan
 				</button>
 			</div>
 		</section>
