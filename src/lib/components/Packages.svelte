@@ -2,53 +2,136 @@
   import { onMount } from 'svelte';
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
+  import HoneymoonPromo from './HoneymoonPromo.svelte';
+  import { fade, fly } from 'svelte/transition';
 
   import { databases } from '$lib/appwrite';
+  import { Query, ID } from 'appwrite';
+  import { toast } from '$lib/stores/toast';
 
-  let packageRows: HTMLElement[] = [];
-  
-  let budget = $state({ title: 'Budget Wedding', price: '15000', vendors: '{"catering":"","photo":"","decor":""}' });
-  let moderate = $state({ title: 'Moderate Wedding', price: '45000', vendors: '{"catering":"","photo":"","decor":""}' });
-  let premium = $state({ title: 'Premium Wedding', price: '100000', vendors: '{"catering":"","photo":"","decor":""}' });
+  let packages = $state<any[]>([]);
+  let isLoading = $state(true);
 
-  function parseVendors(vStr: string) {
-    try {
-      return JSON.parse(vStr || '{}');
-    } catch(e) { return {}; }
-  }
-
-  let bV = $derived(parseVendors(budget.vendors));
-  let mV = $derived(parseVendors(moderate.vendors));
-  let pV = $derived(parseVendors(premium.vendors));
+  // Modal State
+  let showModal = $state(false);
+  let selectedPackage = $state<any>(null);
 
   onMount(async () => {
     try {
-      const res = await databases.listDocuments('6a28694e0011040384f9', 'Packages');
-      res.documents.forEach(doc => {
-         if (doc.tierId === 'budget') { budget.title = doc.title; budget.price = doc.price; budget.vendors = doc.vendors; }
-         if (doc.tierId === 'moderate') { moderate.title = doc.title; moderate.price = doc.price; moderate.vendors = doc.vendors; }
-         if (doc.tierId === 'premium') { premium.title = doc.title; premium.price = doc.price; premium.vendors = doc.vendors; }
+      const res = await databases.listDocuments('6a28694e0011040384f9', 'Packages', [Query.limit(100)]);
+      // Filter active and non-honeymoon packages
+      packages = res.documents.filter(doc => {
+         if (doc.tierId === 'honeymoon') return false;
+         let v: any = {};
+         try { v = JSON.parse(doc.vendors || '{}'); } catch(e) {}
+         return v.status !== 'Inactive';
+      }).sort((a,b) => {
+          return (a.price || '').localeCompare(b.price || '');
       });
-    } catch (e) { console.error('Failed to load packages', e); }
+    } catch (e) {
+      console.error('Failed to load packages', e);
+    } finally {
+      isLoading = false;
+    }
 
     if (typeof window !== 'undefined') {
       gsap.registerPlugin(ScrollTrigger);
-      
-      packageRows.forEach((row, i) => {
-        gsap.fromTo(row,
-          { y: 80, opacity: 0 },
-          { 
-            y: 0, opacity: 1, duration: 1.2, ease: 'power3.out',
-            scrollTrigger: {
-              trigger: row,
-              start: 'top 85%',
-              toggleActions: 'play reverse play reverse'
-            }
-          }
-        );
-      });
+      setTimeout(initScrollTriggers, 500);
     }
   });
+
+  function initScrollTriggers() {
+    const rows = document.querySelectorAll('.package-row');
+    rows.forEach((row) => {
+      gsap.fromTo(row,
+        { y: 80, opacity: 0 },
+        { 
+          y: 0, opacity: 1, duration: 1.2, ease: 'power3.out',
+          scrollTrigger: {
+            trigger: row,
+            start: 'top 85%',
+            toggleActions: 'play reverse play reverse'
+          }
+        }
+      );
+    });
+  }
+
+  function getVendors(pkg: any) {
+    try { return JSON.parse(pkg.vendors || '{}'); } catch(e) { return {}; }
+  }
+
+  function viewPackages(pkg: any) {
+    selectedPackage = pkg;
+    showModal = true;
+  }
+
+  function getShortDescription(desc: string) {
+    if (!desc) return 'Curated simplicity for intimate gatherings where every detail is meticulously refined.';
+    // Strip HTML/newlines for the short excerpt and truncate
+    const clean = desc.replace(/[\r\n]+/g, ' ').trim();
+    if (clean.length <= 180) return clean;
+    return clean.substring(0, 180) + '...';
+  }
+
+  // Consultation Modal State
+  let showConsultationModal = $state(false);
+  let consultName = $state('');
+  let consultPhone = $state('');
+  let consultEmail = $state('');
+  let consultDate = $state('');
+  let consultNotes = $state('');
+  let isSubmittingConsult = $state(false);
+
+  function openConsultation(pkg: any) {
+    selectedPackage = pkg;
+    showConsultationModal = true;
+  }
+
+  async function submitConsultation(e: Event) {
+    e.preventDefault();
+    if (!consultName || !consultPhone || !consultEmail) {
+      toast.show('Please fill in all required fields.', 'error');
+      return;
+    }
+
+    isSubmittingConsult = true;
+    try {
+      const requirements = `━━━━━━━━━━━━━━━━━━━━━
+📦 PACKAGE CONSULTATION
+━━━━━━━━━━━━━━━━━━━━━
+• Package: ${selectedPackage.title}
+• Price Range: ₹${selectedPackage.price}
+• Preferred Event Date: ${consultDate || 'Not specified'}
+
+━━━━━━━━━━━━━━━━━━━━━
+✍️ CLIENT NOTE
+━━━━━━━━━━━━━━━━━━━━━
+${consultNotes || 'No specific notes added.'}`;
+
+      await databases.createDocument('6a28694e0011040384f9', 'Consultations', ID.unique(), {
+        name: consultName,
+        phone: consultPhone,
+        email: consultEmail,
+        requirements: requirements,
+        budgetTier: selectedPackage.tierId || 'custom'
+      });
+
+      toast.show('Consultation booked successfully!', 'success');
+      showConsultationModal = false;
+      // Clear form
+      consultName = '';
+      consultPhone = '';
+      consultEmail = '';
+      consultDate = '';
+      consultNotes = '';
+    } catch (err) {
+      console.error(err);
+      toast.show('Failed to book consultation. Please try again.', 'error');
+    } finally {
+      isSubmittingConsult = false;
+    }
+  }
 </script>
 
 <div class="page-container">
@@ -59,72 +142,109 @@
   </section>
 
   <section class="packages-list">
-    <!-- Tier 01 -->
-    <div class="package-row" bind:this={packageRows[0]}>
-      <div class="package-img-container">
-        <div class="package-img" style="background-image: url('https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=2098&auto=format&fit=crop')"></div>
-      </div>
-      <div class="package-details">
-        <span class="eyebrow small">TIER 01</span>
-        <h2>{budget.title}</h2>
-        <p class="desc">Curated simplicity for intimate gatherings where every detail is meticulously refined.</p>
-        <div class="price">₹ {budget.price}</div>
-        <ul class="features-list" style="margin-top: 1.5rem; list-style: none; padding: 0;">
-          {#if bV.catering}<li style="margin-bottom: 0.5rem; color: var(--text-secondary);"><strong style="color: var(--accent-gold);">Catering:</strong> {bV.catering}</li>{/if}
-          {#if bV.photo}<li style="margin-bottom: 0.5rem; color: var(--text-secondary);"><strong style="color: var(--accent-gold);">Photo:</strong> {bV.photo}</li>{/if}
-          {#if bV.decor}<li style="margin-bottom: 0.5rem; color: var(--text-secondary);"><strong style="color: var(--accent-gold);">Decor:</strong> {bV.decor}</li>{/if}
-        </ul>
-        <div style="display: flex; gap: 1rem; margin-top: 2rem; margin-bottom: 2.5rem;">
-          <a href="/package/budget" class="btn-outline" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">VIEW MORE</a>
-          <button class="btn-primary" on:click={() => document.getElementById('contact')?.scrollIntoView({behavior: 'smooth'})}>BOOK CONSULTATION</button>
+    {#if isLoading}
+      <div style="text-align: center; color: var(--text-secondary); padding: 4rem 0;">Loading exclusive packages...</div>
+    {:else if packages.length === 0}
+      <div style="text-align: center; color: var(--text-secondary); padding: 4rem 0;">No active packages available.</div>
+    {:else}
+      {#each packages as pkg, i}
+        {@const v = getVendors(pkg)}
+        <div class="package-row {i % 2 !== 0 ? 'reverse' : ''}">
+          <div class="package-img-container">
+            <div class="package-img" style="background-image: url('{v.image || 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=2098&auto=format&fit=crop'}')"></div>
+          </div>
+          <div class="package-details {i % 2 !== 0 ? 'right-align' : ''}">
+            <span class="eyebrow small">TIER {String(i + 1).padStart(2, '0')}</span>
+            <h2>{pkg.title}</h2>
+            <p class="desc">{getShortDescription(v.description)}</p>
+            <div class="price">₹ {pkg.price}</div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 2rem; margin-bottom: 2.5rem; justify-content: {i % 2 !== 0 ? 'flex-end' : 'flex-start'};">
+              <button class="btn-outline" onclick={() => viewPackages(pkg)}>VIEW PACKAGES</button>
+              <button class="btn-primary" onclick={() => openConsultation(pkg)}>BOOK CONSULTATION</button>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-
-    <!-- Tier 02 -->
-    <div class="package-row reverse" bind:this={packageRows[1]}>
-      <div class="package-details right-align">
-        <span class="eyebrow small">TIER 02</span>
-        <h2>{moderate.title}</h2>
-        <p class="desc">A seamless blend of scale and sophistication, designed for the modern socialite.</p>
-        <div class="price">₹ {moderate.price}</div>
-        <ul class="features-list" style="margin-top: 1.5rem; list-style: none; padding: 0;">
-          {#if mV.catering}<li style="margin-bottom: 0.5rem; color: var(--text-secondary);"><strong style="color: var(--accent-gold);">Catering:</strong> {mV.catering}</li>{/if}
-          {#if mV.photo}<li style="margin-bottom: 0.5rem; color: var(--text-secondary);"><strong style="color: var(--accent-gold);">Photo:</strong> {mV.photo}</li>{/if}
-          {#if mV.decor}<li style="margin-bottom: 0.5rem; color: var(--text-secondary);"><strong style="color: var(--accent-gold);">Decor:</strong> {mV.decor}</li>{/if}
-        </ul>
-        <div style="display: flex; gap: 1rem; margin-top: 2rem; margin-bottom: 2.5rem; justify-content: flex-end;">
-          <a href="/package/moderate" class="btn-outline" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">VIEW MORE</a>
-          <button class="btn-primary" on:click={() => document.getElementById('contact')?.scrollIntoView({behavior: 'smooth'})}>BOOK CONSULTATION</button>
-        </div>
-      </div>
-      <div class="package-img-container">
-        <div class="package-img" style="background-image: url('https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=2069&auto=format&fit=crop')"></div>
-      </div>
-    </div>
-
-    <!-- Tier 03 -->
-    <div class="package-row" bind:this={packageRows[2]}>
-      <div class="package-img-container">
-        <div class="package-img" style="background-image: url('https://images.unsplash.com/photo-1520854221256-17451cc331bf?q=80&w=2070&auto=format&fit=crop')"></div>
-      </div>
-      <div class="package-details">
-        <span class="eyebrow small">TIER 03</span>
-        <h2>{premium.title}</h2>
-        <p class="desc">The ultimate expression of luxury. A full-ecosystem experience with zero compromises.</p>
-        <div class="price">₹ {premium.price}</div>
-        <ul class="features-list" style="margin-top: 1.5rem; list-style: none; padding: 0;">
-          {#if pV.catering}<li style="margin-bottom: 0.5rem; color: var(--text-secondary);"><strong style="color: var(--accent-gold);">Catering:</strong> {pV.catering}</li>{/if}
-          {#if pV.photo}<li style="margin-bottom: 0.5rem; color: var(--text-secondary);"><strong style="color: var(--accent-gold);">Photo:</strong> {pV.photo}</li>{/if}
-          {#if pV.decor}<li style="margin-bottom: 0.5rem; color: var(--text-secondary);"><strong style="color: var(--accent-gold);">Decor:</strong> {pV.decor}</li>{/if}
-        </ul>
-        <div style="display: flex; gap: 1rem; margin-top: 2rem; margin-bottom: 2.5rem;">
-          <button class="btn-primary" on:click={() => document.getElementById('contact')?.scrollIntoView({behavior: 'smooth'})}>INQUIRE FOR LEGACY</button>
-        </div>
-      </div>
-    </div>
+      {/each}
+    {/if}
   </section>
+
+  <HoneymoonPromo />
 </div>
+
+<!-- Modal for viewing package details categorized by budget range -->
+{#if showModal && selectedPackage}
+  {@const v = getVendors(selectedPackage)}
+  <div class="modal-overlay" onclick={() => (showModal = false)} transition:fade={{ duration: 200 }}>
+    <div class="modal-card" onclick={(e) => e.stopPropagation()} in:fly={{ y: 50, duration: 300 }}>
+      <button class="close-modal" onclick={() => (showModal = false)}>&times;</button>
+      
+      <div class="modal-header" style="text-align: center; margin-bottom: 2rem; border-bottom: 1px solid var(--card-border); padding-bottom: 1.5rem;">
+        <span class="eyebrow small">PACKAGE DETAILS</span>
+        <h2>{selectedPackage.title}</h2>
+        <div class="price-tag" style="margin-top: 0.5rem; display: inline-block;">₹ {selectedPackage.price}</div>
+      </div>
+
+      <div class="modal-body" style="white-space: pre-wrap; line-height: 1.8; color: var(--text-secondary); margin-bottom: 3rem; font-size: 1.05rem; text-align: left; max-height: 50vh; overflow-y: auto; padding-right: 0.5rem;">
+        {v.description || 'No package details provided.'}
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-primary full-width" onclick={() => { showModal = false; showConsultationModal = true; }}>
+          INQUIRE ABOUT THIS PACKAGE
+        </button>
+      </div>
+    </div>
+  </div>
+{/if}
+
+{#if showConsultationModal && selectedPackage}
+  <div class="modal-overlay" data-lenis-prevent onclick={() => (showConsultationModal = false)} transition:fade={{ duration: 200 }}>
+    <div class="modal-card" onclick={(e) => e.stopPropagation()} in:fly={{ y: 50, duration: 300 }}>
+      <button class="close-modal" onclick={() => (showConsultationModal = false)} style="color: #000;">&times;</button>
+      
+      <div class="modal-header" style="text-align: center; margin-bottom: 2rem; border-bottom: 1px solid var(--card-border); padding-bottom: 1.5rem;">
+        <span class="eyebrow small">BOOK A CONSULTATION</span>
+        <h2 style="font-family: var(--font-serif); font-size: 2rem; color: #000; margin: 0.5rem 0;">{selectedPackage.title}</h2>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">Submit your details to plan your luxury event with our AI wedding architects.</p>
+      </div>
+
+      <form onsubmit={submitConsultation}>
+        <div class="form-group" style="margin-bottom: 1.25rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 1px;">Full Name *</label>
+          <input type="text" bind:value={consultName} placeholder="Enter your full name" required style="width: 100%; padding: 0.8rem 1rem; border: 1px solid var(--card-border); border-radius: 4px; font-family: var(--font-sans); color: #000; background: #fff;" />
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.25rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 1px;">Phone Number *</label>
+          <input type="tel" bind:value={consultPhone} placeholder="Enter your phone number" required style="width: 100%; padding: 0.8rem 1rem; border: 1px solid var(--card-border); border-radius: 4px; font-family: var(--font-sans); color: #000; background: #fff;" />
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.25rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 1px;">Email Address *</label>
+          <input type="email" bind:value={consultEmail} placeholder="Enter your email" required style="width: 100%; padding: 0.8rem 1rem; border: 1px solid var(--card-border); border-radius: 4px; font-family: var(--font-sans); color: #000; background: #fff;" />
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.25rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 1px;">Event Date (Optional)</label>
+          <input type="date" bind:value={consultDate} style="width: 100%; padding: 0.8rem 1rem; border: 1px solid var(--card-border); border-radius: 4px; font-family: var(--font-sans); color: #000; background: #fff; color-scheme: light;" />
+        </div>
+
+        <div class="form-group" style="margin-bottom: 2rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 1px;">Notes / Custom Requests (Optional)</label>
+          <textarea bind:value={consultNotes} placeholder="Describe any custom requirements..." rows="3" style="width: 100%; padding: 0.8rem 1rem; border: 1px solid var(--card-border); border-radius: 4px; font-family: var(--font-sans); resize: vertical; color: #000; background: #fff;"></textarea>
+        </div>
+
+        <div class="modal-footer" style="border-top: 1px solid var(--card-border); padding-top: 1.5rem; display: flex; gap: 1rem; justify-content: flex-end;">
+          <button type="button" class="btn-cancel" onclick={() => (showConsultationModal = false)} style="padding: 0.8rem 1.5rem; background: transparent; border: 1px solid var(--card-border); border-radius: 4px; cursor: pointer; color: #000;">Cancel</button>
+          <button type="submit" class="btn-primary" disabled={isSubmittingConsult} style="padding: 0.8rem 1.5rem; border-radius: 4px;">
+            {isSubmittingConsult ? 'Booking...' : 'Book Consultation'}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+{/if}
 
 <style>
   /* Typography */
@@ -176,7 +296,7 @@
     align-items: center;
   }
   .package-row.reverse {
-    flex-direction: row;
+    flex-direction: row-reverse;
   }
   
   .package-img-container {
@@ -223,73 +343,167 @@
     margin-bottom: 1.5rem;
   }
   
-  .features-list {
-    list-style: none;
-    padding: 0;
-    margin-bottom: 2.5rem;
-  }
-  .features-list li {
-    font-size: 0.75rem;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--text-primary);
-    margin-bottom: 1rem;
-    position: relative;
-    padding-left: 1.5rem;
-  }
-  .features-list.right li {
-    padding-left: 0;
-    padding-right: 1.5rem;
-  }
-  .features-list li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 12px;
-    height: 12px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4af37' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cpolyline points='16 12 12 8 8 12'%3E%3C/polyline%3E%3Cline x1='12' y1='16' x2='12' y2='8'%3E%3C/line%3E%3C/svg%3E") no-repeat center;
-  }
-  .features-list.right li::before {
-    left: auto;
-    right: 0;
-  }
-  
   .btn-outline {
     padding: 1rem 2rem;
     letter-spacing: 1px;
     font-size: 0.8rem;
+    background: transparent;
+    border: 1px solid var(--text-primary);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 4px;
+  }
+  .btn-outline:hover {
+    border-color: var(--accent-gold);
+    color: var(--accent-gold);
   }
   .btn-primary {
     padding: 1rem 2rem;
     letter-spacing: 1px;
     font-size: 0.8rem;
+    background: var(--accent-gradient);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+    font-weight: bold;
+    box-shadow: 0 4px 15px var(--accent-glow);
+    transition: all 0.3s ease;
+  }
+  .btn-primary:hover {
+    background: var(--accent-gold-hover);
+    transform: translateY(-2px);
+  }
+  .full-width {
+    width: 100%;
+    padding: 1.2rem;
+    font-size: 0.9rem;
+    letter-spacing: 1.5px;
+  }
+
+  /* Modal Styles */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    display: block;
+    z-index: 1000;
+    padding: 2rem 1rem;
+    overflow-y: auto;
+  }
+  .modal-card {
+    background: #ffffff;
+    border: 1px solid var(--accent-gold);
+    border-radius: 12px;
+    padding: 3rem;
+    width: 100%;
+    max-width: 700px;
+    margin: 2rem auto;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  }
+  .close-modal {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    background: transparent;
+    border: none;
+    font-size: 2rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+  }
+  .modal-header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+  .modal-header h2 {
+    font-family: var(--font-serif);
+    font-size: 2.5rem;
+    color: #000;
+    margin: 0.5rem 0;
+  }
+  .price-tag {
+    display: inline-block;
+    background: rgba(212, 175, 55, 0.1);
+    color: var(--accent-gold);
+    padding: 0.5rem 1.5rem;
+    border-radius: 20px;
+    font-weight: bold;
+    font-family: var(--font-sans);
+    margin-bottom: 1rem;
+  }
+  .modal-desc {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+  .service-item {
+    display: flex;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    background: var(--bg-color);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    transition: transform 0.3s ease;
+  }
+  .service-item:hover {
+    border-color: rgba(212, 175, 55, 0.3);
+    background: rgba(212, 175, 55, 0.02);
+  }
+  .service-icon {
+    font-size: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+  }
+  .service-info h3 {
+    font-family: var(--font-serif);
+    color: var(--accent-gold);
+    margin: 0 0 0.5rem 0;
+    font-size: 1.2rem;
+  }
+  .service-info p {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .modal-footer {
+    border-top: 1px solid var(--card-border);
+    padding-top: 2rem;
   }
 
   @media (max-width: 1024px) {
-    .packages-hero h1 {
-      font-size: 2.8rem;
-    }
-    .package-row {
-      flex-direction: column !important;
-      gap: 3rem;
-    }
-    .package-img-container {
-      width: 100%;
-      height: 350px;
-    }
-    .package-details.right-align {
-      text-align: left;
-      align-items: flex-start;
-    }
-    .features-list.right li {
-      padding-right: 0;
-      padding-left: 1.5rem;
-    }
-    .features-list.right li::before {
-      right: auto;
-      left: 0;
-    }
+    .packages-hero h1 { font-size: 2.8rem; }
+    .package-row { flex-direction: column !important; gap: 3rem; }
+    .package-img-container { width: 100%; height: 350px; }
+    .package-details.right-align { text-align: left; align-items: flex-start; }
+  }
+  @media (max-width: 600px) {
+    .modal-card { padding: 2rem; }
+    .service-item { flex-direction: column; gap: 1rem; text-align: center; }
+    .service-icon { margin: 0 auto; }
   }
 </style>

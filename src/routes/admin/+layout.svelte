@@ -69,15 +69,16 @@
     <aside class="sidebar">
       <div class="logo">Admin</div>
       <nav>
-        <a href="/admin">Dashboard</a>
-        <a href="/admin/vendors">Vendors</a>
-        <a href="/admin/venues">Manage Venues</a>
-        <a href="/admin/services">Essential Services</a>
-        <a href="/admin/packages">Instant Packages</a>
-        <a href="/admin/consultations">Consultations</a>
-        <a href="/admin/inquiries">Inquiries</a>
-        <a href="/admin/venue-inquiries">Venue Inquiries</a>
-        <a href="/admin/settings">Settings</a>
+        <a href="/admin">📊 Dashboard</a>
+        <a href="/admin/vendors">🏪 Vendors</a>
+        <a href="/admin/venues">🏰 Manage Venues</a>
+        <a href="/admin/services">🛠️ Essential Services</a>
+        <a href="/admin/packages">📦 Instant Packages</a>
+        <a href="/admin/honeymoon">🌴 Honeymoon Packages</a>
+        <a href="/admin/consultations">💬 Consultations</a>
+        <a href="/admin/inquiries">📥 Inquiries</a>
+        <a href="/admin/venue-inquiries">📅 Venue Inquiries</a>
+        <a href="/admin/settings">⚙️ Settings</a>
       </nav>
       <div class="logout-container">
         <button class="logout-btn" onclick={handleLogout}>Log Out</button>
@@ -122,13 +123,15 @@
     gap: 0.5rem;
   }
   .sidebar nav a {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
     padding: 1rem 2rem;
     color: var(--text-secondary);
     text-decoration: none;
-    font-size: 0.9rem;
-    letter-spacing: 1px;
-    text-transform: uppercase;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+    font-weight: 500;
     transition: all 0.3s ease;
     border-left: 3px solid transparent;
   }
@@ -136,6 +139,7 @@
     color: var(--accent-gold);
     background: rgba(212, 175, 55, 0.05);
     border-left-color: var(--accent-gold);
+    transform: translateX(5px);
   }
   .content {
     flex: 1;

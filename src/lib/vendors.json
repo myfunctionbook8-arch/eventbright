@@ -1,227 +1,227 @@
 [
-  {
-    "Vendor Name": "Mango Catering",
-    "Category": "Catering",
-    "Location": "Thrissur, Ernakulam",
-    "Budget Tier": "Budget, Standard, Semi Premium, Premium, Luxury",
-    "Price": "{\"budget\": \"₹250/plate\", \"standard\": \"₹250/plate\", \"semipremium\": \"₹250/plate\", \"premium\": \"₹250/plate\", \"luxury\": \"₹250/plate\"}",
-    "Services": "Catering",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "100 Catering",
-    "Category": "Catering",
-    "Location": "Thrissur, Ernakulam",
-    "Budget Tier": "Budget, Standard, Semi Premium, Premium, Luxury",
-    "Price": "{\"budget\": \"₹250/plate\", \"standard\": \"₹250/plate\", \"semipremium\": \"₹250/plate\", \"premium\": \"₹250/plate\", \"luxury\": \"₹250/plate\"}",
-    "Services": "Catering",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Marvel Catering",
-    "Category": "Catering",
-    "Location": "Thrissur, Ernakulam",
-    "Budget Tier": "Budget, Standard, Semi Premium, Premium, Luxury",
-    "Price": "{\"budget\": \"₹250/plate\", \"standard\": \"₹250/plate\", \"semipremium\": \"₹250/plate\", \"premium\": \"₹250/plate\", \"luxury\": \"₹250/plate\"}",
-    "Services": "Catering",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Krishna Catering",
-    "Category": "Catering",
-    "Location": "Thrissur, Ernakulam",
-    "Budget Tier": "Budget, Standard, Semi Premium, Premium, Luxury",
-    "Price": "{\"budget\": \"₹250/plate\", \"standard\": \"₹250/plate\", \"semipremium\": \"₹250/plate\", \"premium\": \"₹250/plate\", \"luxury\": \"₹250/plate\"}",
-    "Services": "Catering",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Miracle Catering",
-    "Category": "Catering",
-    "Location": "Palakkad",
-    "Budget Tier": "Budget, Standard, Semi Premium, Premium, Luxury",
-    "Price": "{\"budget\": \"₹250/plate\", \"standard\": \"₹250/plate\", \"semipremium\": \"₹250/plate\", \"premium\": \"₹250/plate\", \"luxury\": \"₹250/plate\"}",
-    "Services": "Catering",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Classic Catering",
-    "Category": "Catering",
-    "Location": "Alapuzha",
-    "Budget Tier": "Budget, Standard, Semi Premium, Premium, Luxury",
-    "Price": "{\"budget\": \"₹250/plate\", \"standard\": \"₹250/plate\", \"semipremium\": \"₹250/plate\", \"premium\": \"₹250/plate\", \"luxury\": \"₹250/plate\"}",
-    "Services": "Catering",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Dream Choice",
-    "Category": "Catering",
-    "Location": "Thrissur, Ernakulam",
-    "Budget Tier": "Standard, Semi Premium, Premium, Luxury",
-    "Price": "{\"standard\": \"₹300/plate\", \"semipremium\": \"₹300/plate\", \"premium\": \"₹300/plate\", \"luxury\": \"₹300/plate\"}",
-    "Services": "Catering",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Dwaraka Catering",
-    "Category": "Catering",
-    "Location": "Thrissur, Ernakulam",
-    "Budget Tier": "Standard, Semi Premium, Premium, Luxury",
-    "Price": "{\"standard\": \"₹300/plate\", \"semipremium\": \"₹300/plate\", \"premium\": \"₹300/plate\", \"luxury\": \"₹300/plate\"}",
-    "Services": "Catering",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Pereppadan Food Court",
-    "Category": "Catering",
-    "Location": "Thrissur, Ernakulam",
-    "Budget Tier": "Semi Premium, Premium, Luxury",
-    "Price": "{\"semipremium\": \"₹450/plate\", \"premium\": \"₹450/plate\", \"luxury\": \"₹450/plate\"}",
-    "Services": "Catering",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Metro Catering",
-    "Category": "Catering",
-    "Location": "Kannur",
-    "Budget Tier": "Semi Premium, Premium, Luxury",
-    "Price": "{\"semipremium\": \"₹400/plate\", \"premium\": \"₹400/plate\", \"luxury\": \"₹400/plate\"}",
-    "Services": "Catering",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Priyam Catering",
-    "Category": "Catering",
-    "Location": "Malapuram",
-    "Budget Tier": "Semi Premium, Premium, Luxury",
-    "Price": "{\"semipremium\": \"₹400/plate\", \"premium\": \"₹400/plate\", \"luxury\": \"₹400/plate\"}",
-    "Services": "Catering",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "365 Photography",
-    "Category": "Photography",
-    "Location": "Anywhere In India",
-    "Budget Tier": "Budget, Standard, Semi Premium",
-    "Price": "{\"budget\": \"₹20,000\", \"standard\": \"₹20,000\", \"semipremium\": \"₹20,000\"}",
-    "Services": "Photography",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Ad On Wedding",
-    "Category": "Photography",
-    "Location": "Anywhere In India",
-    "Budget Tier": "Budget, Standard, Semi Premium",
-    "Price": "{\"budget\": \"₹20,000\", \"standard\": \"₹20,000\", \"semipremium\": \"₹20,000\"}",
-    "Services": "Photography",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Stories by Mistic Castle",
-    "Category": "Photography",
-    "Location": "Anywhere In India",
-    "Budget Tier": "Budget, Standard, Semi Premium",
-    "Price": "{\"budget\": \"₹25,000\", \"standard\": \"₹25,000\", \"semipremium\": \"₹25,000\"}",
-    "Services": "Photography",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Black Media",
-    "Category": "Photography",
-    "Location": "Anywhere In India",
-    "Budget Tier": "Budget, Standard, Semi Premium",
-    "Price": "{\"budget\": \"₹25,000\", \"standard\": \"₹25,000\", \"semipremium\": \"₹25,000\"}",
-    "Services": "Photography",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "XD Creation Photography",
-    "Category": "Photography",
-    "Location": "Anywhere In India",
-    "Budget Tier": "Premium, Luxury",
-    "Price": "{\"premium\": \"₹75,000\", \"luxury\": \"₹75,000\"}",
-    "Services": "Photography",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Carmel Events",
-    "Category": "Stage Decoration",
-    "Location": "Thrissur, Ernakulam",
-    "Budget Tier": "Budget, Standard, Semi Premium, Premium",
-    "Price": "{\"budget\": \"₹25,000\", \"standard\": \"₹25,000\", \"semipremium\": \"₹25,000\", \"premium\": \"₹25,000\"}",
-    "Services": "Stage Decoration",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Wedlock Events",
-    "Category": "Stage Decoration",
-    "Location": "Thrissur, Ernakulam",
-    "Budget Tier": "Budget, Standard, Semi Premium, Premium",
-    "Price": "{\"budget\": \"₹30,000\", \"standard\": \"₹30,000\", \"semipremium\": \"₹30,000\", \"premium\": \"₹30,000\"}",
-    "Services": "Stage Decoration",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Zam Zam Events",
-    "Category": "Stage Decoration",
-    "Location": "Thrissur, Ernakulam",
-    "Budget Tier": "Budget, Standard, Semi Premium, Premium",
-    "Price": "{\"budget\": \"₹30,000\", \"standard\": \"₹30,000\", \"semipremium\": \"₹30,000\", \"premium\": \"₹30,000\"}",
-    "Services": "Stage Decoration",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Butterfly Events",
-    "Category": "Stage Decoration",
-    "Location": "Thrissur, Ernakulam",
-    "Budget Tier": "Budget, Standard, Semi Premium, Premium",
-    "Price": "{\"budget\": \"₹35,000\", \"standard\": \"₹35,000\", \"semipremium\": \"₹35,000\", \"premium\": \"₹35,000\"}",
-    "Services": "Stage Decoration",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Dina Events",
-    "Category": "Stage Decoration",
-    "Location": "Kollam",
-    "Budget Tier": "Budget, Standard, Semi Premium, Premium",
-    "Price": "{\"budget\": \"₹35,000\", \"standard\": \"₹35,000\", \"semipremium\": \"₹35,000\", \"premium\": \"₹35,000\"}",
-    "Services": "Stage Decoration",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Macaw Events",
-    "Category": "Stage Decoration",
-    "Location": "Thrissur, Ernakulam",
-    "Budget Tier": "Standard, Semi Premium, Premium",
-    "Price": "{\"standard\": \"₹50,000\", \"semipremium\": \"₹50,000\", \"premium\": \"₹50,000\"}",
-    "Services": "Stage Decoration",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "V Cube Events",
-    "Category": "Stage Decoration",
-    "Location": "Thrissur, Ernakulam",
-    "Budget Tier": "Standard, Semi Premium, Premium",
-    "Price": "{\"standard\": \"₹60,000\", \"semipremium\": \"₹60,000\", \"premium\": \"₹60,000\"}",
-    "Services": "Stage Decoration",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Signature Events",
-    "Category": "Stage Decoration",
-    "Location": "Thrissur, Ernakulam",
-    "Budget Tier": "Semi Premium, Premium, Luxury",
-    "Price": "{\"semipremium\": \"₹80,000\", \"premium\": \"₹80,000\", \"luxury\": \"₹80,000\"}",
-    "Services": "Stage Decoration",
-    "Description": ""
-  },
-  {
-    "Vendor Name": "Cerebral Events",
-    "Category": "Stage Decoration",
-    "Location": "Thrissur, Ernakulam",
-    "Budget Tier": "Semi Premium, Premium, Luxury",
-    "Price": "{\"semipremium\": \"₹1,00,000\", \"premium\": \"₹1,00,000\", \"luxury\": \"₹1,00,000\"}",
-    "Services": "Stage Decoration",
-    "Description": ""
-  }
+	{
+		"Vendor Name": "Mango Catering",
+		"Category": "Catering",
+		"Location": "Thrissur, Ernakulam",
+		"Budget Tier": "Budget, Standard, Semi Premium, Premium, Luxury",
+		"Price": "{\"budget\": \"₹250/plate\", \"standard\": \"₹250/plate\", \"semipremium\": \"₹250/plate\", \"premium\": \"₹250/plate\", \"luxury\": \"₹250/plate\"}",
+		"Services": "Catering",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "100 Catering",
+		"Category": "Catering",
+		"Location": "Thrissur, Ernakulam",
+		"Budget Tier": "Budget, Standard, Semi Premium, Premium, Luxury",
+		"Price": "{\"budget\": \"₹250/plate\", \"standard\": \"₹250/plate\", \"semipremium\": \"₹250/plate\", \"premium\": \"₹250/plate\", \"luxury\": \"₹250/plate\"}",
+		"Services": "Catering",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "Marvel Catering",
+		"Category": "Catering",
+		"Location": "Thrissur, Ernakulam",
+		"Budget Tier": "Budget, Standard, Semi Premium, Premium, Luxury",
+		"Price": "{\"budget\": \"₹250/plate\", \"standard\": \"₹250/plate\", \"semipremium\": \"₹250/plate\", \"premium\": \"₹250/plate\", \"luxury\": \"₹250/plate\"}",
+		"Services": "Catering",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "Krishna Catering",
+		"Category": "Catering",
+		"Location": "Thrissur, Ernakulam",
+		"Budget Tier": "Budget, Standard, Semi Premium, Premium, Luxury",
+		"Price": "{\"budget\": \"₹250/plate\", \"standard\": \"₹250/plate\", \"semipremium\": \"₹250/plate\", \"premium\": \"₹250/plate\", \"luxury\": \"₹250/plate\"}",
+		"Services": "Catering",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "Miracle Catering",
+		"Category": "Catering",
+		"Location": "Palakkad",
+		"Budget Tier": "Budget, Standard, Semi Premium, Premium, Luxury",
+		"Price": "{\"budget\": \"₹250/plate\", \"standard\": \"₹250/plate\", \"semipremium\": \"₹250/plate\", \"premium\": \"₹250/plate\", \"luxury\": \"₹250/plate\"}",
+		"Services": "Catering",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "Classic Catering",
+		"Category": "Catering",
+		"Location": "Alapuzha",
+		"Budget Tier": "Budget, Standard, Semi Premium, Premium, Luxury",
+		"Price": "{\"budget\": \"₹250/plate\", \"standard\": \"₹250/plate\", \"semipremium\": \"₹250/plate\", \"premium\": \"₹250/plate\", \"luxury\": \"₹250/plate\"}",
+		"Services": "Catering",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "Dream Choice",
+		"Category": "Catering",
+		"Location": "Thrissur, Ernakulam",
+		"Budget Tier": "Standard, Semi Premium, Premium, Luxury",
+		"Price": "{\"standard\": \"₹300/plate\", \"semipremium\": \"₹300/plate\", \"premium\": \"₹300/plate\", \"luxury\": \"₹300/plate\"}",
+		"Services": "Catering",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "Dwaraka Catering",
+		"Category": "Catering",
+		"Location": "Thrissur, Ernakulam",
+		"Budget Tier": "Standard, Semi Premium, Premium, Luxury",
+		"Price": "{\"standard\": \"₹300/plate\", \"semipremium\": \"₹300/plate\", \"premium\": \"₹300/plate\", \"luxury\": \"₹300/plate\"}",
+		"Services": "Catering",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "Pereppadan Food Court",
+		"Category": "Catering",
+		"Location": "Thrissur, Ernakulam",
+		"Budget Tier": "Semi Premium, Premium, Luxury",
+		"Price": "{\"semipremium\": \"₹450/plate\", \"premium\": \"₹450/plate\", \"luxury\": \"₹450/plate\"}",
+		"Services": "Catering",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "Metro Catering",
+		"Category": "Catering",
+		"Location": "Kannur",
+		"Budget Tier": "Semi Premium, Premium, Luxury",
+		"Price": "{\"semipremium\": \"₹400/plate\", \"premium\": \"₹400/plate\", \"luxury\": \"₹400/plate\"}",
+		"Services": "Catering",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "Priyam Catering",
+		"Category": "Catering",
+		"Location": "Malapuram",
+		"Budget Tier": "Semi Premium, Premium, Luxury",
+		"Price": "{\"semipremium\": \"₹400/plate\", \"premium\": \"₹400/plate\", \"luxury\": \"₹400/plate\"}",
+		"Services": "Catering",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "365 Photography",
+		"Category": "Photography",
+		"Location": "Anywhere In India",
+		"Budget Tier": "Budget, Standard, Semi Premium",
+		"Price": "{\"budget\": \"₹20,000\", \"standard\": \"₹20,000\", \"semipremium\": \"₹20,000\"}",
+		"Services": "Photography",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "Ad On Wedding",
+		"Category": "Photography",
+		"Location": "Anywhere In India",
+		"Budget Tier": "Budget, Standard, Semi Premium",
+		"Price": "{\"budget\": \"₹20,000\", \"standard\": \"₹20,000\", \"semipremium\": \"₹20,000\"}",
+		"Services": "Photography",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "Stories by Mistic Castle",
+		"Category": "Photography",
+		"Location": "Anywhere In India",
+		"Budget Tier": "Budget, Standard, Semi Premium",
+		"Price": "{\"budget\": \"₹25,000\", \"standard\": \"₹25,000\", \"semipremium\": \"₹25,000\"}",
+		"Services": "Photography",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "Black Media",
+		"Category": "Photography",
+		"Location": "Anywhere In India",
+		"Budget Tier": "Budget, Standard, Semi Premium",
+		"Price": "{\"budget\": \"₹25,000\", \"standard\": \"₹25,000\", \"semipremium\": \"₹25,000\"}",
+		"Services": "Photography",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "XD Creation Photography",
+		"Category": "Photography",
+		"Location": "Anywhere In India",
+		"Budget Tier": "Premium, Luxury",
+		"Price": "{\"premium\": \"₹75,000\", \"luxury\": \"₹75,000\"}",
+		"Services": "Photography",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "Carmel Events",
+		"Category": "Event Decoration",
+		"Location": "Thrissur, Ernakulam",
+		"Budget Tier": "Budget, Standard, Semi Premium, Premium",
+		"Price": "{\"budget\": \"₹25,000\", \"standard\": \"₹25,000\", \"semipremium\": \"₹25,000\", \"premium\": \"₹25,000\"}",
+		"Services": "Event Decoration",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "Wedlock Events",
+		"Category": "Event Decoration",
+		"Location": "Thrissur, Ernakulam",
+		"Budget Tier": "Budget, Standard, Semi Premium, Premium",
+		"Price": "{\"budget\": \"₹30,000\", \"standard\": \"₹30,000\", \"semipremium\": \"₹30,000\", \"premium\": \"₹30,000\"}",
+		"Services": "Event Decoration",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "Zam Zam Events",
+		"Category": "Event Decoration",
+		"Location": "Thrissur, Ernakulam",
+		"Budget Tier": "Budget, Standard, Semi Premium, Premium",
+		"Price": "{\"budget\": \"₹30,000\", \"standard\": \"₹30,000\", \"semipremium\": \"₹30,000\", \"premium\": \"₹30,000\"}",
+		"Services": "Event Decoration",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "Butterfly Events",
+		"Category": "Event Decoration",
+		"Location": "Thrissur, Ernakulam",
+		"Budget Tier": "Budget, Standard, Semi Premium, Premium",
+		"Price": "{\"budget\": \"₹35,000\", \"standard\": \"₹35,000\", \"semipremium\": \"₹35,000\", \"premium\": \"₹35,000\"}",
+		"Services": "Event Decoration",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "Dina Events",
+		"Category": "Event Decoration",
+		"Location": "Kollam",
+		"Budget Tier": "Budget, Standard, Semi Premium, Premium",
+		"Price": "{\"budget\": \"₹35,000\", \"standard\": \"₹35,000\", \"semipremium\": \"₹35,000\", \"premium\": \"₹35,000\"}",
+		"Services": "Event Decoration",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "Macaw Events",
+		"Category": "Event Decoration",
+		"Location": "Thrissur, Ernakulam",
+		"Budget Tier": "Standard, Semi Premium, Premium",
+		"Price": "{\"standard\": \"₹50,000\", \"semipremium\": \"₹50,000\", \"premium\": \"₹50,000\"}",
+		"Services": "Event Decoration",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "V Cube Events",
+		"Category": "Event Decoration",
+		"Location": "Thrissur, Ernakulam",
+		"Budget Tier": "Standard, Semi Premium, Premium",
+		"Price": "{\"standard\": \"₹60,000\", \"semipremium\": \"₹60,000\", \"premium\": \"₹60,000\"}",
+		"Services": "Event Decoration",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "Signature Events",
+		"Category": "Event Decoration",
+		"Location": "Thrissur, Ernakulam",
+		"Budget Tier": "Semi Premium, Premium, Luxury",
+		"Price": "{\"semipremium\": \"₹80,000\", \"premium\": \"₹80,000\", \"luxury\": \"₹80,000\"}",
+		"Services": "Event Decoration",
+		"Description": ""
+	},
+	{
+		"Vendor Name": "Cerebral Events",
+		"Category": "Event Decoration",
+		"Location": "Thrissur, Ernakulam",
+		"Budget Tier": "Semi Premium, Premium, Luxury",
+		"Price": "{\"semipremium\": \"₹1,00,000\", \"premium\": \"₹1,00,000\", \"luxury\": \"₹1,00,000\"}",
+		"Services": "Event Decoration",
+		"Description": ""
+	}
 ]

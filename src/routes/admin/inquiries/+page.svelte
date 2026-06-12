@@ -9,6 +9,37 @@
   let inquiries = $state<any[]>([]);
   let isLoading = $state(true);
 
+  let searchQuery = $state('');
+  let filterType = $state('All');
+  let sortBy = $state('date_desc');
+
+  let filteredInquiries = $derived(
+    inquiries
+      .filter((inq) => {
+        const q = searchQuery.toLowerCase();
+        const matchesSearch = q === '' || 
+          (inq.name || '').toLowerCase().includes(q) || 
+          (inq.email || '').toLowerCase().includes(q) || 
+          (inq.message || '').toLowerCase().includes(q);
+        
+        let type = 'General';
+        if (inq.inqType === 'Instant Package Inquiries') type = 'Package';
+        if (inq.message && inq.message.includes('Franchise/Investor')) type = 'Investor';
+
+        const matchesType = filterType === 'All' || type === filterType;
+
+        return matchesSearch && matchesType;
+      })
+      .sort((a, b) => {
+        const timeA = new Date(a.$createdAt).getTime();
+        const timeB = new Date(b.$createdAt).getTime();
+        if (sortBy === 'date_desc') return timeB - timeA;
+        if (sortBy === 'date_asc') return timeA - timeB;
+        if (sortBy === 'name') return (a.name || '').localeCompare(b.name || '');
+        return 0;
+      })
+  );
+
   onMount(async () => {
     try {
       const contactsRes = databases.listDocuments(DATABASE_ID, COLLECTION_ID, [
@@ -46,11 +77,31 @@
     <p class="subtitle">Manage leads from the Franchise platform and standard contact form.</p>
   </div>
 
+  <div class="controls-panel">
+    <input 
+      type="text" 
+      placeholder="🔍 Search by name, email, or message..." 
+      bind:value={searchQuery} 
+      class="search-input"
+    />
+    <select bind:value={filterType} class="filter-select">
+      <option value="All">All Inquiry Types</option>
+      <option value="General">General</option>
+      <option value="Package">Instant Package</option>
+      <option value="Investor">Investor</option>
+    </select>
+    <select bind:value={sortBy} class="filter-select">
+      <option value="date_desc">Sort: Newest First</option>
+      <option value="date_asc">Sort: Oldest First</option>
+      <option value="name">Sort: Name (A-Z)</option>
+    </select>
+  </div>
+
   <div class="card">
     {#if isLoading}
       <div class="loading">Loading inquiries...</div>
-    {:else if inquiries.length === 0}
-      <div class="empty-state">No inquiries found yet.</div>
+    {:else if filteredInquiries.length === 0}
+      <div class="empty-state">No inquiries match your search.</div>
     {:else}
       <div class="table-container">
         <table>
@@ -63,7 +114,7 @@
             </tr>
           </thead>
           <tbody>
-            {#each inquiries as inquiry}
+            {#each filteredInquiries as inquiry}
               <tr>
                 <td class="date-col">{new Date(inquiry.$createdAt).toLocaleDateString()}</td>
                 <td class="name-col">{inquiry.name}</td>
@@ -101,6 +152,11 @@
   
   .loading, .empty-state { text-align: center; color: var(--text-secondary); padding: 3rem 0; }
   
+  .controls-panel { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+  .search-input { flex: 2; min-width: 250px; padding: 0.8rem 1rem; border: 1px solid var(--card-border); border-radius: 4px; background: rgba(255,255,255,0.03); color: var(--text-primary); font-family: var(--font-sans); }
+  .filter-select { flex: 1; min-width: 150px; padding: 0.8rem 1rem; border: 1px solid var(--card-border); border-radius: 4px; background: var(--card-bg); color: var(--text-primary); font-family: var(--font-sans); cursor: pointer; }
+  .search-input:focus, .filter-select:focus { outline: none; border-color: var(--accent-gold); }
+
   .table-container { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; text-align: left; }
   th { padding: 1rem; border-bottom: 1px solid var(--accent-gold); color: var(--text-secondary); font-weight: normal; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; }
