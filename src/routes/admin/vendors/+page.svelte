@@ -105,7 +105,9 @@
 		isLoading = true;
 		console.log('Fetching vendors from Appwrite...');
 		try {
-			const response = await databases.listDocuments(DATABASE_ID, COLLECTION_ID, [Query.limit(100)]);
+			const response = await databases.listDocuments(DATABASE_ID, COLLECTION_ID, [
+				Query.limit(100)
+			]);
 			console.log('Appwrite response received:', response);
 			vendors = response.documents.map((doc) => ({
 				id: doc.$id,
@@ -124,8 +126,14 @@
 			console.log('Vendors mapped successfully.');
 		} catch (error) {
 			console.error('Error fetching vendors:', error);
-			if ((error as any).code >= 500 || error.message === 'Failed to fetch' || error.message === 'Network request failed') {
-				showStatus(`Appwrite is down or blocked. (${error.message}). Loaded offline fallback data.`);
+			if (
+				(error as any).code >= 500 ||
+				error.message === 'Failed to fetch' ||
+				error.message === 'Network request failed'
+			) {
+				showStatus(
+					`Appwrite is down or blocked. (${error.message}). Loaded offline fallback data.`
+				);
 				vendors = mockVendors.map((v, i) => ({
 					id: 'mock-' + i,
 					'Vendor Name': v['Vendor Name'],

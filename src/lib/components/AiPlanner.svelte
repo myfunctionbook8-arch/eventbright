@@ -500,6 +500,12 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 		activeFilter = 'Recommended';
 
 		setTimeout(() => {
+			document
+				.getElementById('loader-section')
+				?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+		}, 50);
+
+		setTimeout(() => {
 			isGenerating = false;
 			showResults = true;
 			setTimeout(() => {
@@ -768,17 +774,31 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 
 				<button
 					class="btn-primary full-width generate-btn"
-					onclick={(e) => {
-						window.scrollBy({ top: 350, behavior: 'smooth' });
-						handleGenerate();
-					}}
+					onclick={handleGenerate}
 					style="margin-top: 2rem;"
 				>
-					✨ Generate AI Plan
+					✨ Ask AI what it can do
 				</button>
 			</div>
 		</section>
 	</div>
+
+	{#if isGenerating}
+		<section
+			id="loader-section"
+			style="padding: 4rem 2rem; display: flex; justify-content: center; align-items: center; min-height: 50vh;"
+		>
+			<div class="simple-loader-modal">
+				<div class="loader-logo-container">
+					<img src="/loader.png" alt="Loading..." class="loader-logo" />
+				</div>
+				<div class="progress-bar">
+					<div class="progress-fill"></div>
+				</div>
+				<p class="simple-loader-text">Analyzing your requirements...</p>
+			</div>
+		</section>
+	{/if}
 
 	{#if showResults}
 		{#snippet vendorCard(vendor: any)}
@@ -1212,20 +1232,6 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 
 	<ImageMarquee />
 </div>
-
-{#if isGenerating}
-	<div class="simple-loader-overlay">
-		<div class="simple-loader-modal">
-			<div class="loader-logo-container">
-				<img src="/loader.png" alt="Loading..." class="loader-logo" />
-			</div>
-			<div class="progress-bar">
-				<div class="progress-fill"></div>
-			</div>
-			<p class="simple-loader-text">Analyzing your requirements...</p>
-		</div>
-	</div>
-{/if}
 
 <style>
 	/* Simple Loader Overlay */
