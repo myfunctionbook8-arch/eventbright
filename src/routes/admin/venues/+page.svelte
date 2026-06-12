@@ -128,8 +128,11 @@
 		formContactInfo = venue.contactInfo || '';
 		formMapsLink = venue.mapsLink || '';
 		formStatus = venue.status || 'Active';
-		formBookedDatesArr = venue.bookedDates 
-			? venue.bookedDates.split(',').map((s: string) => s.trim()).filter(Boolean) 
+		formBookedDatesArr = venue.bookedDates
+			? venue.bookedDates
+					.split(',')
+					.map((s: string) => s.trim())
+					.filter(Boolean)
 			: [];
 		showModal = true;
 	}
@@ -174,16 +177,31 @@
 		} catch (e: any) {
 			console.error(e);
 			if (e.message && (e.message.includes('bookedDates') || e.message.includes('attribute'))) {
-				console.warn('bookedDates attribute seems to be missing in Appwrite database schema. Retrying save without bookedDates.');
+				console.warn(
+					'bookedDates attribute seems to be missing in Appwrite database schema. Retrying save without bookedDates.'
+				);
 				// Retry without bookedDates attribute
 				const { bookedDates, ...fallbackPayload } = payload;
 				try {
 					if (modalMode === 'add') {
-						await databases.createDocument(DATABASE_ID, COLLECTION_ID, ID.unique(), fallbackPayload);
+						await databases.createDocument(
+							DATABASE_ID,
+							COLLECTION_ID,
+							ID.unique(),
+							fallbackPayload
+						);
 					} else {
-						await databases.updateDocument(DATABASE_ID, COLLECTION_ID, currentVenueId, fallbackPayload);
+						await databases.updateDocument(
+							DATABASE_ID,
+							COLLECTION_ID,
+							currentVenueId,
+							fallbackPayload
+						);
 					}
-					toast.show('Saved! Note: "bookedDates" attribute needs to be created in Appwrite.', 'warning');
+					toast.show(
+						'Saved! Note: "bookedDates" attribute needs to be created in Appwrite.',
+						'warning'
+					);
 					showModal = false;
 					await loadVenues();
 				} catch (retryErr) {
@@ -426,8 +444,13 @@
 
 						<div class="form-group span-2">
 							<label>Manage Blocked / Booked Dates</label>
-							<p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Click on dates to block or unblock them. Booked dates will appear as unavailable to users.</p>
-							<div style="display: flex; justify-content: center; background: rgba(0,0,0,0.1); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--card-border);">
+							<p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+								Click on dates to block or unblock them. Booked dates will appear as unavailable to
+								users.
+							</p>
+							<div
+								style="display: flex; justify-content: center; background: rgba(0,0,0,0.1); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--card-border);"
+							>
 								<BookingCalendar bind:bookedDates={formBookedDatesArr} adminMode={true} />
 							</div>
 						</div>

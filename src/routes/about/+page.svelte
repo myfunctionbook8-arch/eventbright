@@ -79,7 +79,10 @@
 		text-align: center;
 		padding: 6rem 2rem 4rem;
 		margin: -8rem -2rem 4rem; /* match container padding offset */
-		background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.3) 100%), url('https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1600&q=80') center/cover;
+		background:
+			linear-gradient(to bottom, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.3) 100%),
+			url('https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1600&q=80')
+				center/cover;
 		color: #fff;
 		border-radius: 0 0 20px 20px;
 	}

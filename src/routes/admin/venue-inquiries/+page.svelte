@@ -17,16 +17,22 @@
 		inquiries
 			.filter((inq) => {
 				const q = searchQuery.toLowerCase();
-				return q === '' || 
-					(inq.name || '').toLowerCase().includes(q) || 
-					(inq.email || '').toLowerCase().includes(q) || 
-					(inq.venueName || '').toLowerCase().includes(q);
+				return (
+					q === '' ||
+					(inq.name || '').toLowerCase().includes(q) ||
+					(inq.email || '').toLowerCase().includes(q) ||
+					(inq.venueName || '').toLowerCase().includes(q)
+				);
 			})
 			.sort((a, b) => {
-				if (sortBy === 'received_desc') return new Date(b.$createdAt).getTime() - new Date(a.$createdAt).getTime();
-				if (sortBy === 'received_asc') return new Date(a.$createdAt).getTime() - new Date(b.$createdAt).getTime();
-				if (sortBy === 'event_asc') return new Date(a.eventDate).getTime() - new Date(b.eventDate).getTime();
-				if (sortBy === 'event_desc') return new Date(b.eventDate).getTime() - new Date(a.eventDate).getTime();
+				if (sortBy === 'received_desc')
+					return new Date(b.$createdAt).getTime() - new Date(a.$createdAt).getTime();
+				if (sortBy === 'received_asc')
+					return new Date(a.$createdAt).getTime() - new Date(b.$createdAt).getTime();
+				if (sortBy === 'event_asc')
+					return new Date(a.eventDate).getTime() - new Date(b.eventDate).getTime();
+				if (sortBy === 'event_desc')
+					return new Date(b.eventDate).getTime() - new Date(a.eventDate).getTime();
 				return 0;
 			})
 	);
@@ -68,10 +74,10 @@
 	</div>
 
 	<div class="controls-panel">
-		<input 
-			type="text" 
-			placeholder="🔍 Search by name, email, or venue..." 
-			bind:value={searchQuery} 
+		<input
+			type="text"
+			placeholder="🔍 Search by name, email, or venue..."
+			bind:value={searchQuery}
 			class="search-input"
 		/>
 		<select bind:value={sortBy} class="filter-select">
@@ -86,9 +92,7 @@
 		{#if isLoading}
 			<div class="loading">Loading inquiries...</div>
 		{:else if filteredInquiries.length === 0}
-			<div class="empty-state">
-				No venue inquiries match your search criteria.
-			</div>
+			<div class="empty-state">No venue inquiries match your search criteria.</div>
 		{:else}
 			<div class="table-container">
 				<table>
@@ -182,10 +186,38 @@
 		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
 	}
 
-	.controls-panel { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
-	.search-input { flex: 2; min-width: 250px; padding: 0.8rem 1rem; border: 1px solid var(--card-border); border-radius: 4px; background: rgba(255,255,255,0.03); color: var(--text-primary); font-family: var(--font-sans); }
-	.filter-select { flex: 1; min-width: 200px; padding: 0.8rem 1rem; border: 1px solid var(--card-border); border-radius: 4px; background: var(--card-bg); color: var(--text-primary); font-family: var(--font-sans); cursor: pointer; }
-	.search-input:focus, .filter-select:focus { outline: none; border-color: var(--accent-gold); }
+	.controls-panel {
+		display: flex;
+		gap: 1rem;
+		margin-bottom: 2rem;
+		flex-wrap: wrap;
+	}
+	.search-input {
+		flex: 2;
+		min-width: 250px;
+		padding: 0.8rem 1rem;
+		border: 1px solid var(--card-border);
+		border-radius: 4px;
+		background: rgba(255, 255, 255, 0.03);
+		color: var(--text-primary);
+		font-family: var(--font-sans);
+	}
+	.filter-select {
+		flex: 1;
+		min-width: 200px;
+		padding: 0.8rem 1rem;
+		border: 1px solid var(--card-border);
+		border-radius: 4px;
+		background: var(--card-bg);
+		color: var(--text-primary);
+		font-family: var(--font-sans);
+		cursor: pointer;
+	}
+	.search-input:focus,
+	.filter-select:focus {
+		outline: none;
+		border-color: var(--accent-gold);
+	}
 
 	.loading,
 	.empty-state {

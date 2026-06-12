@@ -1,7 +1,7 @@
 <script lang="ts">
-	let { 
-		bookedDates = $bindable([]), 
-		selectedDate = $bindable(''), 
+	let {
+		bookedDates = $bindable([]),
+		selectedDate = $bindable(''),
 		onSelect,
 		adminMode = false
 	} = $props<{
@@ -17,8 +17,18 @@
 	let currentYear = $state(currentDate.getFullYear());
 
 	const monthNames = [
-		'January', 'February', 'March', 'April', 'May', 'June',
-		'July', 'August', 'September', 'October', 'November', 'December'
+		'January',
+		'February',
+		'March',
+		'April',
+		'May',
+		'June',
+		'July',
+		'August',
+		'September',
+		'October',
+		'November',
+		'December'
 	];
 
 	function getDaysInMonth(year: number, month: number) {
@@ -56,7 +66,7 @@
 		for (let i = 0; i < firstDay; i++) {
 			days.push(null);
 		}
-		
+
 		for (let i = 1; i <= daysInMonth; i++) {
 			const d = new Date(currentYear, currentMonth, i);
 			// format YYYY-MM-DD
@@ -64,12 +74,12 @@
 			const mm = String(d.getMonth() + 1).padStart(2, '0');
 			const dd = String(d.getDate()).padStart(2, '0');
 			const dateStr = `${yyyy}-${mm}-${dd}`;
-			
+
 			const today = new Date();
-			today.setHours(0,0,0,0);
+			today.setHours(0, 0, 0, 0);
 			const isPast = d < today;
 			const isBooked = bookedDates.includes(dateStr);
-			
+
 			days.push({
 				day: i,
 				dateStr: dateStr,
@@ -90,7 +100,9 @@
 	</div>
 
 	<div class="weekdays">
-		<span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+		<span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span
+			>Sa</span
+		>
 	</div>
 
 	<div class="days-grid">
@@ -98,21 +110,24 @@
 			{#if d === null}
 				<div class="empty-day"></div>
 			{:else}
-				<button 
+				<button
 					type="button"
-					class="day-btn {d.isBooked ? 'booked' : ''} {d.isPast ? 'past' : ''} {selectedDate === d.dateStr && !adminMode ? 'selected' : ''}"
+					class="day-btn {d.isBooked ? 'booked' : ''} {d.isPast ? 'past' : ''} {selectedDate ===
+						d.dateStr && !adminMode
+						? 'selected'
+						: ''}"
 					disabled={adminMode ? d.isPast : !d.isAvailable}
-					onclick={() => { 
+					onclick={() => {
 						if (adminMode && !d.isPast) {
 							if (bookedDates.includes(d.dateStr)) {
-								bookedDates = bookedDates.filter(bd => bd !== d.dateStr);
+								bookedDates = bookedDates.filter((bd) => bd !== d.dateStr);
 							} else {
 								bookedDates = [...bookedDates, d.dateStr].sort();
 							}
-						} else if (!adminMode && d.isAvailable) { 
-							selectedDate = d.dateStr; 
-							if (onSelect) onSelect(d.dateStr); 
-						} 
+						} else if (!adminMode && d.isAvailable) {
+							selectedDate = d.dateStr;
+							if (onSelect) onSelect(d.dateStr);
+						}
 					}}
 				>
 					{d.day}

@@ -93,7 +93,8 @@
 			ScrollTrigger.refresh();
 			if (showCrockeryCatalog) {
 				document.getElementById('crockery-catalog-section')?.scrollIntoView({ behavior: 'smooth' });
-				gsap.fromTo('.catalog-item',
+				gsap.fromTo(
+					'.catalog-item',
 					{ y: 30, opacity: 0 },
 					{ y: 0, opacity: 1, duration: 0.6, stagger: 0.1, ease: 'power3.out' }
 				);
@@ -145,34 +146,55 @@
 		<div class="section-header center">
 			<span class="eyebrow">EXCLUSIVE HUB</span>
 			<h2>Our <span class="gold-text">Offline Store</span></h2>
-			<p>Explore our bespoke event assets, elite photography setups, and premium catering inventories curated for grand celebrations.</p>
+			<p>
+				Explore our bespoke event assets, elite photography setups, and premium catering inventories
+				curated for grand celebrations.
+			</p>
 		</div>
 
 		<div class="store-grid">
 			<!-- Card 1: Event Rentals -->
 			<div class="store-card" bind:this={storeCards[0]}>
-				<div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1530103862676-de8c9debad1d?q=80&w=800&auto=format&fit=crop');">
+				<div
+					class="card-img"
+					style="background-image: url('https://images.unsplash.com/photo-1530103862676-de8c9debad1d?q=80&w=800&auto=format&fit=crop');"
+				>
 					<div class="card-badge">Event Rentals</div>
 				</div>
 				<div class="card-content">
 					<h3>Celebration Rentals</h3>
-					<p>Whimsical birthday party decors, specialized kids seating, custom props, and balloon setups tailored for premium indoor and outdoor events.</p>
+					<p>
+						Whimsical birthday party decors, specialized kids seating, custom props, and balloon
+						setups tailored for premium indoor and outdoor events.
+					</p>
 					<div class="card-actions">
-						<button class="btn-primary" onclick={() => openConsult('Birthday Party & Event Rentals')}>Consult Now</button>
+						<button
+							class="btn-primary"
+							onclick={() => openConsult('Birthday Party & Event Rentals')}>Consult Now</button
+						>
 					</div>
 				</div>
 			</div>
 
 			<!-- Card 2: Photography -->
 			<div class="store-card" bind:this={storeCards[1]}>
-				<div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?q=80&w=800&auto=format&fit=crop');">
+				<div
+					class="card-img"
+					style="background-image: url('https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?q=80&w=800&auto=format&fit=crop');"
+				>
 					<div class="card-badge">Photography</div>
 				</div>
 				<div class="card-content">
 					<h3>Visual Chronicles</h3>
-					<p>Bespoke baby photoshoot sessions and complete studio setups. Access professional lighting, themed backdrops, and creative child prop designs.</p>
+					<p>
+						Bespoke baby photoshoot sessions and complete studio setups. Access professional
+						lighting, themed backdrops, and creative child prop designs.
+					</p>
 					<div class="card-actions">
-						<button class="btn-primary" onclick={() => openConsult('Baby Photoshoot & Studio Setup')}>Consult Now</button>
+						<button
+							class="btn-primary"
+							onclick={() => openConsult('Baby Photoshoot & Studio Setup')}>Consult Now</button
+						>
 					</div>
 				</div>
 			</div>
@@ -184,9 +206,14 @@
 				</div>
 				<div class="card-content">
 					<h3>Carvo Rentals</h3>
-					<p>India's leading supplier of premium flatware and crockery. Currently partnering and supplying high-end items to 50+ elite caterers.</p>
+					<p>
+						India's leading supplier of premium flatware and crockery. Currently partnering and
+						supplying high-end items to 50+ elite caterers.
+					</p>
 					<div class="card-actions double">
-						<button class="btn-primary" onclick={() => openConsult('Carvo Crockery Rentals')}>Consult Now</button>
+						<button class="btn-primary" onclick={() => openConsult('Carvo Crockery Rentals')}
+							>Consult Now</button
+						>
 						<button class="btn-outline" onclick={toggleCrockery}>
 							{showCrockeryCatalog ? 'Hide Catalog' : 'View Catalog'}
 						</button>
@@ -224,27 +251,58 @@
 		<div class="modal-content" onclick={(e) => e.stopPropagation()} role="presentation">
 			<button class="close-btn" onclick={() => (showConsultModal = false)}>×</button>
 			<h2>Offline Store Inquiry</h2>
-			<p class="modal-sub">Let us coordinate your rentals or photoshoot. Please submit your request below.</p>
+			<p class="modal-sub">
+				Let us coordinate your rentals or photoshoot. Please submit your request below.
+			</p>
 
 			<div class="form-group">
 				<label for="offline-fullname">Full Name *</label>
-				<input id="offline-fullname" type="text" bind:value={formName} placeholder="Jane Doe" required />
+				<input
+					id="offline-fullname"
+					type="text"
+					bind:value={formName}
+					placeholder="Jane Doe"
+					required
+				/>
 			</div>
 			<div class="form-group">
 				<label for="offline-email">Email Address *</label>
-				<input id="offline-email" type="email" bind:value={formEmail} placeholder="jane@example.com" required />
+				<input
+					id="offline-email"
+					type="email"
+					bind:value={formEmail}
+					placeholder="jane@example.com"
+					required
+				/>
 			</div>
 			<div class="form-group">
 				<label for="offline-phone">Phone Number *</label>
-				<input id="offline-phone" type="tel" bind:value={formPhone} placeholder="+91 ..." required />
+				<input
+					id="offline-phone"
+					type="tel"
+					bind:value={formPhone}
+					placeholder="+91 ..."
+					required
+				/>
 			</div>
 			<div class="form-group">
 				<label for="offline-category">Service Category</label>
-				<input id="offline-category" type="text" value={selectedCategory} disabled class="disabled-input" />
+				<input
+					id="offline-category"
+					type="text"
+					value={selectedCategory}
+					disabled
+					class="disabled-input"
+				/>
 			</div>
 			<div class="form-group">
 				<label for="offline-message">Requirements / Notes</label>
-				<textarea id="offline-message" bind:value={formMessage} placeholder="Describe your exact needs..." rows="3"></textarea>
+				<textarea
+					id="offline-message"
+					bind:value={formMessage}
+					placeholder="Describe your exact needs..."
+					rows="3"
+				></textarea>
 			</div>
 
 			<button
@@ -336,7 +394,10 @@
 		border: 1px solid var(--card-border);
 		border-radius: 6px;
 		overflow: hidden;
-		transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+		transition:
+			transform 0.3s ease,
+			border-color 0.3s ease,
+			box-shadow 0.3s ease;
 		display: flex;
 		flex-direction: column;
 		height: 100%;
@@ -429,7 +490,9 @@
 		border: 1px solid var(--card-border);
 		border-radius: 4px;
 		overflow: hidden;
-		transition: transform 0.3s ease, border-color 0.3s ease;
+		transition:
+			transform 0.3s ease,
+			border-color 0.3s ease;
 	}
 	.catalog-item:hover {
 		transform: translateY(-5px);

@@ -388,28 +388,13 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 
 			let matchBudget = true;
 			if (selectedBudgetTier) {
-				let tierStr = selectedBudgetTier.replace('-', '').toLowerCase();
-				let vendorTier = (v['Budget Tier'] || '').replace('-', '').toLowerCase();
+				let tierStr = selectedBudgetTier.replace(/[-\s]/g, '').toLowerCase();
 
-				if (tierStr === 'budget') {
-					matchBudget = vendorTier.includes('budget');
-				} else if (tierStr === 'standard') {
-					matchBudget =
-						vendorTier.includes('standard') ||
-						vendorTier.includes('moderate') ||
-						vendorTier.includes('budgettosemipremium') ||
-						vendorTier.includes('budgettopremium');
-				} else if (tierStr === 'semipremium') {
-					matchBudget =
-						vendorTier.includes('semipremium') ||
-						vendorTier.includes('premium') ||
-						vendorTier.includes('luxury') ||
-						vendorTier.includes('moderatetopremium');
-				} else if (['premium', 'luxury'].includes(tierStr)) {
-					matchBudget =
-						vendorTier.includes('premium') ||
-						vendorTier.includes('luxury') ||
-						vendorTier.includes('semipremium');
+				if (tierStr !== 'intimate') {
+					let vendorTiers = (v['Budget Tier'] || '')
+						.split(',')
+						.map((t: string) => t.replace(/[-\s]/g, '').toLowerCase());
+					matchBudget = vendorTiers.includes(tierStr);
 				}
 			}
 
@@ -781,7 +766,11 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 					</div>
 				{/if}
 
-				<button class="btn-primary full-width generate-btn" onclick={handleGenerate} style="margin-top: 2rem;">
+				<button
+					class="btn-primary full-width generate-btn"
+					onclick={handleGenerate}
+					style="margin-top: 2rem;"
+				>
 					✨ Ask AI: What can you do with this info?
 				</button>
 			</div>

@@ -26,7 +26,7 @@
 		let result = [...services];
 		if (searchQuery.trim()) {
 			const q = searchQuery.toLowerCase();
-			result = result.filter(s => (s.name || '').toLowerCase().includes(q));
+			result = result.filter((s) => (s.name || '').toLowerCase().includes(q));
 		}
 		return result.sort((a, b) => a.name.localeCompare(b.name));
 	});
@@ -123,10 +123,10 @@
 	</div>
 
 	<div class="controls-panel" style="margin-bottom: 2rem;">
-		<input 
-			type="text" 
-			placeholder="🔍 Search services by name..." 
-			bind:value={searchQuery} 
+		<input
+			type="text"
+			placeholder="🔍 Search services by name..."
+			bind:value={searchQuery}
 			style="width: 100%; max-width: 500px; padding: 0.8rem 1rem; border: 1px solid var(--card-border); border-radius: 4px; background: rgba(255,255,255,0.03); color: var(--text-primary); font-family: var(--font-sans);"
 		/>
 	</div>

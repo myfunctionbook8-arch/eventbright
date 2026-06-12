@@ -13,14 +13,15 @@
 	let filterTier = $state('All');
 
 	let filteredConsultations = $derived(
-		consultations.filter(lead => {
+		consultations.filter((lead) => {
 			const q = searchQuery.toLowerCase();
-			const matchesSearch = q === '' ||
+			const matchesSearch =
+				q === '' ||
 				(lead.name || '').toLowerCase().includes(q) ||
 				(lead.email || '').toLowerCase().includes(q) ||
 				(lead.phone || '').toLowerCase().includes(q) ||
 				(lead.city || '').toLowerCase().includes(q);
-			
+
 			const matchesTier = filterTier === 'All' || lead.budgetTier === filterTier;
 
 			return matchesSearch && matchesTier;
@@ -76,14 +77,20 @@
 	{#if isLoading}
 		<div class="empty-state">Loading consultations...</div>
 	{:else}
-		<div class="controls-panel" style="display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap;">
-			<input 
-				type="text" 
-				placeholder="🔍 Search leads by name, email, phone, or city..." 
-				bind:value={searchQuery} 
+		<div
+			class="controls-panel"
+			style="display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap;"
+		>
+			<input
+				type="text"
+				placeholder="🔍 Search leads by name, email, phone, or city..."
+				bind:value={searchQuery}
 				style="flex: 2; min-width: 250px; padding: 0.8rem 1rem; border: 1px solid var(--card-border); border-radius: 4px; background: rgba(255,255,255,0.03); color: var(--text-primary); font-family: var(--font-sans);"
 			/>
-			<select bind:value={filterTier} style="flex: 1; min-width: 150px; padding: 0.8rem 1rem; border: 1px solid var(--card-border); border-radius: 4px; background: var(--card-bg); color: var(--text-primary); font-family: var(--font-sans); cursor: pointer;">
+			<select
+				bind:value={filterTier}
+				style="flex: 1; min-width: 150px; padding: 0.8rem 1rem; border: 1px solid var(--card-border); border-radius: 4px; background: var(--card-bg); color: var(--text-primary); font-family: var(--font-sans); cursor: pointer;"
+			>
 				<option value="All">All Budget Tiers</option>
 				<option value="budget">Budget</option>
 				<option value="moderate">Moderate</option>
@@ -92,59 +99,57 @@
 		</div>
 
 		{#if filteredConsultations.length === 0}
-			<div class="empty-state">
-				No consultations match your search criteria.
-			</div>
+			<div class="empty-state">No consultations match your search criteria.</div>
 		{:else}
-		<div class="consultation-list">
-			{#each filteredConsultations as lead}
-				<div class="consultation-card">
-					<div class="card-header">
-						<div>
-							<h3>{lead.name}</h3>
-							<p class="date">{formatDate(lead.$createdAt)}</p>
-						</div>
-						<div class="tier-badge">{lead.budgetTier || 'Unknown Tier'}</div>
-					</div>
-
-					<div class="card-body">
-						<div class="contact-info">
-							<p><strong>Email:</strong> <a href="mailto:{lead.email}">{lead.email}</a></p>
-							<p><strong>Phone:</strong> <a href="tel:{lead.phone}">{lead.phone}</a></p>
-							<p><strong>Location:</strong> {lead.city || lead.address || 'Not specified'}</p>
-						</div>
-
-						<div class="preferences">
-							<p><strong>Tradition:</strong> {lead.tradition || 'Any'}</p>
-							<p><strong>Dietary:</strong> {lead.diet || 'Any'}</p>
-							<p><strong>Guest Count:</strong> {lead.guestCount || 'Not specified'}</p>
-						</div>
-
-						{#if lead.requirements}
-							<div class="requirements">
-								<strong>Special Requirements:</strong>
-								<p style="white-space: pre-wrap; font-family: monospace; font-size: 0.9rem;">
-									{lead.requirements}
-								</p>
+			<div class="consultation-list">
+				{#each filteredConsultations as lead}
+					<div class="consultation-card">
+						<div class="card-header">
+							<div>
+								<h3>{lead.name}</h3>
+								<p class="date">{formatDate(lead.$createdAt)}</p>
 							</div>
-						{/if}
+							<div class="tier-badge">{lead.budgetTier || 'Unknown Tier'}</div>
+						</div>
 
-						{#if Object.keys(lead.selectedVendorsParsed).length > 0}
-							<div class="vendors-box">
-								<h4>AI Selected Vendors</h4>
-								<ul>
-									{#each Object.entries(lead.selectedVendorsParsed) as [category, vendor]}
-										{#if vendor}
-											<li><strong>{category}:</strong> {(vendor as any)['Vendor Name']}</li>
-										{/if}
-									{/each}
-								</ul>
+						<div class="card-body">
+							<div class="contact-info">
+								<p><strong>Email:</strong> <a href="mailto:{lead.email}">{lead.email}</a></p>
+								<p><strong>Phone:</strong> <a href="tel:{lead.phone}">{lead.phone}</a></p>
+								<p><strong>Location:</strong> {lead.city || lead.address || 'Not specified'}</p>
 							</div>
-						{/if}
+
+							<div class="preferences">
+								<p><strong>Tradition:</strong> {lead.tradition || 'Any'}</p>
+								<p><strong>Dietary:</strong> {lead.diet || 'Any'}</p>
+								<p><strong>Guest Count:</strong> {lead.guestCount || 'Not specified'}</p>
+							</div>
+
+							{#if lead.requirements}
+								<div class="requirements">
+									<strong>Special Requirements:</strong>
+									<p style="white-space: pre-wrap; font-family: monospace; font-size: 0.9rem;">
+										{lead.requirements}
+									</p>
+								</div>
+							{/if}
+
+							{#if Object.keys(lead.selectedVendorsParsed).length > 0}
+								<div class="vendors-box">
+									<h4>AI Selected Vendors</h4>
+									<ul>
+										{#each Object.entries(lead.selectedVendorsParsed) as [category, vendor]}
+											{#if vendor}
+												<li><strong>{category}:</strong> {(vendor as any)['Vendor Name']}</li>
+											{/if}
+										{/each}
+									</ul>
+								</div>
+							{/if}
+						</div>
 					</div>
-				</div>
-			{/each}
-		</div>
+				{/each}
+			</div>
 		{/if}
 	{/if}
 </div>

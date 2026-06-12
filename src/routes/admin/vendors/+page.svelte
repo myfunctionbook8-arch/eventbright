@@ -34,7 +34,8 @@
 		vendors
 			.filter((v) => {
 				const q = searchQuery.toLowerCase();
-				const matchesSearch = q === '' || 
+				const matchesSearch =
+					q === '' ||
 					(v['Vendor Name'] || '').toLowerCase().includes(q) ||
 					(v.Description || '').toLowerCase().includes(q);
 
@@ -45,7 +46,8 @@
 							.toLowerCase()
 							.includes(filterCategory.toLowerCase())) &&
 					(filterLocation === '' ||
-						(v.Location ? String(v.Location) : '').toLowerCase() === filterLocation.toLowerCase()) &&
+						(v.Location ? String(v.Location) : '').toLowerCase() ===
+							filterLocation.toLowerCase()) &&
 					(filterBudget === '' ||
 						(v['Budget Tier'] ? String(v['Budget Tier']) : '')
 							.toLowerCase()
@@ -55,8 +57,10 @@
 				);
 			})
 			.sort((a, b) => {
-				if (sortBy === 'name_asc') return (a['Vendor Name'] || '').localeCompare(b['Vendor Name'] || '');
-				if (sortBy === 'name_desc') return (b['Vendor Name'] || '').localeCompare(a['Vendor Name'] || '');
+				if (sortBy === 'name_asc')
+					return (a['Vendor Name'] || '').localeCompare(b['Vendor Name'] || '');
+				if (sortBy === 'name_desc')
+					return (b['Vendor Name'] || '').localeCompare(a['Vendor Name'] || '');
 				if (sortBy === 'category') return (a.Category || '').localeCompare(b.Category || '');
 				return 0;
 			})
@@ -101,12 +105,7 @@
 		isLoading = true;
 		console.log('Fetching vendors from Appwrite...');
 		try {
-			const fetchPromise = databases.listDocuments(DATABASE_ID, COLLECTION_ID, [Query.limit(100)]);
-			const timeoutPromise = new Promise((_, reject) =>
-				setTimeout(() => reject(new Error('Appwrite Timeout')), 300)
-			);
-
-			const response = await Promise.race([fetchPromise, timeoutPromise]);
+			const response = await databases.listDocuments(DATABASE_ID, COLLECTION_ID, [Query.limit(100)]);
 			console.log('Appwrite response received:', response);
 			vendors = response.documents.map((doc) => ({
 				id: doc.$id,
@@ -125,8 +124,8 @@
 			console.log('Vendors mapped successfully.');
 		} catch (error) {
 			console.error('Error fetching vendors:', error);
-			if (error.message === 'Appwrite Timeout' || (error as any).code >= 500) {
-				showStatus('Appwrite is down or blocked. Loaded offline fallback data.');
+			if ((error as any).code >= 500 || error.message === 'Failed to fetch' || error.message === 'Network request failed') {
+				showStatus(`Appwrite is down or blocked. (${error.message}). Loaded offline fallback data.`);
 				vendors = mockVendors.map((v, i) => ({
 					id: 'mock-' + i,
 					'Vendor Name': v['Vendor Name'],
@@ -293,14 +292,20 @@
 		<button class="btn-primary" onclick={openAddModal}>+ Add New Vendor</button>
 	</div>
 
-	<div class="search-sort-bar" style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
-		<input 
-			type="text" 
-			placeholder="🔍 Search vendors by name or description..." 
-			bind:value={searchQuery} 
+	<div
+		class="search-sort-bar"
+		style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;"
+	>
+		<input
+			type="text"
+			placeholder="🔍 Search vendors by name or description..."
+			bind:value={searchQuery}
 			style="flex: 2; padding: 0.8rem 1rem; border: 1px solid var(--card-border); border-radius: 4px; font-family: var(--font-sans);"
 		/>
-		<select bind:value={sortBy} style="flex: 1; min-width: 200px; padding: 0.8rem 1rem; border: 1px solid var(--card-border); border-radius: 4px; font-family: var(--font-sans);">
+		<select
+			bind:value={sortBy}
+			style="flex: 1; min-width: 200px; padding: 0.8rem 1rem; border: 1px solid var(--card-border); border-radius: 4px; font-family: var(--font-sans);"
+		>
 			<option value="name_asc">Sort by Name (A-Z)</option>
 			<option value="name_desc">Sort by Name (Z-A)</option>
 			<option value="category">Sort by Category</option>

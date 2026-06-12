@@ -88,15 +88,15 @@
 
 	onMount(async () => {
 		try {
-			const fetchPromise = databases.listDocuments(DATABASE_ID, COLLECTION_ID, [Query.limit(100)]);
-			const timeoutPromise = new Promise((_, reject) =>
-				setTimeout(() => reject(new Error('Appwrite Timeout')), 300)
-			);
-			const response = await Promise.race([fetchPromise, timeoutPromise]);
+			const response = await databases.listDocuments(DATABASE_ID, COLLECTION_ID, [Query.limit(100)]);
 			vendors = response.documents;
 		} catch (error) {
 			console.error('Error fetching vendors:', error);
-			toast.show('Appwrite is unreachable. Loading offline data.', 'warning');
+			if ((error as any).code >= 500 || error.message === 'Failed to fetch' || error.message === 'Network request failed') {
+				toast.show(`Appwrite is unreachable (${error.message}). Loading offline data.`, 'warning');
+			} else {
+				toast.show('Appwrite is unreachable. Loading offline data.', 'warning');
+			}
 			vendors = mockVendors.map((v, i) => ({
 				$id: 'mock-' + i,
 				name: v['Vendor Name'],

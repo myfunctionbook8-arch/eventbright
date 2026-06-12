@@ -20,17 +20,12 @@
 
 	onMount(async () => {
 		try {
-			const fetchPromise = Promise.all([
+			const [vRes, pRes, cRes, iRes] = await Promise.all([
 				databases.listDocuments(DATABASE_ID, VENDORS_COL, [Query.limit(1)]),
 				databases.listDocuments(DATABASE_ID, PACKAGES_COL, [Query.limit(1)]),
 				databases.listDocuments(DATABASE_ID, CONSULT_COL, [Query.limit(1)]),
 				databases.listDocuments(DATABASE_ID, CONTACTS_COL, [Query.limit(1)])
 			]);
-			const timeoutPromise = new Promise((_, reject) =>
-				setTimeout(() => reject(new Error('Appwrite Timeout')), 300)
-			);
-
-			const [vRes, pRes, cRes, iRes] = (await Promise.race([fetchPromise, timeoutPromise])) as any;
 
 			counts = {
 				vendors: vRes.total,

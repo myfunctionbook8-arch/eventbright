@@ -338,10 +338,12 @@
 
 				<div class="form-group" style="align-items: center;">
 					<label style="align-self: flex-start;">Check Availability & Select Date *</label>
-					<BookingCalendar 
-						bookedDates={selectedVenue?.bookedDates ? selectedVenue.bookedDates.split(',').map(d => d.trim()) : []}
+					<BookingCalendar
+						bookedDates={selectedVenue?.bookedDates
+							? selectedVenue.bookedDates.split(',').map((d) => d.trim())
+							: []}
 						bind:selectedDate={eventDate}
-						onSelect={(d) => eventDate = d}
+						onSelect={(d) => (eventDate = d)}
 					/>
 				</div>
 
@@ -372,7 +374,10 @@
 		text-align: center;
 		padding: 6rem 2rem 4rem;
 		margin: -8rem -4rem 4rem; /* offset the container padding */
-		background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.3) 100%), url('https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1600&q=80') center/cover;
+		background:
+			linear-gradient(to bottom, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.3) 100%),
+			url('https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1600&q=80')
+				center/cover;
 		color: #fff;
 		border-radius: 0 0 20px 20px;
 	}
