@@ -50,7 +50,7 @@
           scrollTrigger: {
             trigger: row,
             start: 'top 85%',
-            toggleActions: 'play reverse play reverse'
+            toggleActions: 'play none none reverse'
           }
         }
       );

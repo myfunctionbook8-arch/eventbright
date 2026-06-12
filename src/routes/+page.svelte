@@ -4,7 +4,7 @@
 	import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
 	import AiPlanner from '$lib/components/AiPlanner.svelte';
 	import Packages from '$lib/components/Packages.svelte';
-	import Carbo from '$lib/components/Carbo.svelte';
+	import OfflineStore from '$lib/components/OfflineStore.svelte';
 	import Franchise from '$lib/components/Franchise.svelte';
 	import { toast } from '$lib/stores/toast';
 	import InteractiveGrid from '$lib/components/InteractiveGrid.svelte';
@@ -88,7 +88,7 @@
 						scrollTrigger: {
 							trigger: '.stats',
 							start: 'top 85%',
-							toggleActions: 'play reverse play reverse'
+							toggleActions: 'play none none reverse'
 						},
 						snap: { innerHTML: 1 },
 						onUpdate: function () {
@@ -110,7 +110,7 @@
 					scrollTrigger: {
 						trigger: testimonialCard,
 						start: 'top 85%',
-						toggleActions: 'play reverse play reverse'
+						toggleActions: 'play none none reverse'
 					}
 				}
 			);
@@ -127,7 +127,7 @@
 					scrollTrigger: {
 						trigger: '.contact',
 						start: 'top 80%',
-						toggleActions: 'play reverse play reverse'
+						toggleActions: 'play none none reverse'
 					}
 				}
 			);
@@ -140,7 +140,8 @@
 					el.closest('.hero') ||
 					el.closest('.stat-item') ||
 					el.closest('.testimonial-card') ||
-					el.closest('#ai-planner')
+					el.closest('#ai-planner') ||
+					el.closest('#offline-store')
 				)
 					return;
 
@@ -156,7 +157,7 @@
 							trigger: el,
 							start: 'top 95%',
 							end: 'bottom 5%',
-							toggleActions: 'play reverse play reverse'
+							toggleActions: 'play none none reverse'
 						}
 					}
 				);
@@ -223,7 +224,7 @@
 	<Packages />
 </div>
 
-<Carbo />
+<OfflineStore />
 
 <div id="franchise">
 	<Franchise />

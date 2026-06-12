@@ -80,7 +80,7 @@
 			<a href="/#packages" onclick={() => (mobileMenuOpen = false)}>Instant Packages</a>
 			<a href="/venues" onclick={() => (mobileMenuOpen = false)}>Venues</a>
 			<a href="/vendors" onclick={() => (mobileMenuOpen = false)}>Vendors</a>
-			<a href="/#carvo" onclick={() => (mobileMenuOpen = false)}>CARVO</a>
+			<a href="/#offline-store" onclick={() => (mobileMenuOpen = false)}>Offline Store</a>
 			<a href="/#ai-planner" onclick={() => (mobileMenuOpen = false)}>AI Planner</a>
 			<a
 				href="/#intimate"
