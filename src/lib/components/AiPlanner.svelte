@@ -777,7 +777,7 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 					onclick={handleGenerate}
 					style="margin-top: 2rem;"
 				>
-					✨ Ask AI what it can do
+					✨ See What AI Can Do
 				</button>
 			</div>
 		</section>
