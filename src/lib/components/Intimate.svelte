@@ -133,7 +133,7 @@
 				<input type="text" bind:value={formPhone} placeholder="+1 ..." />
 			</div>
 			<div class="form-group">
-				<label>Target Location/City</label>
+				<label>Your Location</label>
 				<input type="text" bind:value={formLocation} placeholder="e.g. Udaipur, Lake Como" />
 			</div>
 		</div>
