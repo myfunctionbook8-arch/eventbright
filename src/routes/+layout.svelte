@@ -1,6 +1,6 @@
 <script lang="ts">
 	import '../app.css';
-	import favicon from '$lib/assets/favicon.svg';
+
 	import { onMount } from 'svelte';
 	import { gsap } from 'gsap';
 	import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
@@ -8,6 +8,7 @@
 	import { page } from '$app/stores';
 	import { afterNavigate } from '$app/navigation';
 	import Toast from '$lib/components/Toast.svelte';
+	import PageLoader from '$lib/components/PageLoader.svelte';
 
 	let { children } = $props();
 	let globalPhone = $state('+91 98451 29384');
@@ -65,10 +66,14 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" type="image/png" href="/site-loader.png" />
 </svelte:head>
 
 <Toast />
+
+{#if !$page.url.pathname.startsWith('/admin')}
+	<PageLoader />
+{/if}
 
 {#if !$page.url.pathname.startsWith('/admin')}
 	<nav class="navbar" bind:this={navbar}>
