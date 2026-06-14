@@ -1436,13 +1436,16 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 		width: 100%;
 		background-color: transparent;
 		border: none;
-		border-bottom: 1px solid var(--card-border, #eaeaea);
+		border-bottom: 1.5px solid #b0aea8;
 		padding: 0.75rem 0.5rem;
 		color: var(--text-primary, #333333);
 		font-family: var(--font-sans);
 		font-size: 0.95rem;
 		outline: none;
 		transition: border-bottom-color 0.3s ease;
+	}
+	.input-group input::placeholder {
+		color: #9a9890;
 	}
 	.input-group input:focus,
 	.input-group select:focus {
@@ -2309,9 +2312,9 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 		width: 100%;
 		background-color: transparent;
 		border: none;
-		border-bottom: 1px solid var(--card-border, #eaeaea);
+		border-bottom: 1.5px solid #b0aea8;
 		padding: 0.75rem 0.5rem;
-		color: rgba(51, 51, 51, 0.45);
+		color: var(--text-primary, #333333);
 		font-family: var(--font-sans);
 		font-size: 0.95rem;
 		outline: none;

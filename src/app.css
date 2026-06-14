@@ -218,68 +218,241 @@ a {
 	display: none;
 	flex-direction: column;
 	justify-content: space-between;
-	width: 24px;
-	height: 18px;
+	width: 28px;
+	height: 20px;
 	background: transparent;
 	border: none;
 	cursor: pointer;
-	z-index: 101;
+	z-index: 200;
+	padding: 0;
 }
 .hamburger span {
 	width: 100%;
 	height: 2px;
 	background-color: #fff;
-	transition: all 0.3s ease;
+	transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
 	transform-origin: left center;
+	border-radius: 2px;
 }
 .navbar-scrolled .hamburger span {
 	background-color: var(--text-primary);
 }
+.hamburger.open span {
+	background-color: #1a1a2e;
+}
 .hamburger.open span:nth-child(1) {
-	transform: rotate(45deg);
+	transform: rotate(42deg) translateY(-1px);
 }
 .hamburger.open span:nth-child(2) {
 	opacity: 0;
+	transform: scaleX(0);
 }
 .hamburger.open span:nth-child(3) {
-	transform: rotate(-45deg);
+	transform: rotate(-42deg) translateY(1px);
+}
+
+/* Mobile backdrop overlay */
+.mobile-backdrop {
+	display: none;
+	position: fixed;
+	inset: 0;
+	background: rgba(10, 10, 20, 0);
+	z-index: 150;
+	transition: background 0.45s ease;
+}
+.mobile-backdrop.open {
+	background: rgba(10, 10, 20, 0.65);
+	backdrop-filter: blur(4px);
+	-webkit-backdrop-filter: blur(4px);
 }
 
 @media (max-width: 768px) {
+	.mobile-backdrop {
+		display: block;
+		pointer-events: none;
+	}
+	.mobile-backdrop.open {
+		pointer-events: all;
+	}
+
 	.navbar {
-		padding: 1.5rem 1.5rem;
+		padding: 1.25rem 1.5rem;
 		flex-direction: row;
 	}
 	.navbar-scrolled {
-		padding: 1rem 1.5rem;
-		background: #ffffff;
-		backdrop-filter: none;
-		-webkit-backdrop-filter: none;
+		padding: 0.9rem 1.5rem;
+		background: rgba(255, 255, 255, 0.97);
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
 	}
+
+	/* ── Premium Mobile Menu Panel ── */
 	.nav-links {
 		position: fixed;
 		top: 0;
-		right: -100%;
-		width: 75%;
-		height: 100vh;
-		background: var(--bg-color);
+		right: 0;
+		width: min(360px, 88vw);
+		height: 100dvh;
+		background: #0e0e1a;
 		flex-direction: column;
-		justify-content: center;
-		align-items: center;
-		padding: 6rem 2rem;
-		box-shadow: -5px 0 30px rgba(0, 0, 0, 0.1);
-		transition: right 0.4s ease;
-		z-index: 100;
+		align-items: stretch;
+		justify-content: flex-start;
+		padding: 0;
+		gap: 0;
+		box-shadow: -8px 0 60px rgba(0, 0, 0, 0.45);
+		transform: translateX(110%);
+		transition: transform 0.5s cubic-bezier(0.76, 0, 0.24, 1);
+		z-index: 180;
+		overflow-y: auto;
+		overflow-x: hidden;
 	}
 	.nav-links.open {
-		right: 0;
+		transform: translateX(0);
 	}
-	.nav-links a {
-		color: var(--text-primary);
-		font-size: 1.2rem;
+
+	/* Mobile menu header bar */
+	.mobile-menu-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 1.5rem 1.75rem;
+		border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+		min-height: 72px;
 	}
+	.mobile-menu-brand {
+		font-family: var(--font-serif);
+		color: var(--accent-gold);
+		font-size: 0.7rem;
+		letter-spacing: 4px;
+		text-transform: uppercase;
+		opacity: 0.8;
+	}
+	.mobile-close-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 38px;
+		height: 38px;
+		border-radius: 50%;
+		border: 1px solid rgba(212, 175, 55, 0.25);
+		background: rgba(212, 175, 55, 0.06);
+		color: #e5d9a0;
+		cursor: pointer;
+		transition: all 0.25s ease;
+	}
+	.mobile-close-btn:hover {
+		background: rgba(212, 175, 55, 0.18);
+		border-color: var(--accent-gold);
+		transform: rotate(90deg);
+	}
+
+	/* Nav links inner list */
+	.nav-links-inner {
+		display: flex;
+		flex-direction: column;
+		padding: 0.75rem 0;
+		flex: 1;
+	}
+	.nav-links-inner a {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		padding: 1rem 1.75rem;
+		color: rgba(230, 225, 210, 0.8);
+		font-size: 0.95rem;
+		text-transform: uppercase;
+		letter-spacing: 1.5px;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+		transition: all 0.25s ease;
+		position: relative;
+		overflow: hidden;
+	}
+	.nav-links-inner a::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 0;
+		height: 100%;
+		width: 3px;
+		background: var(--accent-gradient);
+		transform: scaleY(0);
+		transition: transform 0.25s ease;
+		border-radius: 0 2px 2px 0;
+	}
+	.nav-links-inner a:hover {
+		color: #fff;
+		background: rgba(212, 175, 55, 0.07);
+		padding-left: 2.25rem;
+	}
+	.nav-links-inner a:hover::before {
+		transform: scaleY(1);
+	}
+	.nav-links-inner a.intimate-link {
+		color: var(--accent-gold);
+	}
+	.nav-links-inner a.intimate-link:hover {
+		color: #fcd34d;
+		background: rgba(212, 175, 55, 0.1);
+	}
+	.nav-link-num {
+		font-family: var(--font-serif);
+		font-size: 0.65rem;
+		color: rgba(212, 175, 55, 0.5);
+		letter-spacing: 1px;
+		min-width: 22px;
+		transition: color 0.25s ease;
+	}
+	.nav-links-inner a:hover .nav-link-num {
+		color: var(--accent-gold);
+	}
+	.nav-link-text {
+		flex: 1;
+	}
+
+	/* Mobile CTA section at bottom */
+	.mobile-menu-cta {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		padding: 1.5rem 1.75rem 2rem;
+		border-top: 1px solid rgba(212, 175, 55, 0.15);
+		background: rgba(212, 175, 55, 0.03);
+	}
+	.mobile-investors-btn {
+		display: block;
+		text-align: center;
+		padding: 0.7rem 1rem;
+		border: 1px solid rgba(212, 175, 55, 0.4);
+		color: var(--accent-gold) !important;
+		border-radius: 4px;
+		font-size: 0.8rem;
+		letter-spacing: 1px;
+		text-transform: uppercase;
+		transition: all 0.25s ease;
+		background: transparent;
+	}
+	.mobile-investors-btn:hover {
+		background: rgba(212, 175, 55, 0.1);
+		border-color: var(--accent-gold);
+	}
+	.mobile-phone {
+		text-align: center;
+		font-size: 0.8rem;
+		color: rgba(212, 175, 55, 0.55);
+		letter-spacing: 1px;
+		margin-top: 0.25rem;
+	}
+
+	/* Desktop-only elements hide on mobile */
+	.mobile-menu-header,
+	.nav-links-inner,
+	.mobile-menu-cta {
+		display: flex;
+	}
+
 	.hamburger {
 		display: flex;
+		z-index: 200;
 	}
 	.nav-actions {
 		display: none;
@@ -289,5 +462,20 @@ a {
 		gap: 1.5rem;
 		text-align: center;
 		padding-bottom: 2rem;
+	}
+}
+
+/* Hide mobile-only elements on desktop */
+@media (min-width: 769px) {
+	.mobile-backdrop { display: none; }
+	.mobile-menu-header { display: none; }
+	.nav-links-inner { display: contents; }
+	.mobile-menu-cta { display: none; }
+	.nav-link-num { display: none; }
+	.nav-link-text { display: contents; }
+	.intimate-link {
+		color: #d4af37 !important;
+		font-weight: bold;
+		letter-spacing: 1px;
 	}
 }

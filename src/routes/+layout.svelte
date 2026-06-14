@@ -15,6 +15,10 @@
 	let navbar: HTMLElement;
 	let mobileMenuOpen = $state(false);
 
+	function closeMobileMenu() {
+		mobileMenuOpen = false;
+	}
+
 	onMount(async () => {
 		client.ping();
 		try {
@@ -76,25 +80,74 @@
 {/if}
 
 {#if !$page.url.pathname.startsWith('/admin')}
+	<!-- Mobile Menu Backdrop -->
+	<div
+		class="mobile-backdrop {mobileMenuOpen ? 'open' : ''}"
+		onclick={closeMobileMenu}
+		aria-hidden="true"
+	></div>
+
 	<nav class="navbar" bind:this={navbar}>
 		<div class="logo">
 			<img src="/logo.png" alt="Event Bright" class="logo-img logo-default" />
 			<img src="/logo-scrolled.png" alt="Event Bright" class="logo-img logo-scrolled-img" />
 		</div>
+
 		<div class="nav-links {mobileMenuOpen ? 'open' : ''}">
-			<a href="/#packages" onclick={() => (mobileMenuOpen = false)}>Instant Packages</a>
-			<a href="/venues" onclick={() => (mobileMenuOpen = false)}>Venues</a>
-			<a href="/vendors" onclick={() => (mobileMenuOpen = false)}>Vendors</a>
-			<a href="/#offline-store" onclick={() => (mobileMenuOpen = false)}>Offline Store</a>
-			<a href="/#ai-planner" onclick={() => (mobileMenuOpen = false)}>AI Planner</a>
-			<a
-				href="/#intimate"
-				onclick={() => (mobileMenuOpen = false)}
-				style="color: #d4af37; font-weight: bold; letter-spacing: 1px;">✨ Intimate Weddings</a
-			>
-			<a href="/#franchise" onclick={() => (mobileMenuOpen = false)}>Franchise</a>
-			<a href="/about" onclick={() => (mobileMenuOpen = false)}>About Us</a>
+			<!-- Mobile menu header -->
+			<div class="mobile-menu-header">
+				<span class="mobile-menu-brand">Menu</span>
+				<button class="mobile-close-btn" onclick={closeMobileMenu} aria-label="Close menu">
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<line x1="18" y1="6" x2="6" y2="18"/>
+						<line x1="6" y1="6" x2="18" y2="18"/>
+					</svg>
+				</button>
+			</div>
+
+			<div class="nav-links-inner">
+				<a href="/#packages" onclick={closeMobileMenu}>
+					<span class="nav-link-num">01</span>
+					<span class="nav-link-text">Instant Packages</span>
+				</a>
+				<a href="/venues" onclick={closeMobileMenu}>
+					<span class="nav-link-num">02</span>
+					<span class="nav-link-text">Venues</span>
+				</a>
+				<a href="/vendors" onclick={closeMobileMenu}>
+					<span class="nav-link-num">03</span>
+					<span class="nav-link-text">Vendors</span>
+				</a>
+				<a href="/#offline-store" onclick={closeMobileMenu}>
+					<span class="nav-link-num">04</span>
+					<span class="nav-link-text">Offline Store</span>
+				</a>
+				<a href="/#ai-planner" onclick={closeMobileMenu}>
+					<span class="nav-link-num">05</span>
+					<span class="nav-link-text">AI Planner</span>
+				</a>
+				<a href="/#intimate" onclick={closeMobileMenu} class="intimate-link">
+					<span class="nav-link-num">06</span>
+					<span class="nav-link-text">✨ Intimate Weddings</span>
+				</a>
+				<a href="/#franchise" onclick={closeMobileMenu}>
+					<span class="nav-link-num">07</span>
+					<span class="nav-link-text">Franchise</span>
+				</a>
+				<a href="/about" onclick={closeMobileMenu}>
+					<span class="nav-link-num">08</span>
+					<span class="nav-link-text">About Us</span>
+				</a>
+			</div>
+
+			<!-- Mobile CTA buttons -->
+			<div class="mobile-menu-cta">
+				<a href="/#contact" class="btn-primary" onclick={closeMobileMenu} style="display:inline-block; width:100%; text-align:center;">Inquire Now</a>
+				<a href="/#franchise" onclick={closeMobileMenu} class="mobile-investors-btn">Investors & Vendors</a>
+				<p class="mobile-phone">{globalPhone}</p>
+			</div>
 		</div>
+
 		<div class="nav-actions">
 			<button class="lang-btn">{globalPhone}</button>
 			<a
@@ -105,6 +158,7 @@
 			>
 			<a href="/#contact" class="btn-primary" style="display:inline-block;">Inquire Now</a>
 		</div>
+
 		<button
 			class="hamburger {mobileMenuOpen ? 'open' : ''}"
 			aria-label="Toggle menu"

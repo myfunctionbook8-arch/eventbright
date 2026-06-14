@@ -554,13 +554,17 @@
 	select {
 		background-color: transparent;
 		border: none;
-		border-bottom: 1px solid var(--card-border);
+		border-bottom: 1.5px solid #b0aea8;
 		padding: 1rem 0;
 		color: var(--text-primary);
 		font-family: var(--font-sans);
 		font-size: 1rem;
 		outline: none;
 		transition: border-color 0.3s ease;
+		width: 100%;
+	}
+	input::placeholder {
+		color: #9a9890;
 	}
 	input:focus,
 	select:focus {
