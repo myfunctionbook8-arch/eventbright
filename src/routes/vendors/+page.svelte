@@ -277,7 +277,7 @@
 						<!-- Stats Metadata Row -->
 						<div class="stats-row">
 							<div class="stat-item">
-								<span class="star-rating">★ {vendor.starRating || '4.5'}</span>
+								<span class="star-rating" style="letter-spacing: 2px;">★★★★★</span>
 							</div>
 							<div class="divider"></div>
 							<div class="stat-item">

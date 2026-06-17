@@ -19,6 +19,7 @@
 	let formName = $state('');
 	let formPrice = $state(0);
 	let formBasePackage = $state<string[]>([]);
+	let formPrices = $state({ budget: '', standard: '', semipremium: '', premium: '', luxury: '' });
 
 	let searchQuery = $state('');
 
@@ -60,9 +61,19 @@
 		currentServiceId = service.$id;
 		formName = service.name || '';
 		formPrice = service.price || 0;
-		formBasePackage = service.basePackage
-			? service.basePackage.split(',').map((s: string) => s.trim())
-			: [];
+		formPrices = { budget: '', standard: '', semipremium: '', premium: '', luxury: '' };
+		formBasePackage = [];
+
+		if (service.basePackage && service.basePackage.startsWith('{')) {
+			try {
+				let p = JSON.parse(service.basePackage);
+				formBasePackage = p.tiers || [];
+				if (p.pricing) formPrices = { ...formPrices, ...p.pricing };
+			} catch(e) {}
+		} else if (service.basePackage) {
+			formBasePackage = service.basePackage.split(',').map((s: string) => s.trim());
+		}
+		
 		showModal = true;
 	}
 
@@ -74,10 +85,16 @@
 		}
 
 		isSaving = true;
+
+		let finalPrices: Record<string, any> = {};
+		for (const [k, v] of Object.entries(formPrices)) {
+			if (v !== '' && v !== null) finalPrices[k] = Number(v);
+		}
+
 		const payload = {
 			name: formName,
 			price: Number(formPrice),
-			basePackage: formBasePackage.join(', ')
+			basePackage: JSON.stringify({ tiers: formBasePackage, pricing: finalPrices })
 		};
 
 		try {
@@ -143,7 +160,6 @@
 						<tr>
 							<th>Service Name</th>
 							<th>Base Price</th>
-							<th>Available In Tiers</th>
 							<th style="text-align: right;">Actions</th>
 						</tr>
 					</thead>
@@ -154,17 +170,7 @@
 									<strong class="service-name-txt">{service.name}</strong>
 								</td>
 								<td class="price-txt">₹{(service.price || 0).toLocaleString('en-IN')}</td>
-								<td>
-									<div class="tiers-group">
-										{#if !service.basePackage}
-											<span class="tier-badge none">None</span>
-										{:else}
-											{#each service.basePackage.split(',').map((s: string) => s.trim()) as tier}
-												<span class="tier-badge {tier.toLowerCase()}">{tier}</span>
-											{/each}
-										{/if}
-									</div>
-								</td>
+
 								<td style="text-align: right;">
 									<div class="actions-group">
 										<button class="edit-btn" onclick={() => openEditModal(service)}>✏️ Edit</button>
@@ -205,12 +211,7 @@
 						</div>
 
 						<div class="form-group span-2">
-							<label>Base Price Estimate (₹)</label>
-							<input type="number" bind:value={formPrice} placeholder="e.g. 15000" />
-						</div>
-
-						<div class="form-group span-2">
-							<label>Included in Budget Tiers</label>
+							<label>Available In Tiers</label>
 							<div class="checkbox-group">
 								{#each ['budget', 'standard', 'semi-premium', 'premium', 'luxury'] as tier}
 									<label class="checkbox-label">
@@ -220,6 +221,38 @@
 								{/each}
 							</div>
 						</div>
+
+						<div class="form-group span-2">
+							<label>Base Price Estimate (₹) - Fallback</label>
+							<input type="number" bind:value={formPrice} placeholder="e.g. 15000" />
+						</div>
+
+						<div class="form-group span-2" style="margin-top: 1rem;">
+							<label>Tier-Specific Pricing Estimate (₹)</label>
+							<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+								<div>
+									<label style="font-size: 0.65rem; display: block; margin-bottom: 0.25rem;">Budget Tier</label>
+									<input type="number" bind:value={formPrices.budget} placeholder="e.g. 10000" />
+								</div>
+								<div>
+									<label style="font-size: 0.65rem; display: block; margin-bottom: 0.25rem;">Standard Tier</label>
+									<input type="number" bind:value={formPrices.standard} placeholder="e.g. 15000" />
+								</div>
+								<div>
+									<label style="font-size: 0.65rem; display: block; margin-bottom: 0.25rem;">Semi-Premium</label>
+									<input type="number" bind:value={formPrices.semipremium} placeholder="e.g. 20000" />
+								</div>
+								<div>
+									<label style="font-size: 0.65rem; display: block; margin-bottom: 0.25rem;">Premium Tier</label>
+									<input type="number" bind:value={formPrices.premium} placeholder="e.g. 30000" />
+								</div>
+								<div>
+									<label style="font-size: 0.65rem; display: block; margin-bottom: 0.25rem;">Luxury Tier</label>
+									<input type="number" bind:value={formPrices.luxury} placeholder="e.g. 50000" />
+								</div>
+							</div>
+						</div>
+
 					</div>
 
 					<div class="modal-footer">

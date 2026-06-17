@@ -58,12 +58,14 @@
 				}}
 			>
 				<div class="form-group">
-					<label>Username</label>
-					<input type="text" bind:value={username} placeholder="Username" required />
+					<label>Username
+						<input type="text" bind:value={username} placeholder="Username" required />
+					</label>
 				</div>
 				<div class="form-group">
-					<label>Password</label>
-					<input type="password" bind:value={password} placeholder="••••••••" required />
+					<label>Password
+						<input type="password" bind:value={password} placeholder="••••••••" required />
+					</label>
 				</div>
 				<button type="submit" class="btn-primary">SIGN IN</button>
 			</form>
@@ -80,6 +82,8 @@
 				<a href="/admin/services">🛠️ Essential Services</a>
 				<a href="/admin/packages">📦 Instant Packages</a>
 				<a href="/admin/honeymoon">🌴 Honeymoon Packages</a>
+				<a href="/admin/rentals">👗 Rentals & Services</a>
+				<a href="/admin/dual-booking">🎁 Dual Booking Offers</a>
 				<a href="/admin/consultations">💬 Consultations</a>
 				<a href="/admin/inquiries">📥 Inquiries</a>
 				<a href="/admin/venue-inquiries">📅 Venue Inquiries</a>

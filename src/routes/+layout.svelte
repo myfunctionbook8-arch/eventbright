@@ -9,6 +9,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import Toast from '$lib/components/Toast.svelte';
 	import PageLoader from '$lib/components/PageLoader.svelte';
+	import DualBookingPopup from '$lib/components/DualBookingPopup.svelte';
 
 	let { children } = $props();
 	let globalPhone = $state('+91 98451 29384');
@@ -74,6 +75,10 @@
 </svelte:head>
 
 <Toast />
+
+{#if !$page.url.pathname.startsWith('/admin')}
+	<DualBookingPopup />
+{/if}
 
 {#if !$page.url.pathname.startsWith('/admin')}
 	<PageLoader />

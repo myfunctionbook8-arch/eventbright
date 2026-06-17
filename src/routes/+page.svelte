@@ -4,6 +4,7 @@
 	import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
 	import AiPlanner from '$lib/components/AiPlanner.svelte';
 	import Packages from '$lib/components/Packages.svelte';
+	import RentalsAndServices from '$lib/components/RentalsAndServices.svelte';
 	import OfflineStore from '$lib/components/OfflineStore.svelte';
 	import Franchise from '$lib/components/Franchise.svelte';
 	import { toast } from '$lib/stores/toast';
@@ -222,6 +223,10 @@
 
 <div id="packages">
 	<Packages />
+</div>
+
+<div id="rentals-and-services">
+	<RentalsAndServices />
 </div>
 
 <OfflineStore />

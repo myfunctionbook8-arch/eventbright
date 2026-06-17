@@ -327,9 +327,11 @@
 			<option value="Photography">Photography</option>
 			<option value="Event Decoration">Event Decoration</option>
 			<option value="Makeup">Makeup</option>
-			<option value="Fusion">Fusion</option>
+			<option value="Fusion & DJs">Fusion & DJs</option>
 			<option value="Decors">Decors</option>
 			<option value="Car Rental">Car Rental</option>
+			<option value="Event Coordinator">Event Coordinator</option>
+			<option value="Anchor">Anchor</option>
 		</select>
 
 		<select bind:value={filterLocation}>
@@ -410,9 +412,11 @@
 					<option value="Photography">Photography</option>
 					<option value="Event Decoration">Event Decoration</option>
 					<option value="Makeup">Makeup</option>
-					<option value="Fusion">Fusion</option>
+					<option value="Fusion & DJs">Fusion & DJs</option>
 					<option value="Decors">Decors</option>
 					<option value="Car Rental">Car Rental</option>
+					<option value="Event Coordinator">Event Coordinator</option>
+					<option value="Anchor">Anchor</option>
 				</select>
 			</div>
 			<div class="form-group">
@@ -434,8 +438,32 @@
 					{/each}
 				</div>
 			</div>
+			<div class="form-group" style="padding: 1rem; background: rgba(212, 175, 55, 0.05); border: 1px solid var(--accent-gold); border-radius: 4px; margin-bottom: 1.5rem;">
+				<label class="checkbox-label" style="font-weight: bold; color: var(--accent-gold) !important; font-size: 0.9rem !important;">
+					<input type="checkbox" onchange={(e) => {
+						if (e.currentTarget.checked) {
+							formVendor.tradition = ['Hindu', 'Islamic', 'Sikh', 'Christian', 'Jain', 'Intercultural'];
+							formVendor.diet = ['Vegetarian', 'Non-Vegetarian', 'Vegan', 'Halal', 'Jain'];
+						} else {
+							formVendor.tradition = [];
+							formVendor.diet = [];
+						}
+					}} checked={formVendor.tradition.length === 6 && formVendor.diet.length === 5} />
+					Select All Preferences Globally (Cultural & Dietary)
+				</label>
+			</div>
+
 			<div class="form-group">
-				<label>Cultural Preference</label>
+				<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+					<label style="margin-bottom: 0;">Cultural Preference</label>
+					<label class="checkbox-label" style="font-size: 0.75rem !important; color: var(--accent-gold) !important; margin: 0 !important; cursor: pointer;">
+						<input type="checkbox" onchange={(e) => {
+							if (e.currentTarget.checked) formVendor.tradition = ['Hindu', 'Islamic', 'Sikh', 'Christian', 'Jain', 'Intercultural'];
+							else formVendor.tradition = [];
+						}} checked={formVendor.tradition.length === 6} />
+						Select All Cultural
+					</label>
+				</div>
 				<div class="checkbox-group">
 					{#each ['Hindu', 'Islamic', 'Sikh', 'Christian', 'Jain', 'Intercultural'] as trad}
 						<label class="checkbox-label">
@@ -446,7 +474,16 @@
 				</div>
 			</div>
 			<div class="form-group">
-				<label>Dietary Preference</label>
+				<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+					<label style="margin-bottom: 0;">Dietary Preference</label>
+					<label class="checkbox-label" style="font-size: 0.75rem !important; color: var(--accent-gold) !important; margin: 0 !important; cursor: pointer;">
+						<input type="checkbox" onchange={(e) => {
+							if (e.currentTarget.checked) formVendor.diet = ['Vegetarian', 'Non-Vegetarian', 'Vegan', 'Halal', 'Jain'];
+							else formVendor.diet = [];
+						}} checked={formVendor.diet.length === 5} />
+						Select All Dietary
+					</label>
+				</div>
 				<div class="checkbox-group">
 					{#each ['Vegetarian', 'Non-Vegetarian', 'Vegan', 'Halal', 'Jain'] as dt}
 						<label class="checkbox-label">

@@ -48,6 +48,7 @@
 	let formDescription = $state('');
 	let formImage = $state('');
 	let formStatus = $state('Active');
+	let formVariations = $state<{ title: string; description: string; price: string; tag?: string }[]>([]);
 
 	onMount(loadPackages);
 
@@ -69,12 +70,13 @@
 		modalMode = 'add';
 		currentPkgId = '';
 		formTitle = '';
-		formTierId = `tier-${Date.now()}`; // Unique tierId for new packages
+		formTierId = 'Tier 1';
 		formPrice = '';
 		formDescription = '';
 		formImage =
 			'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=2098&auto=format&fit=crop';
 		formStatus = 'Active';
+		formVariations = [];
 		showModal = true;
 	}
 
@@ -85,7 +87,7 @@
 		formTierId = pkg.tierId || '';
 		formPrice = pkg.price || '';
 
-		let v = { description: '', image: '', status: 'Active' };
+		let v: any = { description: '', image: '', status: 'Active', variations: [] };
 		try {
 			v = JSON.parse(pkg.vendors || '{}');
 		} catch (e) {}
@@ -95,6 +97,7 @@
 			v.image ||
 			'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=2098&auto=format&fit=crop';
 		formStatus = v.status || 'Active';
+		formVariations = v.variations || [];
 
 		showModal = true;
 	}
@@ -110,7 +113,8 @@
 			vendors: JSON.stringify({
 				description: formDescription,
 				image: formImage,
-				status: formStatus
+				status: formStatus,
+				variations: formVariations
 			})
 		};
 
@@ -279,6 +283,18 @@
 						</div>
 
 						<div class="form-group">
+							<label>Package Tier *</label>
+							<select bind:value={formTierId}>
+								<option value="Tier 1">Tier 1</option>
+								<option value="Tier 2">Tier 2</option>
+								<option value="Tier 3">Tier 3</option>
+								<option value="Tier 4">Tier 4</option>
+								<option value="Tier 5">Tier 5</option>
+								<option value="Luxury">Luxury</option>
+							</select>
+						</div>
+
+						<div class="form-group">
 							<label>Price Range *</label>
 							<input type="text" bind:value={formPrice} placeholder="e.g. ₹5.5 Lakhs" required />
 						</div>
@@ -308,6 +324,47 @@
 								rows="10"
 								required
 							></textarea>
+						</div>
+
+						<div class="form-group span-2">
+							<div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--card-border); padding-bottom: 0.5rem; margin-top: 1rem; margin-bottom: 1rem;">
+								<label style="margin: 0; font-size: 1rem; color: var(--accent-gold);">Package Options / Variations</label>
+								<button type="button" class="btn-outline" style="padding: 0.4rem 1rem; font-size: 0.75rem; border-radius: 4px;" onclick={() => formVariations = [...formVariations, { title: '', description: '', price: '' }]}>+ ADD OPTION</button>
+							</div>
+
+							{#each formVariations as variation, i}
+								<div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--card-border); border-radius: 6px; padding: 1.5rem; margin-bottom: 1rem; position: relative;">
+									<button type="button" onclick={() => formVariations = formVariations.filter((_, idx) => idx !== i)} style="position: absolute; top: 1rem; right: 1rem; background: transparent; border: none; color: #e53935; cursor: pointer; font-size: 1.5rem; line-height: 1;">&times;</button>
+									<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; width: calc(100% - 30px);">
+										<div class="form-group">
+											<label>Option Title</label>
+											<input type="text" bind:value={variation.title} placeholder="e.g. Package 1" />
+										</div>
+										<div class="form-group">
+											<label>Option Tag / Category</label>
+											<select bind:value={variation.tag}>
+												<option value="">Select Tag (Optional)</option>
+												<option value="Full Package">Full Package</option>
+												<option value="DJ Package">DJ Package</option>
+												<option value="Food Package">Food Package</option>
+												<option value="Decor Package">Decor Package</option>
+												<option value="Photography Package">Photography Package</option>
+											</select>
+										</div>
+									</div>
+									<div class="form-group" style="margin-bottom: 1rem; width: calc(100% - 30px);">
+										<label>Option Price</label>
+										<input type="text" bind:value={variation.price} placeholder="e.g. ₹ 1,50,000" />
+									</div>
+									<div class="form-group" style="width: calc(100% - 30px);">
+										<label>Option Details</label>
+										<textarea bind:value={variation.description} placeholder="Included items..." rows="4"></textarea>
+									</div>
+								</div>
+							{/each}
+							{#if formVariations.length === 0}
+								<p style="color: var(--text-secondary); font-size: 0.85rem; font-style: italic;">No variations added. Click '+ ADD OPTION' to create sub-packages.</p>
+							{/if}
 						</div>
 					</div>
 

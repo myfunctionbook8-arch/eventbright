@@ -13,7 +13,6 @@
 	let isLoading = $state(true);
 
 	// Modal State
-	let showModal = $state(false);
 	let selectedPackage = $state<any>(null);
 
 	onMount(async () => {
@@ -32,7 +31,7 @@
 					return v.status !== 'Inactive';
 				})
 				.sort((a, b) => {
-					return (a.price || '').localeCompare(b.price || '');
+					return (a.tierId || '').localeCompare(b.tierId || '');
 				});
 		} catch (e) {
 			console.error('Failed to load packages', e);
@@ -75,19 +74,7 @@
 		}
 	}
 
-	function viewPackages(pkg: any) {
-		selectedPackage = pkg;
-		showModal = true;
-	}
 
-	function getShortDescription(desc: string) {
-		if (!desc)
-			return 'Curated simplicity for intimate gatherings where every detail is meticulously refined.';
-		// Strip HTML/newlines for the short excerpt and truncate
-		const clean = desc.replace(/[\r\n]+/g, ' ').trim();
-		if (clean.length <= 180) return clean;
-		return clean.substring(0, 180) + '...';
-	}
 
 	// Consultation Modal State
 	let showConsultationModal = $state(false);
@@ -128,6 +115,7 @@ ${consultNotes || 'No specific notes added.'}`;
 				name: consultName,
 				phone: consultPhone,
 				email: consultEmail,
+				address: 'Not provided (Package Consultation)',
 				requirements: requirements,
 				budgetTier: selectedPackage.tierId || 'custom'
 			});
@@ -177,9 +165,8 @@ ${consultNotes || 'No specific notes added.'}`;
 						></div>
 					</div>
 					<div class="package-details {i % 2 !== 0 ? 'right-align' : ''}">
-						<span class="eyebrow small">TIER {String(i + 1).padStart(2, '0')}</span>
+						<span class="eyebrow small">{pkg.tierId ? pkg.tierId.toUpperCase() : `TIER ${String(i + 1).padStart(2, '0')}`}</span>
 						<h2>{pkg.title}</h2>
-						<p class="desc">{getShortDescription(v.description)}</p>
 						<div class="price">₹ {pkg.price}</div>
 
 						<div
@@ -189,7 +176,7 @@ ${consultNotes || 'No specific notes added.'}`;
 								? 'flex-end'
 								: 'flex-start'};"
 						>
-							<button class="btn-outline" onclick={() => viewPackages(pkg)}>VIEW PACKAGES</button>
+							<a class="btn-outline" style="text-decoration: none; display: inline-block; text-align: center;" href="/package/{pkg.$id}">VIEW PACKAGES</a>
 							<button class="btn-primary" onclick={() => openConsultation(pkg)}
 								>BOOK CONSULTATION</button
 							>
@@ -203,49 +190,7 @@ ${consultNotes || 'No specific notes added.'}`;
 	<HoneymoonPromo />
 </div>
 
-<!-- Modal for viewing package details categorized by budget range -->
-{#if showModal && selectedPackage}
-	{@const v = getVendors(selectedPackage)}
-	<div
-		class="modal-overlay"
-		onclick={() => (showModal = false)}
-		transition:fade={{ duration: 200 }}
-	>
-		<div class="modal-card" onclick={(e) => e.stopPropagation()} in:fly={{ y: 50, duration: 300 }}>
-			<button class="close-modal" onclick={() => (showModal = false)}>&times;</button>
 
-			<div
-				class="modal-header"
-				style="text-align: center; margin-bottom: 2rem; border-bottom: 1px solid var(--card-border); padding-bottom: 1.5rem;"
-			>
-				<span class="eyebrow small">PACKAGE DETAILS</span>
-				<h2>{selectedPackage.title}</h2>
-				<div class="price-tag" style="margin-top: 0.5rem; display: inline-block;">
-					₹ {selectedPackage.price}
-				</div>
-			</div>
-
-			<div
-				class="modal-body"
-				style="white-space: pre-wrap; line-height: 1.8; color: var(--text-secondary); margin-bottom: 3rem; font-size: 1.05rem; text-align: left; max-height: 50vh; overflow-y: auto; padding-right: 0.5rem;"
-			>
-				{v.description || 'No package details provided.'}
-			</div>
-
-			<div class="modal-footer">
-				<button
-					class="btn-primary full-width"
-					onclick={() => {
-						showModal = false;
-						showConsultationModal = true;
-					}}
-				>
-					INQUIRE ABOUT THIS PACKAGE
-				</button>
-			</div>
-		</div>
-	</div>
-{/if}
 
 {#if showConsultationModal && selectedPackage}
 	<div
@@ -528,6 +473,16 @@ ${consultNotes || 'No specific notes added.'}`;
 		position: relative;
 		box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
 	}
+	.modal-full {
+		max-width: 1400px;
+		width: 95vw;
+		height: 90vh;
+		margin: 2.5vh auto;
+		display: flex;
+		flex-direction: column;
+		padding: 3rem;
+		overflow: hidden;
+	}
 	.close-modal {
 		position: absolute;
 		top: 1.5rem;
@@ -616,6 +571,44 @@ ${consultNotes || 'No specific notes added.'}`;
 		padding-top: 2rem;
 	}
 
+	.package-variations-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1.5rem;
+		margin-bottom: 2rem;
+	}
+	.variation-card {
+		background: var(--bg-color);
+		border: 1px solid var(--card-border);
+		border-radius: 8px;
+		padding: 1.5rem;
+		text-align: left;
+		transition: transform 0.3s ease, border-color 0.3s ease;
+	}
+	.variation-card:hover {
+		transform: translateY(-2px);
+		border-color: rgba(212, 175, 55, 0.4);
+	}
+	.variation-card h4 {
+		font-family: var(--font-serif);
+		color: var(--accent-gold);
+		margin: 0 0 0.5rem 0;
+		font-size: 1.2rem;
+	}
+	.variation-card p {
+		color: var(--text-secondary);
+		font-size: 0.9rem;
+		line-height: 1.6;
+		margin: 0 0 1.5rem 0;
+		white-space: pre-wrap;
+	}
+	.variation-card .var-price {
+		font-family: var(--font-sans);
+		font-weight: bold;
+		color: #000;
+		font-size: 1.1rem;
+	}
+
 	@media (max-width: 1024px) {
 		.packages-hero h1 {
 			font-size: 2.8rem;
@@ -644,6 +637,9 @@ ${consultNotes || 'No specific notes added.'}`;
 		}
 		.service-icon {
 			margin: 0 auto;
+		}
+		.package-variations-grid {
+			grid-template-columns: 1fr;
 		}
 	}
 </style>

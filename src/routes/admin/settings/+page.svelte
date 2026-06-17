@@ -188,21 +188,25 @@
 				<div class="usage-card">
 					<div class="usage-label">Bandwidth</div>
 					<div class="usage-value">Limit: 2 GB / month</div>
+					<p class="usage-desc">Data transferred between your website and the Appwrite database (e.g. fetching vendor lists or submitting consultation forms).</p>
 					<div class="usage-bar"><div class="fill" style="width: 2%"></div></div>
 				</div>
 				<div class="usage-card">
 					<div class="usage-label">Storage</div>
 					<div class="usage-value">Limit: 2 GB</div>
+					<p class="usage-desc">Total disk space used for storing vendor records, pricing configurations, and consultation lead submissions.</p>
 					<div class="usage-bar"><div class="fill" style="width: 5%"></div></div>
 				</div>
 				<div class="usage-card">
 					<div class="usage-label">Monthly Active Users</div>
 					<div class="usage-value">Limit: 50,000</div>
+					<p class="usage-desc">The total number of unique users generating AI plans or interacting with the database each month.</p>
 					<div class="usage-bar"><div class="fill" style="width: 1%"></div></div>
 				</div>
 				<div class="usage-card">
 					<div class="usage-label">Executions</div>
 					<div class="usage-value">Limit: 750,000</div>
+					<p class="usage-desc">The number of times the database is queried. Each time someone clicks "Generate Plan", an execution is used.</p>
 					<div class="usage-bar"><div class="fill" style="width: 1%"></div></div>
 				</div>
 			</div>
@@ -328,8 +332,15 @@
 	.usage-value {
 		color: var(--text-primary);
 		font-weight: 500;
-		margin-bottom: 0.75rem;
+		margin-bottom: 0.25rem;
 		font-size: 1.1rem;
+	}
+	.usage-desc {
+		font-size: 0.75rem;
+		color: var(--text-secondary);
+		margin-top: 0;
+		margin-bottom: 1rem;
+		line-height: 1.4;
 	}
 	.usage-bar {
 		width: 100%;
