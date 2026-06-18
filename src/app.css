@@ -70,7 +70,7 @@ a {
 	justify-content: space-between;
 	align-items: center;
 	padding: 1.5rem 4rem;
-	z-index: 100;
+	z-index: 200;
 	background: transparent;
 	transition: all 0.4s ease;
 }
@@ -122,8 +122,10 @@ a {
 	color: #fff;
 	transition: color 0.4s ease;
 }
-.navbar-scrolled .nav-links a {
-	color: var(--text-primary);
+@media (min-width: 769px) {
+	.navbar-scrolled .nav-links a {
+		color: var(--text-primary);
+	}
 }
 .nav-links a:hover,
 .nav-links a.active {
@@ -236,6 +238,10 @@ a {
 }
 .navbar-scrolled .hamburger span {
 	background-color: var(--text-primary);
+}
+.hamburger.open {
+	opacity: 0;
+	pointer-events: none;
 }
 .hamburger.open span {
 	background-color: #1a1a2e;
