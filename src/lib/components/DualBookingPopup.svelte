@@ -17,12 +17,12 @@
 	let popupInterval: any;
 
 	onMount(() => {
-		// Show every 15 seconds
+		// Show every 45 seconds
 		popupInterval = setInterval(() => {
 			if (!showPopup && !showForm) {
 				showPopup = true;
 			}
-		}, 15000);
+		}, 45000);
 	});
 
 	onDestroy(() => {
