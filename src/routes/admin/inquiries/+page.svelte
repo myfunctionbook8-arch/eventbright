@@ -26,6 +26,8 @@
 				let type = 'General';
 				if (inq.inqType === 'Instant Package Inquiries') type = 'Package';
 				if (inq.message && inq.message.includes('Franchise/Investor')) type = 'Investor';
+				if (inq.message && inq.message.startsWith('VENDOR INQUIRY')) type = 'Vendor';
+				if (inq.message && inq.message.startsWith('INVESTOR / FRANCHISE INQUIRY')) type = 'Investor';
 
 				const matchesType = filterType === 'All' || type === filterType;
 
@@ -91,7 +93,8 @@
 			<option value="All">All Inquiry Types</option>
 			<option value="General">General</option>
 			<option value="Package">Instant Package</option>
-			<option value="Investor">Investor</option>
+			<option value="Vendor">Vendor Inquiry</option>
+			<option value="Investor">Investor / Franchise</option>
 		</select>
 		<select bind:value={sortBy} class="filter-select">
 			<option value="date_desc">Sort: Newest First</option>
@@ -119,7 +122,10 @@
 					<tbody>
 						{#each filteredInquiries as inquiry}
 							<tr>
-								<td class="date-col">{new Date(inquiry.$createdAt).toLocaleDateString()}</td>
+								<td class="date-col">
+								<div>{new Date(inquiry.$createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</div>
+								<div class="time-sub">{new Date(inquiry.$createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })}</div>
+							</td>
 								<td class="name-col">{inquiry.name}</td>
 								<td>
 									<div class="contact-info">
@@ -131,9 +137,13 @@
 								</td>
 								<td class="message-col">
 									{#if inquiry.inqType === 'Instant Package Inquiries'}
-										<span class="badge package">Instant Package Inquiries</span>
-									{:else if inquiry.message && inquiry.message.includes('Franchise/Investor')}
-										<span class="badge investor">Investor</span>
+										<span class="badge package">Instant Package</span>
+									{:else if inquiry.message && inquiry.message.startsWith('VENDOR INQUIRY')}
+										<span class="badge vendor">🤝 Vendor Inquiry</span>
+									{:else if inquiry.message && (inquiry.message.startsWith('INVESTOR / FRANCHISE INQUIRY') || inquiry.message.includes('Franchise/Investor'))}
+										<span class="badge investor">💼 Investor / Franchise</span>
+									{:else if inquiry.message && inquiry.message.startsWith('Dual Booking')}
+										<span class="badge dual">💍 Dual Booking</span>
 									{/if}
 									<div class="msg-text">{inquiry.message}</div>
 								</td>
@@ -237,6 +247,12 @@
 		font-size: 0.9rem;
 		white-space: nowrap;
 	}
+	.time-sub {
+		font-size: 0.78rem;
+		color: var(--accent-gold);
+		opacity: 0.8;
+		margin-top: 0.2rem;
+	}
 	.name-col {
 		font-weight: bold;
 		color: var(--text-primary);
@@ -287,5 +303,15 @@
 		background: rgba(46, 125, 50, 0.2);
 		color: #4caf50;
 		border: 1px solid #4caf50;
+	}
+	.badge.vendor {
+		background: rgba(59, 130, 246, 0.15);
+		color: #60a5fa;
+		border: 1px solid #60a5fa;
+	}
+	.badge.dual {
+		background: rgba(236, 72, 153, 0.15);
+		color: #f472b6;
+		border: 1px solid #f472b6;
 	}
 </style>

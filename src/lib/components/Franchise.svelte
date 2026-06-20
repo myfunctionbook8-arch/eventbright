@@ -73,16 +73,17 @@
 				the technology, and the prestige; you deliver the legacy.
 			</p>
 			<div class="hero-buttons">
-				<button
+				<a
+					href="/vendor-inquiry"
 					class="btn-primary"
-					onclick={() => (showModal = true)}
-					style="display:inline-flex; align-items:center; justify-content:center; text-decoration:none;"
-					>INQUIRE NOW</button
+					style="display:inline-flex; align-items:center; gap:0.5rem; text-decoration:none;"
+					>🤝 VENDOR INQUIRY</a
 				>
-				<button
+				<a
+					href="/investor-inquiry"
 					class="btn-outline"
-					onclick={() => toast.show('Downloading Franchise Deck PDF...', 'info')}
-					>DOWNLOAD FRANCHISE DECK ⏷</button
+					style="display:inline-flex; align-items:center; gap:0.5rem; text-decoration:none;"
+					>💼 INVESTOR / FRANCHISE</a
 				>
 			</div>
 		</div>

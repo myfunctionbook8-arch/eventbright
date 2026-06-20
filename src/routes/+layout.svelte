@@ -148,7 +148,7 @@
 			<!-- Mobile CTA buttons -->
 			<div class="mobile-menu-cta">
 				<a href="/#contact" class="btn-primary" onclick={closeMobileMenu} style="display:inline-block; width:100%; text-align:center;">Inquire Now</a>
-				<a href="/#franchise" onclick={closeMobileMenu} class="mobile-investors-btn">Investors & Vendors</a>
+				<a href="/#franchise" onclick={closeMobileMenu} class="mobile-investors-btn">Investors &amp; Vendors</a>
 				<p class="mobile-phone">{globalPhone}</p>
 			</div>
 		</div>
@@ -159,7 +159,7 @@
 				href="/#franchise"
 				class="btn-outline"
 				style="display:inline-block; margin-right: 15px; border: 1px solid var(--accent-gold); color: var(--accent-gold); padding: 0.5rem 1rem; border-radius: 2px;"
-				>Investors & Vendors</a
+				>Investors &amp; Vendors</a
 			>
 			<a href="/#contact" class="btn-primary" style="display:inline-block;">Inquire Now</a>
 		</div>
