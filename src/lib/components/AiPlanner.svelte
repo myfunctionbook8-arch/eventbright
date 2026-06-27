@@ -218,6 +218,24 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 		}
 	}
 
+	function formatLocationDisplay(locationStr: string, selected: string): string {
+		if (!locationStr) return 'Various Locations';
+		const locs = locationStr.split(',').map((s) => s.trim());
+		if (locs.length <= 2) return locs.join(', ');
+
+		let displayLocs = locs.slice(0, 2);
+		if (selected && selected !== 'Anywhere In India') {
+			const selectedIdx = locs.findIndex((l) => l.toLowerCase() === selected.toLowerCase());
+			if (selectedIdx !== -1) {
+				displayLocs = [locs[selectedIdx]];
+				const nextIdx = selectedIdx === 0 ? 1 : 0;
+				displayLocs.push(locs[nextIdx]);
+			}
+		}
+		
+		return `${displayLocs.join(', ')} +${locs.length - 2} more`;
+	}
+
 	function getPhotographyFeatures(vendor: any): string[] {
 		const rating = parseFloat(vendor.starRating || '4.5');
 		const priceStr = resolvePrice(vendor.Price, selectedBudgetTier) || '';
@@ -893,11 +911,7 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 					<div class="vrc-details">
 						<h3>{vendor['Vendor Name']}</h3>
 						<p class="vrc-subtitle">
-							{vendor.Location
-								? vendor.Location.split(',')
-										.map((s: string) => s.trim())
-										.join(', ')
-								: 'Various Locations'}
+							{formatLocationDisplay(vendor.Location, selectedCity)}
 						</p>
 						<div class="vrc-rating">
 							<span class="vrc-stars" style="color: var(--accent-gold); letter-spacing: 2px;"
@@ -1289,7 +1303,7 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 									{#if vendor}
 										<li>
 											<strong>{category}:</strong>
-											{vendor['Vendor Name']} ({vendor.Location || 'Various Locations'})
+											{vendor['Vendor Name']} ({formatLocationDisplay(vendor.Location, selectedCity)})
 										</li>
 									{/if}
 								{/each}
