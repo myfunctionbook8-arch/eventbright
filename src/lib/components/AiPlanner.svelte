@@ -128,7 +128,7 @@
 📅 EVENT DETAILS
 ━━━━━━━━━━━━━━━━━━━━━
 • Event Date: ${selectedDate || 'Not specified'}
-
+${addedOtherServices.length > 0 ? `\n━━━━━━━━━━━━━━━━━━━━━\n✨ ADD-ON SERVICES REQUESTED\n━━━━━━━━━━━━━━━━━━━━━\n• ${addedOtherServices.join('\n• ')}\n` : ''}
 ━━━━━━━━━━━━━━━━━━━━━
 ✍️ CLIENT NOTE
 ━━━━━━━━━━━━━━━━━━━━━
@@ -315,6 +315,17 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 
 	let addedServices = $state<string[]>([]);
 	let serviceStatusMessage = $state('');
+	
+	let otherServicesList = ['Invitation Cards', 'Loan Assistance', 'Jewellery', 'Bride & Groom Dress Rental', 'Group Dress Rental'];
+	let addedOtherServices = $state<string[]>([]);
+
+	function toggleOtherService(serviceName: string) {
+		if (addedOtherServices.includes(serviceName)) {
+			addedOtherServices = addedOtherServices.filter((s) => s !== serviceName);
+		} else {
+			addedOtherServices = [...addedOtherServices, serviceName];
+		}
+	}
 	let previousBudgetTier = $state('');
 
 	$effect(() => {
@@ -612,11 +623,20 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 	onMount(async () => {
 		try {
 			if (DATABASE_ID !== ('YOUR_DATABASE_ID' as string)) {
-				const response = await databases.listDocuments(DATABASE_ID, COLLECTION_ID, [
-					Query.limit(100)
-				]);
-				if (response.documents.length > 0) {
-					vendorsData = response.documents.map((doc) => ({
+				let allDocs: any[] = [];
+				let offset = 0;
+				let hasMore = true;
+				while (hasMore) {
+					const response = await databases.listDocuments(DATABASE_ID, COLLECTION_ID, [
+						Query.limit(100),
+						Query.offset(offset)
+					]);
+					allDocs.push(...response.documents);
+					if (response.documents.length < 100) hasMore = false;
+					else offset += 100;
+				}
+				if (allDocs.length > 0) {
+					vendorsData = allDocs.map((doc) => ({
 						...doc,
 						'Vendor Name': doc.name,
 						Category: doc.category,
@@ -814,6 +834,22 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 					{#if serviceStatusMessage}
 						<p class="service-status">{serviceStatusMessage}</p>
 					{/if}
+				</div>
+
+				<div class="input-group" style="margin-top: 1.5rem;">
+					<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+						<label style="margin-bottom: 0;">OTHER SERVICES</label>
+					</div>
+					<div class="tags-container">
+						{#each otherServicesList as service}
+							<button
+								class="service-tag {addedOtherServices.includes(service) ? 'active-gold' : ''}"
+								onclick={() => toggleOtherService(service)}
+							>
+								{service}
+							</button>
+						{/each}
+					</div>
 				</div>
 
 				{#if selectedBudgetTier}

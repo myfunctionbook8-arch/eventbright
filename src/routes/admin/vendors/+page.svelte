@@ -105,11 +105,20 @@
 		isLoading = true;
 		console.log('Fetching vendors from Appwrite...');
 		try {
-			const response = await databases.listDocuments(DATABASE_ID, COLLECTION_ID, [
-				Query.limit(100)
-			]);
-			console.log('Appwrite response received:', response);
-			vendors = response.documents.map((doc) => ({
+			let allDocs: any[] = [];
+			let offset = 0;
+			let hasMore = true;
+			while (hasMore) {
+				const response = await databases.listDocuments(DATABASE_ID, COLLECTION_ID, [
+					Query.limit(100),
+					Query.offset(offset)
+				]);
+				allDocs.push(...response.documents);
+				if (response.documents.length < 100) hasMore = false;
+				else offset += 100;
+			}
+			console.log('Appwrite response received:', allDocs.length, 'docs');
+			vendors = allDocs.map((doc) => ({
 				id: doc.$id,
 				'Vendor Name': doc.name,
 				Category: doc.category,

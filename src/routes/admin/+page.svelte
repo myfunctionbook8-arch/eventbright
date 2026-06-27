@@ -4,7 +4,7 @@
 	import { Query } from 'appwrite';
 
 	const DATABASE_ID = '6a28694e0011040384f9';
-	const VENDORS_COL = '6a286a170006c726ee39';
+	const VENDORS_COL = '6a2972fe00315904ddee';
 	const PACKAGES_COL = 'Packages';
 	const CONSULT_COL = 'Consultations';
 	const CONTACTS_COL = 'Contacts';
