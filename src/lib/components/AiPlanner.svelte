@@ -728,36 +728,11 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 						<label>BUDGET OPTIONS</label>
 						<select bind:value={selectedBudgetTier}>
 							<option value="">Select Option</option>
-							<option value="budget"
-								>Budget ({formatRange(
-									settingsBudgetRanges.budget.min,
-									settingsBudgetRanges.budget.max
-								)})</option
-							>
-							<option value="standard"
-								>Standard ({formatRange(
-									settingsBudgetRanges.standard.min,
-									settingsBudgetRanges.standard.max
-								)})</option
-							>
-							<option value="semi-premium"
-								>Semi Premium ({formatRange(
-									settingsBudgetRanges.semiPremium.min,
-									settingsBudgetRanges.semiPremium.max
-								)})</option
-							>
-							<option value="premium"
-								>Premium ({formatRange(
-									settingsBudgetRanges.premium.min,
-									settingsBudgetRanges.premium.max
-								)})</option
-							>
-							<option value="luxury"
-								>Luxury ({formatRange(
-									settingsBudgetRanges.luxury.min,
-									settingsBudgetRanges.luxury.max
-								)})</option
-							>
+							<option value="budget">Budget</option>
+							<option value="standard">Standard</option>
+							<option value="semi-premium">Semi Premium</option>
+							<option value="premium">Premium</option>
+							<option value="luxury">Luxury</option>
 							<option value="intimate">Intimate Wedding</option>
 						</select>
 					</div>
@@ -815,9 +790,9 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 				<div class="input-group">
 					<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
 						<label style="margin-bottom: 0;">ESSENTIAL SERVICES</label>
-						{#if selectedBudgetTier && selectedBudgetMax > 0 && selectedBudgetTier !== 'luxury'}
+						{#if selectedBudgetTier}
 							<span style="font-size: 0.8rem; color: var(--accent-gold); font-weight: bold;">
-								Remaining: ₹{(selectedBudgetMax - totalPrice).toLocaleString('en-IN')}
+								Added: ₹{totalPrice.toLocaleString('en-IN')}
 							</span>
 						{/if}
 					</div>

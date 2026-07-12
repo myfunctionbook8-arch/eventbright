@@ -214,6 +214,16 @@ a {
 .footer-links a:hover {
 	color: var(--text-primary);
 }
+.footer-socials a {
+	color: var(--text-secondary);
+	transition: color 0.3s ease, transform 0.3s ease;
+	display: inline-flex;
+	align-items: center;
+}
+.footer-socials a:hover {
+	color: var(--accent-gold);
+	transform: translateY(-2px);
+}
 
 /* Hamburger Menu */
 .hamburger {
