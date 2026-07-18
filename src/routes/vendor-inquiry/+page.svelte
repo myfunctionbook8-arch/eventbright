@@ -146,7 +146,7 @@
 		}
 		if (step === 3) {
 			if (q12_services.includes('Catering') && !q13_fssai.trim()) return showErr('FSSAI Registration Number is required for Catering service providers.');
-			if (!q14_yearsInBusiness.trim()) return showErr('Years in Business is required.');
+			if (q14_yearsInBusiness === undefined || q14_yearsInBusiness === null || String(q14_yearsInBusiness).trim() === '') return showErr('Years in Business is required.');
 			if (!q15_specialties.trim()) return showErr('Key specialties and differentiators are required.');
 		}
 		if (step === 4) {
