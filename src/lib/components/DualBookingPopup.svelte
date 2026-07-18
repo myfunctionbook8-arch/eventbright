@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount, onDestroy } from 'svelte';
+	import { onMount } from 'svelte';
 	import { fade, fly } from 'svelte/transition';
 	import { databases } from '$lib/appwrite';
 	import { ID } from 'appwrite';
@@ -7,6 +7,7 @@
 
 	let showPopup = $state(false);
 	let showForm = $state(false);
+	let showFloating = $state(false);
 
 	let formName = $state('');
 	let formEmail = $state('');
@@ -14,24 +15,29 @@
 	let formMessage = $state('');
 	let isSubmitting = $state(false);
 
-	let popupInterval: any;
-
 	onMount(() => {
-		// Show every 45 seconds
-		popupInterval = setInterval(() => {
-			if (!showPopup && !showForm) {
-				showPopup = true;
-			}
-		}, 45000);
-	});
-
-	onDestroy(() => {
-		if (popupInterval) clearInterval(popupInterval);
+		const hasSeen = localStorage.getItem('has_seen_dual_booking');
+		if (!hasSeen) {
+			setTimeout(() => {
+				if (!showPopup && !showForm) {
+					showPopup = true;
+					localStorage.setItem('has_seen_dual_booking', 'true');
+				}
+			}, 3000);
+		} else {
+			showFloating = true;
+		}
 	});
 
 	function closePopup() {
 		showPopup = false;
 		showForm = false;
+		showFloating = true;
+	}
+
+	function openFromFloating() {
+		showPopup = true;
+		showFloating = false;
 	}
 
 	function handleClaim() {
@@ -72,6 +78,19 @@
 		isSubmitting = false;
 	}
 </script>
+
+{#if showFloating && !showPopup && !showForm}
+	<button
+		class="floating-gift-btn"
+		onclick={openFromFloating}
+		in:fade={{ duration: 200 }}
+		out:fade={{ duration: 150 }}
+		aria-label="Open Dual Booking Offer"
+	>
+		<span class="gift-icon">🎁</span>
+		<span class="gift-text">Dual Booking Offer</span>
+	</button>
+{/if}
 
 {#if showPopup}
 	<div class="popup-overlay" in:fade={{ duration: 200 }}>
@@ -254,6 +273,54 @@
 		}
 		.popup-card {
 			max-width: 100%;
+		}
+	}
+
+	.floating-gift-btn {
+		position: fixed;
+		bottom: 2rem;
+		right: 2rem;
+		z-index: 9998;
+		background: var(--accent-gradient, linear-gradient(135deg, #fcd34d 0%, #d4af37 100%));
+		border: 1px solid rgba(212, 175, 55, 0.4);
+		border-radius: 50px;
+		padding: 0.8rem 1.5rem;
+		color: #fff;
+		font-weight: bold;
+		font-family: var(--font-sans);
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		box-shadow: 0 10px 25px var(--accent-glow, rgba(212, 175, 55, 0.4));
+		cursor: pointer;
+		transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+		pointer-events: auto;
+	}
+	.floating-gift-btn:hover {
+		transform: translateY(-5px) scale(1.05);
+		box-shadow: 0 15px 30px var(--accent-glow, rgba(212, 175, 55, 0.6));
+		background: var(--accent-gold-hover, #b5952f);
+	}
+	.floating-gift-btn:active {
+		transform: translateY(-2px) scale(0.98);
+	}
+	.gift-icon {
+		font-size: 1.3rem;
+	}
+	.gift-text {
+		font-size: 0.9rem;
+		text-transform: uppercase;
+		letter-spacing: 1px;
+	}
+
+	@media (max-width: 600px) {
+		.floating-gift-btn {
+			bottom: 1.5rem;
+			right: 1.5rem;
+			padding: 0.6rem 1.2rem;
+		}
+		.gift-text {
+			font-size: 0.8rem;
 		}
 	}
 </style>

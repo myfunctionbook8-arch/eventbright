@@ -525,10 +525,6 @@
 				</div>
 			</div>
 			<div class="form-group">
-				<label>Starting Price (for display)</label>
-				<input type="text" bind:value={formVendor.startingPrice} placeholder="e.g. ₹25,000" />
-			</div>
-			<div class="form-group">
 				<label>Services</label>
 				<input
 					type="text"
@@ -542,7 +538,7 @@
 			</div>
 			<div style="display: flex; gap: 1rem;">
 				<div class="form-group" style="flex:1;">
-					<label>Discount (%)</label>
+					<label>Bride & Groom Discount (%)</label>
 					<input type="number" bind:value={formVendor.discount} placeholder="e.g. 10" />
 				</div>
 				<div class="form-group" style="flex:1;">
@@ -559,6 +555,10 @@
 						<option value="5★">★★★★★ (5 stars)</option>
 					</select>
 				</div>
+			</div>
+			<div class="form-group">
+				<label>Starting Price (for display)</label>
+				<input type="text" bind:value={formVendor.startingPrice} placeholder="e.g. ₹25,000" />
 			</div>
 			<div class="modal-actions">
 				<button class="btn-cancel" onclick={() => (showModal = false)}>Cancel</button>
