@@ -80,6 +80,12 @@
 					>🤝 VENDOR INQUIRY</a
 				>
 				<a
+					href="/venue-inquiry"
+					class="btn-primary"
+					style="display:inline-flex; align-items:center; gap:0.5rem; text-decoration:none; background: var(--accent-gradient);"
+					>🏛️ VENUE INQUIRY</a
+				>
+				<a
 					href="/investor-inquiry"
 					class="btn-outline"
 					style="display:inline-flex; align-items:center; gap:0.5rem; text-decoration:none;"

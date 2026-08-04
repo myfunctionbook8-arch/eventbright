@@ -249,7 +249,7 @@
 								{#if vendor.discount && parseInt(vendor.discount) > 0}
 									<span
 										style="font-size: 0.7rem; font-weight: bold; padding: 0.2rem 0.6rem; border-radius: 4px; background: var(--accent-gradient); color: #fff; letter-spacing: 0.5px;"
-										>{vendor.discount}% OFF</span
+										>Upto {vendor.discount}% OFF</span
 									>
 								{/if}
 								<span

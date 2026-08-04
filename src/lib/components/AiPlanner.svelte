@@ -563,9 +563,11 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 				selectedArr.push(vCopy);
 				selectedVendors[vCopy.Category] = vCopy;
 
-				if (!validVendors.find((val) => val['Vendor Name'] === v['Vendor Name'])) {
-					validVendors.push(v);
-				}
+				options.forEach((opt) => {
+					if (!validVendors.find((val) => val['Vendor Name'] === opt['Vendor Name'])) {
+						validVendors.push(opt);
+					}
+				});
 			}
 		});
 
@@ -913,7 +915,7 @@ ${leadDetails.requirements || 'No specific notes added.'}`,
 							class="vrc-discount"
 							style="background:#e74c3c; color:white; padding: 2px 6px; border-radius:4px; font-size:0.7rem; font-weight:bold; margin-left: auto;"
 						>
-							{vendor.discount}% OFF
+							Upto {vendor.discount}% OFF
 						</div>
 					{/if}
 				</div>

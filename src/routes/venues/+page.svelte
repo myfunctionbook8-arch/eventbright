@@ -112,7 +112,7 @@
 				eventDate: eventDate
 			});
 
-			toast.show('Your consultation request has been submitted successfully!', 'success');
+			toast.show('Request submitted successfully! For immediate assistance, please contact +91 7592931000.', 'success');
 			showInquiryModal = false;
 		} catch (error) {
 			console.error('Inquiry submit error:', error);
@@ -195,7 +195,7 @@
 				>
 					<!-- Discount Badge -->
 					{#if venue.discount && parseInt(venue.discount) > 0}
-						<span class="discount-badge">{venue.discount} OFF</span>
+						<span class="discount-badge">Upto {venue.discount} OFF</span>
 					{/if}
 
 					<!-- Image Gallery / Cover -->

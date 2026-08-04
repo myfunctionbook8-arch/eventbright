@@ -74,7 +74,7 @@ ${consultNotes || 'No specific notes added.'}`;
 				budgetTier: pkg.tierId || 'custom'
 			});
 
-			toast.show('Consultation booked successfully!', 'success');
+			toast.show('Consultation booked! For immediate assistance, please contact +91 7592931000.', 'success');
 			showConsultationModal = false;
 			// Clear form
 			consultName = '';

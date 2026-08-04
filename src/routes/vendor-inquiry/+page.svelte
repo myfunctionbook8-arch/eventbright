@@ -138,32 +138,6 @@
 			if (!q8_website.trim()) return showErr('Website / URL is required. Enter "None" if not applicable.');
 			if (!q9_instagram.trim()) return showErr('Instagram Page Link is required.');
 		}
-		if (step === 2) {
-			if (!q10_description.trim()) return showErr('Company Description is required.');
-			if (!q11_classification) return showErr('Business Classification is required.');
-			if (q12_services.length === 0) return showErr('At least one Service Offered must be selected.');
-			if (q12_services.includes('Other') && !q12_otherService.trim()) return showErr('Please specify the other service.');
-		}
-		if (step === 3) {
-			if (q12_services.includes('Catering') && !q13_fssai.trim()) return showErr('FSSAI Registration Number is required for Catering service providers.');
-			if (q14_yearsInBusiness === undefined || q14_yearsInBusiness === null || String(q14_yearsInBusiness).trim() === '') return showErr('Years in Business is required.');
-			if (!q15_specialties.trim()) return showErr('Key specialties and differentiators are required.');
-		}
-		if (step === 4) {
-			if (q16_pricingStructure.length === 0) return showErr('At least one Pricing Structure must be selected.');
-			if (q16_pricingStructure.includes('Other') && !q16_otherPricing.trim()) return showErr('Please specify the other pricing structure.');
-			if (!q17_minBookingValue.trim()) return showErr('Minimum order/booking value is required.');
-			if (!q18_priceRange.trim()) return showErr('Price range is required.');
-			if (!q19_commissionRate.trim()) return showErr('Commission rate offer is required.');
-		}
-		if (step === 5) {
-			if (q20_eventTypes.length === 0) return showErr('At least one Event Type must be selected.');
-			if (q20_eventTypes.includes('Other Events') && !q20_otherEvent.trim()) return showErr('Please specify the other event types.');
-			if (!q21_successStories.trim()) return showErr('Notable success stories or memorable events are required.');
-			if (!q22_portfolioLinks.trim()) return showErr('Portfolio links are required.');
-			if (!q23_sustainability.trim()) return showErr('Sustainability explanation is required.');
-			if (!q24_additionalInfo.trim()) return showErr('Additional comments are required.');
-		}
 		return true;
 	}
 
@@ -392,16 +366,16 @@
 							<h3 class="step-title">2. Business Profile & Services</h3>
 
 							<div class="input-group">
-								<label for="q10">Q10. Please describe your company in detail *</label>
-								<textarea id="q10" bind:value={q10_description} rows="4" placeholder="Tell us about your history, values, team size, and what you build..." required></textarea>
+								<label for="q10">Q10. Please describe your company in detail</label>
+								<textarea id="q10" bind:value={q10_description} rows="4" placeholder="Tell us about your history, values, team size, and what you build..."></textarea>
 							</div>
 
 							<div class="input-group">
-								<label>Q11. Which classification best describes your business? *</label>
+								<label>Q11. Which classification best describes your business?</label>
 								<div class="radio-group">
 									{#each classifications as cls}
 										<label class="radio-item">
-											<input type="radio" name="classification" value={cls} bind:group={q11_classification} required />
+											<input type="radio" name="classification" value={cls} bind:group={q11_classification} />
 											<span>{cls}</span>
 										</label>
 									{/each}
@@ -409,7 +383,7 @@
 							</div>
 
 							<div class="input-group">
-								<label>Q12. Which services/products does your business offer? * (Select all that apply)</label>
+								<label>Q12. Which services/products does your business offer? (Select all that apply)</label>
 								<div class="checkbox-grid services-checkbox-grid">
 									{#each servicesList as service}
 										<label class="checkbox-item">
@@ -420,7 +394,7 @@
 								</div>
 								{#if q12_services.includes('Other')}
 									<div class="sub-input-group" style="margin-top: 1rem;">
-										<label for="q12_other">Specify Other Service *</label>
+										<label for="q12_other">Specify Other Service</label>
 										<input id="q12_other" type="text" bind:value={q12_otherService} placeholder="Enter other services offered" />
 									</div>
 								{/if}
@@ -440,19 +414,19 @@
 
 							{#if q12_services.includes('Catering')}
 								<div class="input-group conditional-group">
-									<label for="q13">Q13. Catering FSSAI Registration Number *</label>
-									<input id="q13" type="text" bind:value={q13_fssai} placeholder="Enter your 14-digit FSSAI Number" required />
+									<label for="q13">Q13. Catering FSSAI Registration Number</label>
+									<input id="q13" type="text" bind:value={q13_fssai} placeholder="Enter your 14-digit FSSAI Number" />
 								</div>
 							{/if}
 
 							<div class="input-group">
-								<label for="q14">Q14. How many years have you been in business? *</label>
-								<input id="q14" type="number" min="0" bind:value={q14_yearsInBusiness} placeholder="e.g. 5" required />
+								<label for="q14">Q14. How many years have you been in business?</label>
+								<input id="q14" type="number" min="0" bind:value={q14_yearsInBusiness} placeholder="e.g. 5" />
 							</div>
 
 							<div class="input-group">
-								<label for="q15">Q15. What are the key features, offers, or specialties that differentiate your business from competitors? *</label>
-								<textarea id="q15" bind:value={q15_specialties} rows="4" placeholder="What makes your service unique? (e.g. eco-friendly decor, celebrity makeup artist, etc.)" required></textarea>
+								<label for="q15">Q15. What are the key features, offers, or specialties that differentiate your business from competitors?</label>
+								<textarea id="q15" bind:value={q15_specialties} rows="4" placeholder="What makes your service unique? (e.g. eco-friendly decor, celebrity makeup artist, etc.)"></textarea>
 							</div>
 
 							<div class="btn-group">
@@ -468,7 +442,7 @@
 							<h3 class="step-title">4. Pricing Information</h3>
 
 							<div class="input-group">
-								<label>Q16. What is your pricing structure? * (Select all that apply)</label>
+								<label>Q16. What is your pricing structure? (Select all that apply)</label>
 								<div class="checkbox-grid">
 									{#each pricingList as prc}
 										<label class="checkbox-item">
@@ -479,25 +453,25 @@
 								</div>
 								{#if q16_pricingStructure.includes('Other')}
 									<div class="sub-input-group" style="margin-top: 1rem;">
-										<label for="q16_other">Specify Other Pricing Structure *</label>
+										<label for="q16_other">Specify Other Pricing Structure</label>
 										<input id="q16_other" type="text" bind:value={q16_otherPricing} placeholder="e.g. Custom commission model" />
 									</div>
 								{/if}
 							</div>
 
 							<div class="input-group">
-								<label for="q17">Q17. Minimum order/booking value (if applicable) *</label>
-								<input id="q17" type="text" bind:value={q17_minBookingValue} placeholder="e.g. ₹50,000 (or enter 'None')" required />
+								<label for="q17">Q17. Minimum order/booking value (if applicable)</label>
+								<input id="q17" type="text" bind:value={q17_minBookingValue} placeholder="e.g. ₹50,000 (or enter 'None')" />
 							</div>
 
 							<div class="input-group">
-								<label for="q18">Q18. Please provide the price range for your services/packages *</label>
-								<input id="q18" type="text" bind:value={q18_priceRange} placeholder="e.g. ₹20,000 - ₹5,00,000" required />
+								<label for="q18">Q18. Please provide the price range for your services/packages</label>
+								<input id="q18" type="text" bind:value={q18_priceRange} placeholder="e.g. ₹20,000 - ₹5,00,000" />
 							</div>
 
 							<div class="input-group">
-								<label for="q19">Q19. What commission rate or charge are you willing to offer MyFunctionBook (MFB) for bookings made through our platform? *</label>
-								<input id="q19" type="text" bind:value={q19_commissionRate} placeholder="e.g. 10% commission per booking" required />
+								<label for="q19">Q19. What commission rate or charge are you willing to offer MyFunctionBook (MFB) for bookings made through our platform?</label>
+								<input id="q19" type="text" bind:value={q19_commissionRate} placeholder="e.g. 10% commission per booking" />
 							</div>
 
 							<div class="btn-group">
@@ -513,7 +487,7 @@
 							<h3 class="step-title">5. Event Experience & Portfolio</h3>
 
 							<div class="input-group">
-								<label>Q20. What types of events do you have experience with? * (Select all that apply)</label>
+								<label>Q20. What types of events do you have experience with? (Select all that apply)</label>
 								<div class="checkbox-grid">
 									{#each eventTypesList as ev}
 										<label class="checkbox-item">
@@ -524,30 +498,30 @@
 								</div>
 								{#if q20_eventTypes.includes('Other Events')}
 									<div class="sub-input-group" style="margin-top: 1rem;">
-										<label for="q20_other">Specify Other Event Types *</label>
+										<label for="q20_other">Specify Other Event Types</label>
 										<input id="q20_other" type="text" bind:value={q20_otherEvent} placeholder="e.g. Fashion shows, Concerts" />
 									</div>
 								{/if}
 							</div>
 
 							<div class="input-group">
-								<label for="q21">Q21. Are there any notable success stories or memorable events you would like to share with customers? *</label>
-								<textarea id="q21" bind:value={q21_successStories} rows="3" placeholder="Describe one or two standout events you successfully managed..." required></textarea>
+								<label for="q21">Q21. Are there any notable success stories or memorable events you would like to share with customers?</label>
+								<textarea id="q21" bind:value={q21_successStories} rows="3" placeholder="Describe one or two standout events you successfully managed..."></textarea>
 							</div>
 
 							<div class="input-group">
-								<label for="q22">Q22. Please provide links to your sample work, photos, videos, or client testimonials *</label>
-								<textarea id="q22" bind:value={q22_portfolioLinks} rows="3" placeholder="Provide URLs to Website, Instagram, Facebook, YouTube, Google Drive, etc." required></textarea>
+								<label for="q22">Q22. Please provide links to your sample work, photos, videos, or client testimonials</label>
+								<textarea id="q22" bind:value={q22_portfolioLinks} rows="3" placeholder="Provide URLs to Website, Instagram, Facebook, YouTube, Google Drive, etc."></textarea>
 							</div>
 
 							<div class="input-group">
-								<label for="q23">Q23. Do you incorporate any sustainable or eco-friendly practices in your services or operations? If yes, please explain *</label>
-								<textarea id="q23" bind:value={q23_sustainability} rows="3" placeholder="Describe eco-friendly materials, waste reduction, local sourcing practices..." required></textarea>
+								<label for="q23">Q23. Do you incorporate any sustainable or eco-friendly practices in your services or operations? If yes, please explain</label>
+								<textarea id="q23" bind:value={q23_sustainability} rows="3" placeholder="Describe eco-friendly materials, waste reduction, local sourcing practices..."></textarea>
 							</div>
 
 							<div class="input-group">
-								<label for="q24">Q24. Is there any other information or comments you would like to share? *</label>
-								<textarea id="q24" bind:value={q24_additionalInfo} rows="3" placeholder="Any final details or terms you'd like to list..." required></textarea>
+								<label for="q24">Q24. Is there any other information or comments you would like to share?</label>
+								<textarea id="q24" bind:value={q24_additionalInfo} rows="3" placeholder="Any final details or terms you'd like to list..."></textarea>
 							</div>
 
 							<div class="btn-group">

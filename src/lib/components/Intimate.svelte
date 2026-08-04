@@ -26,7 +26,7 @@
 				phone: formPhone,
 				message: `Intimate Wedding Consultation\nLocation: ${formLocation}\nTarget Date: ${formDate}`
 			});
-			toast.show('Consultation request submitted!', 'success');
+			toast.show('Request submitted! For immediate assistance, please contact +91 7592931000.', 'success');
 			formName = '';
 			formEmail = '';
 			formPhone = '';

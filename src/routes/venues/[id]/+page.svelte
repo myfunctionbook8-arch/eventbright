@@ -63,7 +63,7 @@
 			});
 
 			toast.show(
-				'Your consultation request has been logged. Our concierge will contact you soon.',
+				'Your request has been logged. For immediate assistance, please contact +91 7592931000.',
 				'success'
 			);
 			customerName = '';
