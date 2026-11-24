@@ -12,7 +12,7 @@
 	import DualBookingPopup from '$lib/components/DualBookingPopup.svelte';
 
 	let { children } = $props();
-	let globalPhone = $state('+91 98451 29384');
+	let globalPhone = $state('+91 7592931000');
 	let navbar: HTMLElement;
 	let mobileMenuOpen = $state(false);
 
