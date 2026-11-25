@@ -495,6 +495,24 @@
 		border-radius: 4px;
 		box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
 	}
+	@media (max-width: 600px) {
+		.testimonials-carousel {
+			flex-direction: column;
+			max-height: 28rem;
+			overflow-x: hidden;
+			overflow-y: auto;
+			scroll-snap-type: y mandatory;
+			padding: 0.25rem 0.5rem 1.5rem;
+			touch-action: pan-y;
+		}
+		.testimonial-card {
+			flex: 0 0 auto;
+			max-width: none;
+			width: 100%;
+			scroll-snap-align: start;
+			padding: 3.5rem 2rem 2rem;
+		}
+	}
 	.quote-icon {
 		color: var(--accent-gold);
 		font-family: var(--font-serif);
@@ -665,3 +683,4 @@
 		}
 	}
 </style>
+
