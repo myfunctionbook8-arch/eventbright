@@ -311,9 +311,9 @@
 	</div>
 	<div class="contact-info-card">
 		<div class="hub-icon">H</div>
-		<h3>Flagship Hub</h3>
-		<p>Level 42, The Imperial Center,<br />Mumbai</p>
-		<a href="https://maps.google.com/?q=Mumbai" target="_blank" class="link gold"
+		<h3>EventBright Booking Pvt Ltd</h3>
+		<p>39/2475-B1, Suite 647,<br />LR Towers, SJRRA 104,<br />S Janatha Rd, Palarivattom,<br />Kochi, Kerala 682025</p>
+		<a href="https://maps.google.com/maps?sca_esv=e7cd0cc5760d080e&fvr=1&pvq=Cg0vZy8xMXl4eTZidjFo&vet=10CAAQoqAOahcKEwi4r6-KoaOYAxUAAAAAHQAAAAAQSQ..i&cs=1&um=1&ie=UTF-8&fb=1&gl=in&sa=X&ftid=0x3b080d3ceafc36bb:0xc5de9782cb131f72" target="_blank" rel="noopener noreferrer" class="link gold"
 			>Get Directions →</a
 		>
 	</div>
