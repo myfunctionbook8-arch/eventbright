@@ -310,7 +310,7 @@
 		</form>
 	</div>
 	<div class="contact-info-card">
-		<div class="hub-icon">H</div>
+		<img src="/logo.png" alt="EventBright Booking Pvt Ltd" class="hub-logo" />
 		<h3>EventBright Booking Pvt Ltd</h3>
 		<p>39/2475-B1, Suite 647,<br />LR Towers, SJRRA 104,<br />S Janatha Rd, Palarivattom,<br />Kochi, Kerala 682025</p>
 		<a href="https://maps.google.com/maps?sca_esv=e7cd0cc5760d080e&fvr=1&pvq=Cg0vZy8xMXl4eTZidjFo&vet=10CAAQoqAOahcKEwi4r6-KoaOYAxUAAAAAHQAAAAAQSQ..i&cs=1&um=1&ie=UTF-8&fb=1&gl=in&sa=X&ftid=0x3b080d3ceafc36bb:0xc5de9782cb131f72" target="_blank" rel="noopener noreferrer" class="link gold"
@@ -601,17 +601,10 @@
 		text-align: center;
 		border-radius: 4px;
 	}
-	.hub-icon {
-		width: 60px;
-		height: 60px;
-		border: 1px solid var(--accent-gold);
-		color: var(--accent-gold);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-family: var(--font-serif);
-		font-size: 1.8rem;
-		border-radius: 4px;
+	.hub-logo {
+		width: 150px;
+		height: auto;
+		max-width: 100%;
 		margin-bottom: 2rem;
 	}
 	.contact-info-card h3 {
