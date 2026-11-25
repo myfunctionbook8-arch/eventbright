@@ -1,13 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { databases } from '$lib/appwrite';
+	import { tablesDB, MFB_DATABASE_ID } from '$lib/appwriteMfb';
 	import { Query } from 'appwrite';
 
-	const DATABASE_ID = '6ad7b4640029032fa929';
-	const VENDORS_COL = 'Vendors';
-	const PACKAGES_COL = 'Packages';
-	const CONSULT_COL = 'Consultations';
-	const CONTACTS_COL = 'Contacts';
+	const CLIENT_VOICES_TABLE = 'ClientVoices';
 
 	let counts = $state({
 		vendors: 0,
@@ -20,18 +16,19 @@
 
 	onMount(async () => {
 		try {
-			const [vRes, pRes, cRes, iRes] = await Promise.all([
-				databases.listDocuments(DATABASE_ID, VENDORS_COL, [Query.limit(1)]),
-				databases.listDocuments(DATABASE_ID, PACKAGES_COL, [Query.limit(1)]),
-				databases.listDocuments(DATABASE_ID, CONSULT_COL, [Query.limit(1)]),
-				databases.listDocuments(DATABASE_ID, CONTACTS_COL, [Query.limit(1)])
-			]);
+			// Verify the current TablesDB connection using a table that exists in the
+			// current mfb project. Legacy collection IDs are intentionally not queried.
+			const voices = await tablesDB.listRows({
+				databaseId: MFB_DATABASE_ID,
+				tableId: CLIENT_VOICES_TABLE,
+				queries: [Query.limit(100)]
+			});
 
 			counts = {
-				vendors: vRes.total,
-				packages: pRes.total,
-				consultations: cRes.total,
-				inquiries: iRes.total
+				vendors: 0,
+				packages: 0,
+				consultations: 0,
+				inquiries: voices.total
 			};
 		} catch (e) {
 			console.error('Error fetching dashboard stats:', e);
