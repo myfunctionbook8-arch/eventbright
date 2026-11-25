@@ -8,6 +8,7 @@
 	let voices = $state<any[]>([]);
 	let isLoading = $state(true);
 	let isSaving = $state(false);
+	let deletingId = $state<string | null>(null);
 	let showForm = $state(false);
 	let editingId = $state<string | null>(null);
 	let name = $state('');
@@ -110,6 +111,25 @@
 			isSaving = false;
 		}
 	}
+
+	async function deleteVoice(voice: any) {
+		if (!voice.$id || !confirm(`Delete the client voice from ${voice.name}?`)) return;
+		deletingId = voice.$id;
+		try {
+			await tablesDB.deleteRow({
+				databaseId: MFB_DATABASE_ID,
+				tableId: TABLE_ID,
+				rowId: voice.$id
+			});
+			toast.show('Client voice deleted.', 'success');
+			await loadVoices();
+		} catch (error) {
+			console.error(error);
+			toast.show('Unable to delete this client voice.', 'error');
+		} finally {
+			deletingId = null;
+		}
+	}
 </script>
 
 <div class="page">
@@ -135,7 +155,7 @@
 						<div class="voice-top"><div><h2>{voice.name}</h2><p>{voice.role || 'Client'}</p></div><span>{voice.active ? 'Live' : 'Hidden'}</span></div>
 						<blockquote>“{voice.quote}”</blockquote>
 					</div>
-					<button class="edit" onclick={() => openEdit(voice)}>Edit</button>
+					<div class="voice-actions"><button class="edit" onclick={() => openEdit(voice)}>Edit</button><button class="delete" disabled={deletingId === voice.$id} onclick={() => deleteVoice(voice)}>{deletingId === voice.$id ? 'Deleting…' : 'Delete'}</button></div>
 				</article>
 			{/each}
 		</div>
@@ -167,6 +187,9 @@
 	.primary { background: var(--accent-gradient); border: 0; color: white; }
 	.primary:disabled { cursor: wait; opacity: .7; }
 	.secondary, .edit { background: transparent; border: 1px solid var(--card-border); color: var(--text-primary); }
+	.voice-actions { display: flex; gap: .5rem; flex-shrink: 0; }
+	.delete { background: transparent; border: 1px solid #c94b4b; border-radius: 4px; color: #c94b4b; cursor: pointer; font: inherit; font-weight: 700; padding: .75rem 1rem; }
+	.delete:disabled { cursor: wait; opacity: .6; }
 	.status, .empty { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 2rem; color: var(--text-secondary); }
 	.empty { text-align: center; }
 	.voice-list { display: grid; gap: 1rem; }
