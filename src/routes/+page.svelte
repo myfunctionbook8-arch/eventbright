@@ -497,19 +497,19 @@
 	}
 	@media (max-width: 600px) {
 		.testimonials-carousel {
-			flex-direction: column;
-			max-height: 28rem;
-			overflow-x: hidden;
-			overflow-y: auto;
-			scroll-snap-type: y mandatory;
+			flex-direction: row;
+			max-height: none;
+			overflow-x: auto;
+			overflow-y: hidden;
+			scroll-snap-type: x mandatory;
 			padding: 0.25rem 0.5rem 1.5rem;
-			touch-action: pan-y;
+			touch-action: pan-x;
 		}
 		.testimonial-card {
-			flex: 0 0 auto;
-			max-width: none;
-			width: 100%;
-			scroll-snap-align: start;
+			flex: 0 0 80%;
+			max-width: 600px;
+			width: auto;
+			scroll-snap-align: center;
 			padding: 3.5rem 2rem 2rem;
 		}
 	}
