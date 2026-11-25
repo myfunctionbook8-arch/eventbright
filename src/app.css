@@ -550,11 +550,24 @@ a {
 	.floating-social-pill {
 		bottom: 1.5rem;
 		left: 1.5rem;
-		padding: 0.4rem 0.8rem;
-		gap: 0.5rem;
+		padding: 0.7rem 1.1rem;
+		gap: 0.8rem;
 	}
 	.social-title {
-		display: none;
+		display: inline;
+		font-size: 0.9rem;
+		padding-right: 0.8rem;
+	}
+	.social-icons-wrap {
+		gap: 0.9rem;
+	}
+	.social-icons-wrap a {
+		width: 24px;
+		height: 24px;
+	}
+	.social-icons-wrap a svg {
+		width: 21px;
+		height: 21px;
 	}
 }
 
@@ -580,3 +593,4 @@ a {
 	transform: scale(1.1);
 	box-shadow: 0 0 12px var(--accent-glow);
 }
+
