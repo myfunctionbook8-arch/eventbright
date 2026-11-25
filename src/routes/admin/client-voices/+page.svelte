@@ -22,15 +22,21 @@
 	async function loadVoices() {
 		isLoading = true;
 		try {
-			const response = await tablesDB.listRows({
+			const request = tablesDB.listRows({
 				databaseId: MFB_DATABASE_ID,
 				tableId: TABLE_ID,
 				queries: [Query.orderAsc('sortOrder'), Query.limit(100)]
 			});
+			const response: any = await Promise.race([
+				request,
+				new Promise<never>((_, reject) =>
+					setTimeout(() => reject(new Error('Appwrite request timed out')), 10000)
+				)
+			]);
 			voices = response.rows.map((row: any) => ({ $id: row.$id, ...row.data }));
 		} catch (error) {
 			console.error(error);
-			toast.show('Unable to load client voices.', 'error');
+			toast.show('Unable to load client voices from Appwrite.', 'error');
 		} finally {
 			isLoading = false;
 		}
@@ -189,3 +195,4 @@
 	.form-actions { display: flex; gap: .75rem; justify-content: flex-end; margin-top: .5rem; }
 	@media (max-width: 700px) { .page-header { align-items: stretch; flex-direction: column; } .voice-card { flex-wrap: wrap; } .edit { width: 100%; } }
 </style>
+
