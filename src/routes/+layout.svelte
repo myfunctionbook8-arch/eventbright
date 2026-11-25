@@ -171,8 +171,6 @@
 		</div>
 
 		<div class="nav-actions">
-			<a class="nav-contact-link" href="tel:+917592931000">Contact</a>
-			<a class="lang-btn" href={`tel:${globalPhone.replace(/\D/g, '')}`}>{globalPhone}</a>
 			<a
 				href="/#franchise"
 				class="btn-outline"
