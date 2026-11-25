@@ -51,13 +51,18 @@
 
 	async function loadClientVoices() {
 		try {
-			const response = await tablesDB.listRows({
-				databaseId: MFB_DATABASE_ID,
-				tableId: 'ClientVoices',
-				queries: [Query.equal('active', true), Query.orderAsc('sortOrder'), Query.limit(100)]
+			const response = await fetch(
+			`https://fra.cloud.appwrite.io/v1/tablesdb/${MFB_DATABASE_ID}/tables/ClientVoices/rows`,
+			{ headers: { 'X-Appwrite-Project': '6ad21b13002b66f94911' } }
+			).then(async (res) => {
+				if (!res.ok) throw new Error(`Appwrite returned ${res.status}`);
+				return res.json();
 			});
-			if (response.rows.length) {
-				clientVoices = response.rows.map((row: any) => ({ ...row.data, name: row.data.name.toUpperCase() }));
+			const rows = (response.rows || [])
+				.filter((row: any) => row.active !== false)
+				.sort((a: any, b: any) => Number(a.sortOrder || 0) - Number(b.sortOrder || 0));
+			if (rows.length) {
+				clientVoices = rows.map((row: any) => ({ ...row, name: String(row.name || '').toUpperCase() }));
 			}
 		} catch (error) {
 			console.error('Unable to load client voices', error);
