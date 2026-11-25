@@ -318,9 +318,14 @@
 			bottom: 1.5rem;
 			right: 1.5rem;
 			padding: 0.6rem 1.2rem;
+			width: 170px;
+			justify-content: center;
+			white-space: normal;
+			line-height: 1.2;
 		}
 		.gift-text {
 			font-size: 0.8rem;
 		}
 	}
 </style>
+
