@@ -3,8 +3,8 @@
 	import { databases } from '$lib/appwrite';
 	import { Query } from 'appwrite';
 
-	const DATABASE_ID = '6a28694e0011040384f9';
-	const VENDORS_COL = '6a2972fe00315904ddee';
+	const DATABASE_ID = '6ad7b4640029032fa929';
+	const VENDORS_COL = 'Vendors';
 	const PACKAGES_COL = 'Packages';
 	const CONSULT_COL = 'Consultations';
 	const CONTACTS_COL = 'Contacts';
@@ -316,3 +316,4 @@
 		color: #000;
 	}
 </style>
+
