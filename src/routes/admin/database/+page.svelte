@@ -108,11 +108,7 @@
 				{:else if rows.length === 0}
 					<p class="status">This table has no records.</p>
 				{:else}
-					<div class="rows">
-						{#each rows as row}
-							<article><div class="row-meta"><code>{row.$id}</code><time>{new Date(row.$createdAt).toLocaleString()}</time></div><pre>{JSON.stringify(row, null, 2)}</pre></article>
-						{/each}
-					</div>
+					<div class="rows-table-wrap"><table class="rows-table"><thead><tr><th>Row ID</th><th>Created</th>{#each [...new Set(rows.flatMap((row) => Object.keys(row).filter((key) => !key.startsWith('$'))))] as key}<th>{key}</th>{/each}</tr></thead><tbody>{#each rows as row}<tr><td><code>{row.$id}</code></td><td>{new Date(row.$createdAt).toLocaleString()}</td>{#each [...new Set(rows.flatMap((item) => Object.keys(item).filter((key) => !key.startsWith('$'))))] as key}<td>{typeof row[key] === 'object' ? JSON.stringify(row[key]) : String(row[key] ?? '')}</td>{/each}</tr>{/each}</tbody></table></div>
 				{/if}
 			</section>
 		</div>
@@ -126,6 +122,11 @@
 	h1 { font-family: var(--font-serif); font-size: 2.4rem; margin: 0; }
 	header p:not(.eyebrow), .rows-header p { color: var(--text-secondary); margin: .5rem 0 0; }
 	.status { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; color: var(--text-secondary); padding: 2rem; }
+	.rows-table-wrap { overflow-x: auto; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; }
+	.rows-table { border-collapse: collapse; min-width: 100%; white-space: nowrap; }
+	.rows-table th, .rows-table td { border-bottom: 1px solid var(--card-border); padding: .85rem 1rem; text-align: left; vertical-align: top; }
+	.rows-table th { background: rgba(212,175,55,.08); color: var(--accent-gold); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
+	.rows-table td { color: var(--text-secondary); max-width: 360px; overflow: hidden; text-overflow: ellipsis; }
 	.layout { display: grid; gap: 1.5rem; grid-template-columns: 260px minmax(0, 1fr); }
 	.table-list { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; display: flex; flex-direction: column; height: fit-content; overflow: hidden; }
 	.table-list button { align-items: center; background: transparent; border: 0; border-bottom: 1px solid var(--card-border); color: var(--text-primary); cursor: pointer; display: flex; font: inherit; justify-content: space-between; padding: .8rem 1rem; text-align: left; }
@@ -144,3 +145,4 @@
 	pre { color: var(--text-primary); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .78rem; margin: 0; max-height: 360px; overflow: auto; padding: 1rem; white-space: pre-wrap; word-break: break-word; }
 	@media (max-width: 800px) { .layout { grid-template-columns: 1fr; } .table-list { max-height: 260px; overflow: auto; } .rows-header { align-items: flex-start; flex-direction: column; gap: .75rem; } }
 </style>
+
