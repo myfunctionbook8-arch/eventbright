@@ -25,7 +25,7 @@
 			const request = tablesDB.listRows({
 				databaseId: MFB_DATABASE_ID,
 				tableId: TABLE_ID,
-				queries: [Query.orderAsc('sortOrder'), Query.limit(100)]
+				queries: [Query.limit(100)]
 			});
 			const response: any = await Promise.race([
 				request,
@@ -33,7 +33,9 @@
 					setTimeout(() => reject(new Error('Appwrite request timed out')), 10000)
 				)
 			]);
-			voices = response.rows.map((row: any) => ({ $id: row.$id, ...row.data }));
+			voices = response.rows
+				.map((row: any) => ({ $id: row.$id, ...row.data }))
+				.sort((a: any, b: any) => Number(a.sortOrder || 0) - Number(b.sortOrder || 0));
 		} catch (error) {
 			console.error(error);
 			toast.show('Unable to load client voices from Appwrite.', 'error');
