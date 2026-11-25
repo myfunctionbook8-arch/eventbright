@@ -9,6 +9,7 @@
 	import Franchise from '$lib/components/Franchise.svelte';
 	import { toast } from '$lib/stores/toast';
 	import InteractiveGrid from '$lib/components/InteractiveGrid.svelte';
+	import { MFB_DATABASE_ID, tablesDB } from '$lib/appwriteMfb';
 
 	let heroBg: HTMLElement;
 	let heroContent: HTMLElement;
@@ -17,12 +18,51 @@
 	let formContainer: HTMLElement;
 
 	import { databases } from '$lib/appwrite';
-	import { ID } from 'appwrite';
+	import { ID, Query } from 'appwrite';
 	let contactName = $state('');
 	let contactEmail = $state('');
 	let contactPhone = $state('');
 	let contactVertical = $state('');
 	let isSubmitting = $state(false);
+	const fallbackVoices = [
+		{
+			name: 'ROHIT AGARWAL',
+			role: 'Corporate VP',
+			quote:
+				'The AI budget builder predicted our wedding expenses within a 2% margin. It completely removed the stress of financial planning.',
+			avatar: 'RA'
+		},
+		{
+			name: 'SARAH MENON',
+			role: 'Creative Director',
+			quote:
+				'Seamless execution. The curated vendor matches brought our gala to life faster than any traditional agency we’ve ever worked with.',
+			avatar: 'SM'
+		},
+		{
+			name: 'KARAN VARMA',
+			role: 'Founder, TechCorp',
+			quote:
+				'A completely elevated experience. We just sat back and watched our dream event materialize without any of the logistical friction.',
+			avatar: 'KV'
+		}
+	];
+	let clientVoices = $state(fallbackVoices);
+
+	async function loadClientVoices() {
+		try {
+			const response = await tablesDB.listRows({
+				databaseId: MFB_DATABASE_ID,
+				tableId: 'ClientVoices',
+				queries: [Query.equal('active', true), Query.orderAsc('sortOrder'), Query.limit(100)]
+			});
+			if (response.rows.length) {
+				clientVoices = response.rows.map((row: any) => ({ ...row.data, name: row.data.name.toUpperCase() }));
+			}
+		} catch (error) {
+			console.error('Unable to load client voices', error);
+		}
+	}
 
 	async function submitContact() {
 		if (!contactName || !contactEmail) {
@@ -50,6 +90,7 @@
 	}
 
 	onMount(() => {
+		void loadClientVoices();
 		if (typeof window !== 'undefined') {
 			gsap.registerPlugin(ScrollTrigger);
 
@@ -240,48 +281,19 @@
 		<h2>Client Voices</h2>
 	</div>
 	<div class="testimonials-carousel" bind:this={testimonialCard}>
-		<div class="testimonial-card">
-			<div class="quote-icon">"</div>
-			<p class="quote">
-				"The AI budget builder predicted our wedding expenses within a 2% margin. It completely
-				removed the stress of financial planning."
-			</p>
-			<div class="author">
-				<div class="avatar">RA</div>
-				<div class="author-info">
-					<strong>ROHIT AGARWAL</strong>
-					<span>Corporate VP</span>
+		{#each clientVoices as voice}
+			<div class="testimonial-card">
+				<div class="quote-icon">"</div>
+				<p class="quote">"{voice.quote}"</p>
+				<div class="author">
+					<div class="avatar">{voice.avatar || voice.name.slice(0, 2)}</div>
+					<div class="author-info">
+						<strong>{voice.name}</strong>
+						<span>{voice.role}</span>
+					</div>
 				</div>
 			</div>
-		</div>
-		<div class="testimonial-card">
-			<div class="quote-icon">"</div>
-			<p class="quote">
-				"Seamless execution. The curated vendor matches brought our gala to life faster than any
-				traditional agency we've ever worked with."
-			</p>
-			<div class="author">
-				<div class="avatar">SM</div>
-				<div class="author-info">
-					<strong>SARAH MENON</strong>
-					<span>Creative Director</span>
-				</div>
-			</div>
-		</div>
-		<div class="testimonial-card">
-			<div class="quote-icon">"</div>
-			<p class="quote">
-				"A completely elevated experience. We just sat back and watched our dream event materialize
-				without any of the logistical friction."
-			</p>
-			<div class="author">
-				<div class="avatar">KV</div>
-				<div class="author-info">
-					<strong>KARAN VARMA</strong>
-					<span>Founder, TechCorp</span>
-				</div>
-			</div>
-		</div>
+		{/each}
 	</div>
 </section>
 

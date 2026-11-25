@@ -87,6 +87,8 @@
 				<a href="/admin/consultations">💬 Consultations</a>
 				<a href="/admin/inquiries">📥 Inquiries</a>
 				<a href="/admin/venue-inquiries">📅 Venue Inquiries</a>
+				<a href="/admin/client-voices">💬 Client Voices</a>
+				<a href="/admin/database">🗃️ Database Overview</a>
 				<a href="/admin/settings">⚙️ Settings</a>
 			</nav>
 			<div class="logout-container">
