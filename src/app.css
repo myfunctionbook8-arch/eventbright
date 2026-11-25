@@ -554,9 +554,7 @@ a {
 		gap: 0.8rem;
 	}
 	.social-title {
-		display: inline;
-		font-size: 0.9rem;
-		padding-right: 0.8rem;
+		display: none;
 	}
 	.social-icons-wrap {
 		gap: 0.9rem;
