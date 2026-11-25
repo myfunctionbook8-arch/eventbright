@@ -148,6 +148,10 @@
 					<span class="nav-link-num">08</span>
 					<span class="nav-link-text">About Us</span>
 				</a>
+				<a href="tel:+917592931000" onclick={closeMobileMenu}>
+					<span class="nav-link-num">09</span>
+					<span class="nav-link-text">Contact</span>
+				</a>
 			</div>
 
 			<!-- Mobile CTA buttons -->
@@ -167,6 +171,7 @@
 		</div>
 
 		<div class="nav-actions">
+			<a class="nav-contact-link" href="tel:+917592931000">Contact</a>
 			<a class="lang-btn" href={`tel:${globalPhone.replace(/\D/g, '')}`}>{globalPhone}</a>
 			<a
 				href="/#franchise"
