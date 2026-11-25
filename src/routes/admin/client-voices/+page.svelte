@@ -22,19 +22,15 @@
 	async function loadVoices() {
 		isLoading = true;
 		try {
-			const request = tablesDB.listRows({
-				databaseId: MFB_DATABASE_ID,
-				tableId: TABLE_ID,
-				queries: [Query.limit(100)]
+			const response = await fetch(
+			`https://fra.cloud.appwrite.io/v1/tablesdb/${MFB_DATABASE_ID}/tables/${TABLE_ID}/rows`,
+			{ headers: { 'X-Appwrite-Project': '6ad21b13002b66f94911' } }
+			).then(async (res) => {
+				if (!res.ok) throw new Error(`Appwrite returned ${res.status}`);
+				return res.json();
 			});
-			const response: any = await Promise.race([
-				request,
-				new Promise<never>((_, reject) =>
-					setTimeout(() => reject(new Error('Appwrite request timed out')), 10000)
-				)
-			]);
 			voices = response.rows
-				.map((row: any) => ({ $id: row.$id, ...row.data }))
+				.map((row: any) => ({ $id: row.$id, ...(row.data || row) }))
 				.sort((a: any, b: any) => Number(a.sortOrder || 0) - Number(b.sortOrder || 0));
 		} catch (error) {
 			console.error(error);
