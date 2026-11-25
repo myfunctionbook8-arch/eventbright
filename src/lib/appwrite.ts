@@ -1,12 +1,19 @@
 import { Account, Client, ID, TablesDB } from 'appwrite';
 
-const client = new Client()
-	.setEndpoint('https://fra.cloud.appwrite.io/v1')
-	.setProject('6ad21b13002b66f94911');
+export const APPWRITE_ENDPOINT = 'https://fra.cloud.appwrite.io/v1';
+export const APPWRITE_PROJECT_ID = '6ad21b13002b66f94911';
+export const APPWRITE_DATABASE_ID = '6ad7b4640029032fa929';
+
+const client = new Client().setEndpoint(APPWRITE_ENDPOINT).setProject(APPWRITE_PROJECT_ID);
 
 const account = new Account(client);
 const tablesDB = new TablesDB(client);
-const DATABASE_ID = '6ad7b4640029032fa929';
+const DATABASE_ID = APPWRITE_DATABASE_ID;
+
+/** Check the configured Appwrite project once from the browser. */
+export async function pingAppwrite() {
+	return client.ping();
+}
 
 function toDocument(row: any) {
 	return { ...row.data, $id: row.$id, $createdAt: row.$createdAt, $updatedAt: row.$updatedAt, $permissions: row.$permissions };
@@ -33,3 +40,4 @@ const databases = {
 };
 
 export { client, account, databases };
+
