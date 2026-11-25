@@ -162,7 +162,7 @@
 		</div>
 
 		<div class="nav-actions">
-			<button class="lang-btn">{globalPhone}</button>
+			<a class="lang-btn" href={`tel:${globalPhone.replace(/\D/g, '')}`}>{globalPhone}</a>
 			<a
 				href="/#franchise"
 				class="btn-outline"
