@@ -6,8 +6,10 @@
 
 	// IMPORTANT: You need to create a Database and a Collection in your Appwrite console.
 	// Then replace these IDs with your actual Database ID and Collection ID.
-	const DATABASE_ID = '6a28694e0011040384f9';
-	const COLLECTION_ID = '6a2972fe00315904ddee';
+	// Current Appwrite TablesDB project. The previous collection belonged to the
+	// retired Appwrite project and always produced a misleading "Failed to fetch".
+	const DATABASE_ID = '6ad7b4640029032fa929';
+	const COLLECTION_ID = 'Vendors';
 
 	let vendors = $state<any[]>([]);
 	let isLoading = $state(true);
@@ -858,3 +860,4 @@
 		cursor: not-allowed;
 	}
 </style>
+
