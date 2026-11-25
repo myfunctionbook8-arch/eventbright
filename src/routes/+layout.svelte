@@ -4,7 +4,7 @@
 	import { onMount } from 'svelte';
 	import { gsap } from 'gsap';
 	import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
-	import { client, databases } from '$lib/appwrite';
+	import { databases, pingAppwrite } from '$lib/appwrite';
 	import { page } from '$app/stores';
 	import { afterNavigate } from '$app/navigation';
 	import Toast from '$lib/components/Toast.svelte';
@@ -21,7 +21,12 @@
 	}
 
 	onMount(async () => {
-		client.ping();
+		try {
+			await pingAppwrite();
+			console.info('Appwrite connection ready');
+		} catch (error) {
+			console.error('Appwrite connection failed', error);
+		}
 		try {
 			const doc = await databases.getDocument('6a28694e0011040384f9', 'Settings', 'main_settings');
 			if (doc.phoneNumber) globalPhone = doc.phoneNumber;
@@ -227,3 +232,4 @@
 		</div>
 	</div>
 {/if}
+
