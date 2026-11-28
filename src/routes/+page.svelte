@@ -326,7 +326,7 @@
 			<button class="btn-primary full-width" type="submit">Send Request</button>
 		</form>
 	</div>
-	<div class="contact-info-card">
+	<div class="contact-info-card" id="address-card">
 		<img src="/logo.png" alt="EventBright Booking Pvt Ltd" class="hub-logo" />
 		<h3>EventBright Booking Pvt Ltd</h3>
 		<p>39/2475-B1, Suite 647,<br />LR Towers, SJRRA 104,<br />S Janatha Rd, Palarivattom,<br />Kochi, Kerala 682025</p>
