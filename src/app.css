@@ -160,7 +160,7 @@ a {
 	font-size: 0.9rem;
 	font-weight: 600;
 	cursor: pointer;
-	transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+	transition: left .45s ease, right .45s ease, bottom .45s ease, transform .45s ease, opacity .45s ease;
 	border-radius: 4px;
 	box-shadow: 0 4px 15px var(--accent-glow);
 	position: relative;
@@ -516,8 +516,8 @@ a {
 	pointer-events: auto;
 }
 .floating-social-pill:hover {
-	transform: translateY(-5px);
-	box-shadow: 0 15px 35px rgba(212, 175, 55, 0.25);
+	transform: none;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
 }
 .social-title {
 	font-family: var(--font-sans);
@@ -539,11 +539,11 @@ a {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	transition: all 0.3s ease;
+	transition: none;
 }
 .social-icons-wrap a:hover {
 	color: var(--accent-gold-hover, #b5952f);
-	transform: scale(1.15);
+	transform: none;
 }
 
 @media (max-width: 600px) {
