@@ -25,6 +25,7 @@
 			const contact = document.getElementById('contact');
 			if (!contact) return;
 			document.body.classList.toggle('at-contact', contact.getBoundingClientRect().top < window.innerHeight * 0.8);
+			document.body.classList.toggle('at-bottom', window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 120);
 		};
 		window.addEventListener('scroll', updateContactPosition, { passive: true });
 		updateContactPosition();
