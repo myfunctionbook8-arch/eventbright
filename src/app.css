@@ -569,6 +569,21 @@ a {
 	}
 }
 
+/* As the contact section enters view, bring Follow Us into the contact area. */
+body.at-contact .floating-social-pill {
+	left: 50%;
+	bottom: 5rem;
+	transform: translateX(-50%);
+}
+@media (max-width: 600px) {
+	body.at-contact .floating-social-pill {
+	left: 50%;
+	right: auto;
+	bottom: 5.5rem;
+	transform: translateX(-50%);
+	}
+}
+
 /* Keep the floating actions inside the open mobile navigation panel. */
 @media (max-width: 600px) {
 	body:has(.nav-links.open) .floating-social-pill {
