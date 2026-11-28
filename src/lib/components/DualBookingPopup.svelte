@@ -306,6 +306,15 @@
 	}
 	.gift-icon {
 		font-size: 1.3rem;
+		animation: gift-shake 3s ease-in-out infinite;
+		transform-origin: center;
+	}
+	@keyframes gift-shake {
+		0%, 78%, 100% { transform: rotate(0deg); }
+		82% { transform: rotate(-10deg); }
+		86% { transform: rotate(10deg); }
+		90% { transform: rotate(-7deg); }
+		94% { transform: rotate(7deg); }
 	}
 	.gift-text {
 		font-size: 0.9rem;
