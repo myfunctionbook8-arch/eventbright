@@ -569,6 +569,46 @@ a {
 	}
 }
 
+/* Keep both floating controls stationary; no scroll or hover movement. */
+.floating-social-pill,
+.floating-gift-btn,
+.floating-social-pill:hover,
+.floating-gift-btn:hover {
+	transition: none !important;
+	transform: none !important;
+}
+body.at-contact .floating-social-pill,
+body.at-bottom .floating-social-pill {
+	left: 2rem;
+	right: auto;
+	bottom: 2rem;
+	top: auto;
+	opacity: 1;
+	pointer-events: auto;
+}
+body.at-contact .floating-gift-btn,
+body.at-address-end .floating-gift-btn {
+	left: auto;
+	right: 2rem !important;
+	bottom: 2rem !important;
+	top: auto;
+	opacity: 1;
+	pointer-events: auto;
+}
+@media (max-width: 600px) {
+	body.at-contact .floating-social-pill,
+	body.at-bottom .floating-social-pill {
+	left: 1.5rem;
+	bottom: 1.5rem;
+	}
+	body.at-contact .floating-gift-btn,
+	body.at-address-end .floating-gift-btn {
+	left: auto;
+	right: 1.5rem !important;
+	bottom: 1.5rem !important;
+	}
+}
+
 /* As the contact section enters view, bring Follow Us into the contact area. */
 body.at-contact .floating-social-pill {
 	left: 50%;
@@ -649,5 +689,14 @@ body.at-bottom .floating-social-pill {
 	background: rgba(212, 175, 55, 0.18);
 	transform: scale(1.1);
 	box-shadow: 0 0 12px var(--accent-glow);
+}
+
+/* Final override: floating pills stay still; no movement animation. */
+.floating-social-pill,
+.floating-gift-btn,
+.floating-social-pill:hover,
+.floating-gift-btn:hover {
+	transition: none !important;
+	transform: none !important;
 }
 
