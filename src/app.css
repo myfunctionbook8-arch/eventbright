@@ -531,6 +531,23 @@ body.at-bottom .floating-social-pill {
 	pointer-events: none;
 	transition: opacity .45s ease !important;
 }
+body.at-bottom .floating-gift-btn {
+	position: absolute;
+	right: 2rem !important;
+	bottom: 1.5rem !important;
+	left: auto !important;
+	width: 3.75rem;
+	min-width: 3.75rem;
+	height: 3.75rem;
+	padding: .75rem;
+	border-radius: 50%;
+	justify-content: center;
+	gap: 0;
+	transition: width .45s ease, height .45s ease, padding .45s ease, border-radius .45s ease !important;
+}
+body.at-bottom .floating-gift-btn .gift-text {
+	display: none;
+}
 .social-title {
 	font-family: var(--font-sans);
 	font-weight: 600;
