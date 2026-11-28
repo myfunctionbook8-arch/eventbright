@@ -691,12 +691,19 @@ body.at-bottom .floating-social-pill {
 	box-shadow: 0 0 12px var(--accent-glow);
 }
 
-/* Final override: floating pills stay still; no movement animation. */
+/* Interactive hover motion; scrolling remains static. */
 .floating-social-pill,
-.floating-gift-btn,
-.floating-social-pill:hover,
-.floating-gift-btn:hover {
-	transition: none !important;
-	transform: none !important;
+.floating-gift-btn {
+	transition: all .3s cubic-bezier(.25, 1, .5, 1) !important;
+}
+.floating-social-pill:hover {
+	transform: translateY(-5px) !important;
+	box-shadow: 0 15px 35px rgba(212,175,55,.25);
+}
+.social-icons-wrap a {
+	transition: all .3s ease;
+}
+.social-icons-wrap a:hover {
+	transform: scale(1.15);
 }
 
