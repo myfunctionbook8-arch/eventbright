@@ -579,15 +579,11 @@ body.at-contact .floating-gift-btn {
 	bottom: 7rem;
 	transform: translateY(-0.25rem) scale(1.04);
 }
-body:not(.at-address-end) .floating-gift-btn {
-	opacity: 0;
-	pointer-events: none;
-}
 body.at-address-end .floating-gift-btn {
-	left: 50%;
-	right: auto !important;
-	bottom: 4rem !important;
-	transform: translateX(-50%);
+	left: auto;
+	right: 1.5rem !important;
+	bottom: 1.5rem !important;
+	transform: none;
 	opacity: 1;
 	pointer-events: auto;
 	transition: none !important;
@@ -605,8 +601,9 @@ body.at-bottom .floating-social-pill {
 	transform: translateX(-50%);
 	}
 	body.at-contact .floating-gift-btn {
-	bottom: 7rem !important;
-	transform: scale(1.04);
+	bottom: 1rem !important;
+	right: 1rem !important;
+	transform: none;
 	}
 }
 
