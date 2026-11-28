@@ -519,6 +519,13 @@ a {
 	transform: none;
 	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
 }
+body.at-contact .floating-gift-btn {
+	left: 50% !important;
+	right: auto !important;
+	bottom: 2rem !important;
+	transform: translateX(-50%) !important;
+	transition: all .45s cubic-bezier(.25, 1, .5, 1) !important;
+}
 .social-title {
 	font-family: var(--font-sans);
 	font-weight: 600;
