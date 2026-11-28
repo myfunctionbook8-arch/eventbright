@@ -293,7 +293,7 @@
 		gap: 0.5rem;
 		box-shadow: 0 10px 25px var(--accent-glow, rgba(212, 175, 55, 0.4));
 		cursor: pointer;
-		transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+		transition: none;
 		pointer-events: auto;
 	}
 	.floating-gift-btn:hover {
