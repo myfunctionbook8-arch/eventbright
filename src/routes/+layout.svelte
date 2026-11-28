@@ -21,17 +21,6 @@
 	}
 
 	onMount(async () => {
-		const updateContactPosition = () => {
-			const contact = document.getElementById('contact');
-			if (!contact) return;
-			document.body.classList.toggle('at-contact', contact.getBoundingClientRect().top < window.innerHeight * 0.8);
-			const address = document.getElementById('address-card');
-			document.body.classList.toggle('at-address-end', !!address && address.getBoundingClientRect().bottom <= window.innerHeight);
-			document.body.classList.toggle('at-bottom', window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 120);
-		};
-		window.addEventListener('scroll', updateContactPosition, { passive: true });
-		updateContactPosition();
-
 		try {
 			await pingAppwrite();
 			console.info('Appwrite connection ready');
@@ -77,7 +66,6 @@
 				});
 			}
 		}
-		return () => window.removeEventListener('scroll', updateContactPosition);
 	});
 
 	afterNavigate(() => {
