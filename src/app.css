@@ -528,9 +528,8 @@ body.at-contact .floating-gift-btn {
 }
 body.at-bottom .floating-social-pill {
 	opacity: 0 !important;
-	transform: translateY(1rem) !important;
 	pointer-events: none;
-	transition: opacity .45s ease, transform .45s ease !important;
+	transition: opacity .45s ease !important;
 }
 .social-title {
 	font-family: var(--font-sans);
