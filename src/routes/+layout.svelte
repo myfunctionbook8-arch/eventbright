@@ -21,6 +21,13 @@
 	}
 
 	onMount(async () => {
+		const updateGiftPosition = () => {
+			const contact = document.getElementById('contact');
+			if (contact) document.body.classList.toggle('at-contact', contact.getBoundingClientRect().top < window.innerHeight * 0.8);
+		};
+		window.addEventListener('scroll', updateGiftPosition, { passive: true });
+		updateGiftPosition();
+
 		try {
 			await pingAppwrite();
 			console.info('Appwrite connection ready');
