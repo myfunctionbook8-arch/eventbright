@@ -526,6 +526,12 @@ body.at-contact .floating-gift-btn {
 	transform: translateX(-50%) !important;
 	transition: all .45s cubic-bezier(.25, 1, .5, 1) !important;
 }
+body.at-bottom .floating-social-pill {
+	opacity: 0 !important;
+	transform: translateY(1rem) !important;
+	pointer-events: none;
+	transition: opacity .45s ease, transform .45s ease !important;
+}
 .social-title {
 	font-family: var(--font-sans);
 	font-weight: 600;
