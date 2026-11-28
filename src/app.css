@@ -575,12 +575,20 @@ body.at-contact .floating-social-pill {
 	bottom: 5rem;
 	transform: translateX(-50%);
 }
+body.at-contact .floating-gift-btn {
+	bottom: 7rem;
+	transform: translateY(-0.25rem) scale(1.04);
+}
 @media (max-width: 600px) {
 	body.at-contact .floating-social-pill {
 	left: 50%;
 	right: auto;
 	bottom: 5.5rem;
 	transform: translateX(-50%);
+	}
+	body.at-contact .floating-gift-btn {
+	bottom: 7rem !important;
+	transform: scale(1.04);
 	}
 }
 
