@@ -569,6 +569,27 @@ a {
 	}
 }
 
+/* Keep the floating actions inside the open mobile navigation panel. */
+@media (max-width: 600px) {
+	body:has(.nav-links.open) .floating-social-pill {
+		left: auto;
+		right: 1.5rem;
+		bottom: 6.5rem;
+		z-index: 190;
+		transform: translateX(0) scale(1.03);
+	}
+	body:has(.nav-links.open) .floating-gift-btn {
+		right: 1.5rem !important;
+		bottom: 1.5rem !important;
+		z-index: 190;
+		transform: translateX(0) scale(1.03);
+	}
+	.floating-social-pill,
+	.floating-gift-btn {
+		transition: left .45s ease, right .45s ease, bottom .45s ease, transform .45s ease, opacity .45s ease;
+	}
+}
+
 .mobile-socials {
 	display: flex;
 	gap: 1.5rem;
