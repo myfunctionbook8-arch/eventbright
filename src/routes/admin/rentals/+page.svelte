@@ -3,7 +3,7 @@
 	import { databases } from '$lib/appwrite';
 	import { Query } from 'appwrite';
 
-	const DATABASE_ID = '6a28694e0011040384f9';
+	const DATABASE_ID = '6ad7b4640029032fa929';
 	const COLLECTION_ID = 'Contacts';
 
 	let inquiries = $state<any[]>([]);
@@ -255,3 +255,4 @@
 		border: 1px solid #ce93d8;
 	}
 </style>
+
