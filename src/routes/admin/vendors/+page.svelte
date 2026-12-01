@@ -9,7 +9,7 @@
 	// Current Appwrite TablesDB project. The previous collection belonged to the
 	// retired Appwrite project and always produced a misleading "Failed to fetch".
 	const DATABASE_ID = '6ad7b4640029032fa929';
-	const COLLECTION_ID = 'Vendors';
+	const COLLECTION_ID = '6a2972fe00315904ddee';
 
 	let vendors = $state<any[]>([]);
 	let isLoading = $state(true);
