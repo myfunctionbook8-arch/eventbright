@@ -3,7 +3,7 @@
 	import { databases } from '$lib/appwrite';
 	import { toast } from '$lib/stores/toast';
 
-	const DATABASE_ID = '6a28694e0011040384f9';
+	const DATABASE_ID = '6ad7b4640029032fa929';
 	const COLLECTION_ID = 'Settings';
 
 	let phoneNumber = $state('');
@@ -60,7 +60,7 @@
 	<div class="card">
 		<div class="form-group">
 			<label>Global Phone Number</label>
-			<input type="text" bind:value={phoneNumber} placeholder="+91 98451 29384" />
+			<input type="text" bind:value={phoneNumber} placeholder="+91 7592931000" />
 			<p class="help">This number appears in the header, footer, and consultation alerts.</p>
 		</div>
 		<div class="form-group" style="border-top: 1px solid var(--card-border); padding-top: 2rem;">
@@ -361,3 +361,4 @@
 		}
 	}
 </style>
+
