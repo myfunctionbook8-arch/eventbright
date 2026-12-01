@@ -3,7 +3,12 @@
 	import { tablesDB, MFB_DATABASE_ID } from '$lib/appwriteMfb';
 	import { Query } from 'appwrite';
 
-	const CLIENT_VOICES_TABLE = 'ClientVoices';
+	const DASHBOARD_TABLES = {
+		vendors: '6a2972fe00315904ddee',
+		packages: 'Packages',
+		consultations: 'Consultations',
+		inquiries: 'Contacts'
+	};
 
 	let counts = $state({
 		vendors: 0,
@@ -16,20 +21,13 @@
 
 	onMount(async () => {
 		try {
-			// Verify the current TablesDB connection using a table that exists in the
-			// current mfb project. Legacy collection IDs are intentionally not queried.
-			const voices = await tablesDB.listRows({
-				databaseId: MFB_DATABASE_ID,
-				tableId: CLIENT_VOICES_TABLE,
-				queries: [Query.limit(100)]
-			});
-
-			counts = {
-				vendors: 0,
-				packages: 0,
-				consultations: 0,
-				inquiries: voices.total
-			};
+			const entries = await Promise.all(
+				Object.entries(DASHBOARD_TABLES).map(async ([key, tableId]) => {
+					const result = await tablesDB.listRows({ databaseId: MFB_DATABASE_ID, tableId, queries: [Query.limit(1)] });
+					return [key, result.total] as const;
+				})
+			);
+			counts = { ...counts, ...Object.fromEntries(entries) };
 		} catch (e) {
 			console.error('Error fetching dashboard stats:', e);
 		}
