@@ -16,7 +16,13 @@ export async function pingAppwrite() {
 }
 
 function toDocument(row: any) {
-	return { ...row.data, $id: row.$id, $createdAt: row.$createdAt, $updatedAt: row.$updatedAt, $permissions: row.$permissions };
+	return {
+		...(row.data || row),
+		$id: row.$id,
+		$createdAt: row.$createdAt,
+		$updatedAt: row.$updatedAt,
+		$permissions: row.$permissions
+	};
 }
 
 // Compatibility adapter for existing pages while data moves to TablesDB.
