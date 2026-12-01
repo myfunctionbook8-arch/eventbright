@@ -4,7 +4,7 @@
 	import { toast } from '$lib/stores/toast';
 	import { Query, ID } from 'appwrite';
 
-	const DATABASE_ID = '6a28694e0011040384f9';
+	const DATABASE_ID = '6ad7b4640029032fa929';
 	const COLLECTION_ID = 'Packages';
 
 	let packages = $state<any[]>([]);
@@ -418,3 +418,4 @@
 		color: var(--text-primary);
 	}
 </style>
+
