@@ -3,7 +3,7 @@
 	import { databases } from '$lib/appwrite';
 	import { Query } from 'appwrite';
 
-	const DATABASE_ID = '6a28694e0011040384f9';
+	const DATABASE_ID = '6ad7b4640029032fa929';
 	const COLLECTION_ID = 'Contacts';
 
 	let claims = $state<any[]>([]);
@@ -154,3 +154,4 @@
 	}
 	.badge.offer { background: rgba(212, 175, 55, 0.2); color: var(--accent-gold); border: 1px solid var(--accent-gold); }
 </style>
+
