@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { tablesDB, MFB_DATABASE_ID } from '$lib/appwriteMfb';
+	import { tablesDB, MFB_DATABASE_ID, MFB_PROJECT_ID, pingAppwrite } from '$lib/appwriteMfb';
 	import { Query } from 'appwrite';
 
+	const APPWRITE_CONSOLE_URL = `https://fra.cloud.appwrite.io/console/project-${MFB_PROJECT_ID}/databases/tablesdb/${MFB_DATABASE_ID}/monitor`;
 	const DASHBOARD_TABLES = {
 		vendors: '6a2972fe00315904ddee',
 		packages: 'Packages',
@@ -18,8 +19,12 @@
 	});
 
 	let isLoading = $state(true);
+	let databaseStatus = $state<'checking' | 'connected' | 'paused' | 'error'>('checking');
+	let databaseStatusMessage = $state('Checking Appwrite…');
+	let lastChecked = $state<Date | null>(null);
 
 	onMount(async () => {
+		await checkDatabaseStatus();
 		try {
 			const entries = await Promise.all(
 				Object.entries(DASHBOARD_TABLES).map(async ([key, tableId]) => {
@@ -33,6 +38,28 @@
 		}
 		isLoading = false;
 	});
+
+	async function checkDatabaseStatus() {
+		databaseStatus = 'checking';
+		databaseStatusMessage = 'Checking Appwrite…';
+		try {
+			await pingAppwrite();
+			databaseStatus = 'connected';
+			databaseStatusMessage = 'Appwrite is responding normally.';
+		} catch (error: any) {
+			const type = String(error?.type || '');
+			const message = String(error?.message || 'Unable to reach Appwrite.');
+			if (type === 'project_paused' || message.toLowerCase().includes('project is paused')) {
+				databaseStatus = 'paused';
+				databaseStatusMessage = 'Project is paused due to inactivity.';
+			} else {
+				databaseStatus = 'error';
+				databaseStatusMessage = message;
+			}
+		} finally {
+			lastChecked = new Date();
+		}
+	}
 </script>
 
 <div class="dashboard">
@@ -40,6 +67,22 @@
 		<h1>Admin Dashboard</h1>
 		<p class="subtitle">Platform statistics and activity overview</p>
 	</div>
+
+	<section class="database-status" aria-live="polite">
+		<div class="status-heading">
+			<div>
+				<p class="status-eyebrow">Backend connection</p>
+				<h2>Appwrite database</h2>
+				<p class="status-detail">{databaseStatusMessage}</p>
+				{#if lastChecked}<small>Last checked {lastChecked.toLocaleTimeString()}</small>{/if}
+			</div>
+			<span class="status-badge {databaseStatus}"><span class="status-dot"></span>{databaseStatus === 'checking' ? 'Checking' : databaseStatus === 'connected' ? 'Connected' : databaseStatus === 'paused' ? 'Paused' : 'Unavailable'}</span>
+		</div>
+		<div class="status-actions">
+			<button type="button" onclick={checkDatabaseStatus}>Check again</button>
+			<a href={APPWRITE_CONSOLE_URL} target="_blank" rel="noreferrer">Open database console ↗</a>
+		</div>
+	</section>
 
 	{#if isLoading}
 		<div class="loading">Loading dashboard metrics...</div>
@@ -197,6 +240,30 @@
 	.header {
 		margin-bottom: 3rem;
 	}
+	.database-status {
+		background: var(--card-bg);
+		border: 1px solid var(--card-border);
+		border-radius: 10px;
+		padding: 1.25rem 1.5rem;
+		margin: -1.5rem 0 2rem;
+	}
+	.status-heading { align-items: flex-start; display: flex; gap: 1rem; justify-content: space-between; }
+	.status-eyebrow { color: var(--accent-gold); font-size: .72rem; font-weight: 700; letter-spacing: .12em; margin: 0 0 .35rem; text-transform: uppercase; }
+	.database-status h2 { font-family: var(--font-serif); font-size: 1.45rem; font-weight: 500; margin: 0; }
+	.status-detail { color: var(--text-secondary); font-size: .9rem; margin: .35rem 0; }
+	.database-status small { color: var(--text-secondary); font-size: .75rem; }
+	.status-badge { align-items: center; border-radius: 999px; display: inline-flex; font-size: .75rem; font-weight: 700; gap: .45rem; padding: .45rem .7rem; white-space: nowrap; }
+	.status-badge.connected { background: rgba(43, 154, 91, .14); color: #2b9a5b; }
+	.status-badge.paused { background: rgba(205, 145, 27, .16); color: #b27800; }
+	.status-badge.error { background: rgba(190, 60, 60, .14); color: #b83f3f; }
+	.status-badge.checking { background: rgba(120, 120, 120, .14); color: var(--text-secondary); }
+	.status-dot { background: currentColor; border-radius: 50%; height: .45rem; width: .45rem; }
+	.status-actions { align-items: center; display: flex; gap: 1rem; margin-top: 1rem; }
+	.status-actions button, .status-actions a { border: 1px solid var(--card-border); border-radius: 6px; color: var(--text-primary); cursor: pointer; font: inherit; font-size: .82rem; padding: .55rem .8rem; text-decoration: none; }
+	.status-actions button { background: rgba(212, 175, 55, .12); }
+	.status-actions a { color: var(--accent-gold); }
+	.status-actions button:hover, .status-actions a:hover { border-color: var(--accent-gold); }
+	@media (max-width: 600px) { .status-heading { flex-direction: column; } .status-actions { align-items: stretch; flex-direction: column; } .status-actions button, .status-actions a { text-align: center; } }
 	.header h1 {
 		font-size: 2.5rem;
 		font-family: var(--font-serif);
