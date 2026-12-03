@@ -3,7 +3,7 @@
 	import { tablesDB, MFB_DATABASE_ID, MFB_PROJECT_ID, pingAppwrite } from '$lib/appwriteMfb';
 	import { Query } from 'appwrite';
 
-	const APPWRITE_CONSOLE_URL = `https://fra.cloud.appwrite.io/console/project-${MFB_PROJECT_ID}/databases/tablesdb/${MFB_DATABASE_ID}/monitor`;
+	const APPWRITE_CONSOLE_URL = `https://appwrite.io/projects/${MFB_PROJECT_ID}/databases/tablesdb/${MFB_DATABASE_ID}/monitor`;
 	const DASHBOARD_TABLES = {
 		vendors: '6a2972fe00315904ddee',
 		packages: 'Packages',
