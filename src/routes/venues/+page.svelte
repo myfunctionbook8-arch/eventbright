@@ -22,7 +22,6 @@
 	let showInquiryModal = $state(false);
 	let customerName = $state('');
 	let customerPhone = $state('');
-	let customerEmail = $state('');
 	let eventDate = $state('');
 	let isSubmitting = $state(false);
 
@@ -90,14 +89,13 @@
 		showInquiryModal = true;
 		customerName = '';
 		customerPhone = '';
-		customerEmail = '';
 		eventDate = '';
 	}
 
 	async function handleInquiry(e: Event) {
 		e.preventDefault();
-		if (!customerName || !customerPhone || !customerEmail || !eventDate) {
-			toast.show('Please fill out all fields.', 'error');
+		if (!customerName || !customerPhone) {
+			toast.show('Please enter your name and phone number.', 'error');
 			return;
 		}
 
@@ -106,10 +104,11 @@
 			await databases.createDocument(DATABASE_ID, 'VenueInquiries', ID.unique(), {
 				name: customerName,
 				phone: customerPhone,
-				email: customerEmail,
+				// Retained as an empty value because the existing Appwrite table column is required.
+				email: '',
 				venueId: selectedVenue.$id,
 				venueName: selectedVenue.name,
-				eventDate: eventDate
+				eventDate: eventDate || ''
 			});
 
 			toast.show('Request submitted successfully! For immediate assistance, please contact +91 7592931000.', 'success');
@@ -325,19 +324,8 @@
 					/>
 				</div>
 
-				<div class="form-group">
-					<label for="c-email">Email Address *</label>
-					<input
-						type="email"
-						id="c-email"
-						bind:value={customerEmail}
-						placeholder="yourname@email.com"
-						required
-					/>
-				</div>
-
 				<div class="form-group" style="align-items: center;">
-					<label style="align-self: flex-start;">Check Availability & Select Date *</label>
+					<label style="align-self: flex-start;">Check Availability & Select Date <span>(optional)</span></label>
 					<BookingCalendar
 						bookedDates={selectedVenue?.bookedDates
 							? selectedVenue.bookedDates.split(',').map((d) => d.trim())
