@@ -139,6 +139,8 @@
 				phone: customerPhone,
 				// Keep the field compatible with the existing table schema while no longer asking users for email.
 				email: '',
+				// Consultations currently requires an address; use the selected vendor location as context.
+				address: selectedVendor.location || '',
 				requirements: `Inquiry specifically for vendor: ${selectedVendor.name} (${selectedVendor.category})${eventDate ? `\nEvent Date: ${eventDate}` : ''}`,
 				city: selectedVendor.location || ''
 			});
