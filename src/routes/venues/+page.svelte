@@ -250,12 +250,16 @@
 							{/if}
 						</div>
 
-						<!-- Description -->
+						<!-- Full venue details -->
 						<p class="venue-desc">
-							{venue.description
-								? venue.description.substring(0, 100) + '...'
-								: 'Premium grand wedding and event space equipped with state-of-the-art facilities.'}
+							{venue.description || 'Premium grand wedding and event space equipped with state-of-the-art facilities.'}
 						</p>
+						<div class="venue-details" aria-label="Venue details">
+							{#if venue.acAvailable}<span>❄ {venue.acAvailable}</span>{/if}
+							{#if venue.parking}<span>🅿 {venue.parking}</span>{/if}
+							{#if venue.contactInfo}<a href={`tel:${venue.contactInfo}`} onclick={(e) => e.stopPropagation()}>☎ {venue.contactInfo}</a>{/if}
+							{#if venue.mapsLink}<a href={venue.mapsLink} target="_blank" rel="noreferrer" onclick={(e) => e.stopPropagation()}>↗ Directions</a>{/if}
+						</div>
 
 						<!-- Action Buttons (Only Consult Now, Full Width) -->
 						<div class="card-buttons">
@@ -602,6 +606,9 @@
 		line-height: 1.6;
 		margin-bottom: 2rem;
 	}
+	.venue-details { display: flex; flex-wrap: wrap; gap: .45rem; margin: .25rem 0 1rem; }
+	.venue-details span, .venue-details a { border: 1px solid rgba(212,175,55,.3); border-radius: 999px; color: var(--text-secondary); font-size: .72rem; padding: .3rem .55rem; text-decoration: none; }
+	.venue-details a { color: var(--accent-gold); }
 
 	/* Card Buttons */
 	.card-buttons {
