@@ -79,6 +79,8 @@
 
 	let formVendor = $state({
 		name: '',
+		phone: '',
+		acType: 'Not specified',
 		category: 'Catering',
 		location: '',
 		budgetTier: [],
@@ -123,6 +125,8 @@
 			vendors = allDocs.map((doc) => ({
 				id: doc.$id,
 				'Vendor Name': doc.name,
+			phone: doc.phone,
+			acType: doc.acType,
 				Category: doc.category,
 				Location: doc.location,
 				'Budget Tier': doc.budgetTier,
@@ -179,6 +183,8 @@
 		currentVendorId = null;
 		formVendor = {
 			name: '',
+				phone: '',
+				acType: 'Not specified',
 			category: 'Catering',
 			location: '',
 			budgetTier: [],
@@ -215,6 +221,8 @@
 		let pObj = parsePrice(vendor.Price);
 		formVendor = {
 			name: vendor['Vendor Name'],
+			phone: vendor.phone || '',
+			acType: vendor.acType || 'Not specified',
 			category: vendor.Category,
 			location: vendor.Location,
 			budgetTier: vendor['Budget Tier']
@@ -244,6 +252,8 @@
 		try {
 			const payload = {
 				name: formVendor.name,
+				phone: formVendor.phone,
+				acType: formVendor.acType,
 				category: formVendor.category,
 				location: formVendor.location,
 				budgetTier: Array.isArray(formVendor.budgetTier)
@@ -375,6 +385,8 @@
 						<th>Vendor Name</th>
 						<th>Category</th>
 						<th>Location</th>
+						<th>Phone</th>
+						<th>AC / Non-AC</th>
 						<th>Budget Tier</th>
 						<th>Price</th>
 						<th>Actions</th>
@@ -386,6 +398,8 @@
 							<td>{vendor['Vendor Name']}</td>
 							<td>{vendor.Category}</td>
 							<td>{vendor.Location}</td>
+							<td>{vendor.phone || '—'}</td>
+							<td>{vendor.acType || '—'}</td>
 							<td>{vendor['Budget Tier']}</td>
 							<td
 								>{vendor.Price && vendor.Price.includes('{')
@@ -429,6 +443,21 @@
 					<option value="Event Coordinator">Event Coordinator</option>
 					<option value="Anchor">Anchor</option>
 				</select>
+			</div>
+			<div style="display: flex; gap: 1rem;">
+				<div class="form-group" style="flex:1;">
+					<label>Phone Number</label>
+					<input type="tel" bind:value={formVendor.phone} placeholder="e.g. +91 7592931000" />
+				</div>
+				<div class="form-group" style="flex:1;">
+					<label>AC / Non-AC</label>
+					<select bind:value={formVendor.acType}>
+						<option>Not specified</option>
+						<option>AC</option>
+						<option>Non-AC</option>
+						<option>AC & Non-AC</option>
+					</select>
+				</div>
 			</div>
 			<div class="form-group">
 				<label>Location</label>

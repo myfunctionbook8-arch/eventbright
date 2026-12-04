@@ -301,6 +301,12 @@
 								{/each}
 							</div>
 						{/if}
+						{#if vendor.acType && vendor.acType !== 'Not specified'}
+							<span class="vendor-detail-chip">❄ {vendor.acType}</span>
+						{/if}
+						{#if vendor.phone}
+							<a class="vendor-detail-chip vendor-phone" href={`tel:${vendor.phone}`} onclick={(e) => e.stopPropagation()}>☎ {vendor.phone}</a>
+						{/if}
 
 						<!-- Action Buttons -->
 						<div class="card-buttons">
@@ -391,6 +397,8 @@
 		background: var(--bg-gradient);
 		min-height: 100vh;
 	}
+	.vendor-detail-chip { display: inline-block; margin: .35rem .35rem 0 0; padding: .25rem .5rem; border: 1px solid rgba(212,175,55,.35); border-radius: 999px; color: var(--text-secondary); font-size: .72rem; text-decoration: none; }
+	.vendor-phone { color: var(--accent-gold); }
 
 	.venues-hero {
 		text-align: center;
