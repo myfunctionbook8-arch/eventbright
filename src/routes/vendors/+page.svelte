@@ -134,20 +134,23 @@
 
 		isSubmitting = true;
 		try {
+			const vendorLocation = Array.isArray(selectedVendor.location)
+				? selectedVendor.location.join(', ')
+				: String(selectedVendor.location || 'Not provided');
 			await databases.createDocument(DATABASE_ID, 'Consultations', ID.unique(), {
 				name: customerName,
 				phone: customerPhone,
 				// Keep the field compatible with the existing table schema while no longer asking users for email.
 				email: '',
 				// Consultations currently requires an address; use the selected vendor location as context.
-				address: selectedVendor.location || 'Not provided',
+				address: vendorLocation.slice(0, 255),
 				selectedVendors: JSON.stringify({
 					vendorId: selectedVendor.$id || selectedVendor.id || '',
 					vendorName: selectedVendor.name || '',
 					category: selectedVendor.category || ''
 				}),
 				requirements: `Inquiry specifically for vendor: ${selectedVendor.name} (${selectedVendor.category})${eventDate ? `\nEvent Date: ${eventDate}` : ''}`,
-				city: selectedVendor.location || ''
+				city: vendorLocation.slice(0, 100)
 			});
 
 			toast.show('Your inquiry has been sent to the vendor!', 'success');
