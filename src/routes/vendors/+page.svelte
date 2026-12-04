@@ -23,7 +23,6 @@
 	let showInquiryModal = $state(false);
 	let customerName = $state('');
 	let customerPhone = $state('');
-	let customerEmail = $state('');
 	let eventDate = $state('');
 	let isSubmitting = $state(false);
 
@@ -123,14 +122,13 @@
 		showInquiryModal = true;
 		customerName = '';
 		customerPhone = '';
-		customerEmail = '';
 		eventDate = '';
 	}
 
 	async function handleInquiry(e: Event) {
 		e.preventDefault();
-		if (!customerName || !customerPhone || !customerEmail || !eventDate) {
-			toast.show('Please fill out all fields.', 'error');
+		if (!customerName || !customerPhone) {
+			toast.show('Please enter your name and phone number.', 'error');
 			return;
 		}
 
@@ -139,8 +137,9 @@
 			await databases.createDocument(DATABASE_ID, 'Consultations', ID.unique(), {
 				name: customerName,
 				phone: customerPhone,
-				email: customerEmail,
-				requirements: `Inquiry specifically for vendor: ${selectedVendor.name} (${selectedVendor.category})\nEvent Date: ${eventDate}`,
+				// Keep the field compatible with the existing table schema while no longer asking users for email.
+				email: '',
+				requirements: `Inquiry specifically for vendor: ${selectedVendor.name} (${selectedVendor.category})${eventDate ? `\nEvent Date: ${eventDate}` : ''}`,
 				city: selectedVendor.location || ''
 			});
 
@@ -370,19 +369,8 @@
 				</div>
 
 				<div class="form-group">
-					<label for="c-email">Email Address *</label>
-					<input
-						type="email"
-						id="c-email"
-						bind:value={customerEmail}
-						placeholder="yourname@email.com"
-						required
-					/>
-				</div>
-
-				<div class="form-group">
-					<label for="c-date">Event Date *</label>
-					<input type="date" id="c-date" bind:value={eventDate} required />
+					<label for="c-date">Event Date <span>(optional)</span></label>
+					<input type="date" id="c-date" bind:value={eventDate} />
 				</div>
 
 				<button type="submit" class="btn-primary submit-btn" disabled={isSubmitting}>
