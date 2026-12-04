@@ -140,7 +140,12 @@
 				// Keep the field compatible with the existing table schema while no longer asking users for email.
 				email: '',
 				// Consultations currently requires an address; use the selected vendor location as context.
-				address: selectedVendor.location || '',
+				address: selectedVendor.location || 'Not provided',
+				selectedVendors: JSON.stringify({
+					vendorId: selectedVendor.$id || selectedVendor.id || '',
+					vendorName: selectedVendor.name || '',
+					category: selectedVendor.category || ''
+				}),
 				requirements: `Inquiry specifically for vendor: ${selectedVendor.name} (${selectedVendor.category})${eventDate ? `\nEvent Date: ${eventDate}` : ''}`,
 				city: selectedVendor.location || ''
 			});
@@ -149,7 +154,8 @@
 			showInquiryModal = false;
 		} catch (error) {
 			console.error('Inquiry submit error:', error);
-			toast.show('Failed to submit inquiry.', 'error');
+			const message = error instanceof Error ? error.message : 'Unknown Appwrite error';
+			toast.show(`Failed to submit inquiry: ${message}`, 'error');
 		} finally {
 			isSubmitting = false;
 		}
