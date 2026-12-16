@@ -29,5 +29,6 @@ jobs:
           APPWRITE_DATABASE_ID: 6ad7b4640029032fa929
         run: |
           set -euo pipefail
+          [ -n "$APPWRITE_API_KEY" ] && echo "API key is set" || echo "API key is EMPTY"
           bun install --frozen-lockfile
           bun scripts/appwrite-keepalive.mjs
