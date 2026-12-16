@@ -24,7 +24,6 @@ jobs:
           APPWRITE_ENDPOINT: ${{ secrets.APPWRITE_ENDPOINT }}
           APPWRITE_PROJECT_ID: ${{ secrets.APPWRITE_PROJECT_ID }}
           APPWRITE_API_KEY: ${{ secrets.APPWRITE_API_KEY }}
-          APPWRITE_SITE_URLS: https://www.myfunctionbook.com
         run: |
           set -euo pipefail
           git clone --depth 1 https://github.com/OthmanAdi/appwrite-keepalive.git "$RUNNER_TEMP/appwrite-keepalive"
