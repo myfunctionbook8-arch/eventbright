@@ -30,7 +30,5 @@ try {
   if (error?.code !== 404) throw error;
   await tables.createRow({ databaseId, tableId, rowId, data });
 }
-  await tables.createRow({ databaseId, tableId, rowId, data: {} });
-}
 
 console.log(`Appwrite heartbeat written at ${new Date().toISOString()}`);
