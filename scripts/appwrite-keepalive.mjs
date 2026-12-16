@@ -13,6 +13,7 @@ const client = new Client().setEndpoint(endpoint).setProject(projectId).setKey(a
 const tables = new TablesDB(client);
 const tableId = 'Keepalive';
 const rowId = 'heartbeat';
+const columnKey = 'lastPing';
 
 try {
   await tables.getTable({ databaseId, tableId });
@@ -21,14 +22,32 @@ try {
   await tables.createTable({ databaseId, tableId, name: 'Keepalive', rowSecurity: false });
 }
 
-const data = { lastPing: new Date().toISOString() };
-
+let column;
 try {
-  await tables.getRow({ databaseId, tableId, rowId });
-  await tables.updateRow({ databaseId, tableId, rowId, data });
+  column = await tables.getColumn({ databaseId, tableId, key: columnKey });
 } catch (error) {
   if (error?.code !== 404) throw error;
-  await tables.createRow({ databaseId, tableId, rowId, data });
+  column = await tables.createDatetimeColumn({
+    databaseId,
+    tableId,
+    key: columnKey,
+    required: false,
+  });
 }
 
-console.log(`Appwrite heartbeat written at ${new Date().toISOString()}`);
+const deadline = Date.now() + 30_000;
+while (column.status !== 'available') {
+  if (column.status === 'failed' || column.status === 'stuck') {
+    throw new Error(`Column "${columnKey}" entered "${column.status}" state.`);
+  }
+  if (Date.now() > deadline) {
+    throw new Error(`Timed out waiting for column "${columnKey}" (status: ${column.status}).`);
+  }
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  column = await tables.getColumn({ databaseId, tableId, key: columnKey });
+}
+
+const now = new Date().toISOString();
+await tables.upsertRow({ databaseId, tableId, rowId, data: { [columnKey]: now } });
+
+console.log(`Appwrite heartbeat written at ${now}`);
