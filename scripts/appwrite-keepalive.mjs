@@ -21,11 +21,15 @@ try {
   await tables.createTable({ databaseId, tableId, name: 'Keepalive', rowSecurity: false });
 }
 
+const data = { lastPing: new Date().toISOString() };
+
 try {
   await tables.getRow({ databaseId, tableId, rowId });
-  await tables.updateRow({ databaseId, tableId, rowId, data: {} });
+  await tables.updateRow({ databaseId, tableId, rowId, data });
 } catch (error) {
   if (error?.code !== 404) throw error;
+  await tables.createRow({ databaseId, tableId, rowId, data });
+}
   await tables.createRow({ databaseId, tableId, rowId, data: {} });
 }
 
