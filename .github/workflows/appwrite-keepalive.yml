@@ -13,20 +13,21 @@ jobs:
   heartbeat:
     runs-on: ubuntu-latest
     steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
 
       - name: Run Appwrite heartbeat
-        shell: bash
         env:
           APPWRITE_ENDPOINT: ${{ secrets.APPWRITE_ENDPOINT }}
           APPWRITE_PROJECT_ID: ${{ secrets.APPWRITE_PROJECT_ID }}
           APPWRITE_API_KEY: ${{ secrets.APPWRITE_API_KEY }}
+          APPWRITE_DATABASE_ID: ${{ secrets.APPWRITE_DATABASE_ID }}
         run: |
           set -euo pipefail
-          git clone --depth 1 https://github.com/OthmanAdi/appwrite-keepalive.git "$RUNNER_TEMP/appwrite-keepalive"
-          cd "$RUNNER_TEMP/appwrite-keepalive"
           bun install --frozen-lockfile
-          bun run keepalive
+          bun scripts/appwrite-keepalive.mjs
