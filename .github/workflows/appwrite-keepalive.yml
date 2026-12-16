@@ -3,7 +3,7 @@ name: Appwrite Keepalive
 on:
   schedule:
     # Appwrite's free tier pauses after 7 days of inactivity; run with a buffer.
-    - cron: '0 0 */5 * *'
+    - cron: '23 4 */5 * *'
   workflow_dispatch:
 
 permissions:
